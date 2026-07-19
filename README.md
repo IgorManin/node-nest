@@ -15,7 +15,7 @@ npx prisma db seed         # наполнить базу тестовыми да
 Каждое задание описано в `docs/task-N-README.md`.
 
 1. [Схема мессенджера, чаты и участники](docs/task-1-README.md)
-2. TODO
+2. [Реакции и вложения к сообщениям (JSONB и NULL)](docs/task-2-README.md)
 3. TODO
 4. TODO
 5. TODO

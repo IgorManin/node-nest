@@ -29,6 +29,7 @@ model User {
 
   chatMembers ChatMember[]
   messages    Message[]
+  reactions   Reaction[]
 }
 
 model Chat {
@@ -54,12 +55,28 @@ model ChatMember {
 }
 
 model Message {
+  id          String    @id @default(uuid())
+  chatId      String
+  senderId    String
+  text        String
+  attachments Json?
+  editedAt    DateTime?
+  createdAt   DateTime  @default(now())
+
+  chat      Chat       @relation(fields: [chatId], references: [id])
+  sender    User       @relation(fields: [senderId], references: [id])
+  reactions Reaction[]
+}
+
+model Reaction {
   id        String   @id @default(uuid())
-  chatId    String
-  senderId  String
-  text      String
+  messageId String
+  userId    String
+  emoji     String
   createdAt DateTime @default(now())
 
-  chat   Chat @relation(fields: [chatId], references: [id])
-  sender User @relation(fields: [senderId], references: [id])
+  message Message @relation(fields: [messageId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@unique([messageId, userId, emoji])
 }
