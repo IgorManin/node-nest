@@ -17,7 +17,7 @@ npx prisma db seed         # наполнить базу тестовыми да
 1. [Схема мессенджера, чаты и участники](docs/task-1-README.md)
 2. [Реакции и вложения к сообщениям (JSONB и NULL)](docs/task-2-README.md)
 3. [Поиск по сообщениям — индексы и EXPLAIN](docs/task-3-README.md)
-4. TODO
+4. [Список чатов и непрочитанное — N+1 и LEFT JOIN](docs/task-4-README.md)
 5. TODO
 6. TODO
 7. TODO

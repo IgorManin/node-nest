@@ -4,7 +4,9 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "task4:setup": "tsx scripts/setup-task4.ts",
+    "task4": "tsx scripts/task4-chat-list.ts"
   },
   "keywords": [],
   "author": "",

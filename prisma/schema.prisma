@@ -47,6 +47,7 @@ model ChatMember {
   chatId   String
   role     ChatMemberRole @default(MEMBER)
   joinedAt DateTime       @default(now())
+  lastReadAt DateTime?
 
   user User @relation(fields: [userId], references: [id])
   chat Chat @relation(fields: [chatId], references: [id])
