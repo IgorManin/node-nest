@@ -60,6 +60,7 @@ model Message {
   chatId      String
   senderId    String
   text        String
+  isRead      Boolean   @default(false)
   attachments Json?
   editedAt    DateTime?
   createdAt   DateTime  @default(now())

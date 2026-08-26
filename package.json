@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "task4:setup": "tsx scripts/setup-task4.ts",
-    "task4": "tsx scripts/task4-chat-list.ts"
+    "task4": "tsx scripts/task4-chat-list.ts",
+    "task6:setup": "tsx scripts/setup-task6.ts",
+    "task6:explain": "tsx scripts/task6-explain.ts"
     ,"task5:setup": "tsx scripts/setup-task5.ts"
     ,"task5": "tsx scripts/task5-chat-analytics.ts"
   },

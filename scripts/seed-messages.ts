@@ -79,11 +79,13 @@ async function main() {
   let inserted = 0;
   while (inserted < TARGET_MESSAGES) {
     const batchSize = Math.min(BATCH_SIZE, TARGET_MESSAGES - inserted);
-    const batch = Array.from({ length: batchSize }, () => ({
+    const batchStart = inserted;
+    const batch = Array.from({ length: batchSize }, (_, offset) => ({
       id: randomUUID(),
       chatId: rand(chatIds),
       senderId: rand(userIds),
       text: randomSentence(),
+      isRead: (batchStart + offset + 1) % 10 !== 0,
       createdAt: randomCreatedAt(),
     }));
 
@@ -93,6 +95,9 @@ async function main() {
   }
 
   console.log("Готово.");
+  const unread = await prisma.message.count({ where: { isRead: false } });
+  const total = await prisma.message.count();
+  console.log(`isRead=false: ${unread}/${total} (${((unread / total) * 100).toFixed(1)}%)`);
 }
 
 main()
