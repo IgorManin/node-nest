@@ -5,14 +5,19 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
     "task4:setup": "tsx scripts/setup-task4.ts",
     "task4": "tsx scripts/task4-chat-list.ts",
     "task6:setup": "tsx scripts/setup-task6.ts",
-    "task6:explain": "tsx scripts/task6-explain.ts"
-    ,"task5:setup": "tsx scripts/setup-task5.ts"
-    ,"task5": "tsx scripts/task5-chat-analytics.ts"
-    ,"task7:setup": "tsx scripts/setup-task7.ts"
-    ,"task7:transactions": "tsx scripts/task7-transactions.ts"
+    "task6:explain": "tsx scripts/task6-explain.ts",
+    "task5:setup": "tsx scripts/setup-task5.ts",
+    "task5": "tsx scripts/task5-chat-analytics.ts",
+    "task7:setup": "tsx scripts/setup-task7.ts",
+    "task7:transactions": "tsx scripts/task7-transactions.ts"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +30,16 @@
     "prisma": "^7.8.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "dotenv": "^17.4.2",
-    "tsx": "^4.23.0"
+    "eslint": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.11.0",
+    "prettier": "^3.9.6",
+    "prettier-plugin-embed": "^0.5.1",
+    "prettier-plugin-sql-cst": "^0.22.1",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0"
   }
 }

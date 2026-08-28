@@ -19,9 +19,9 @@ async function main() {
 
   const plan = await prisma.$queryRaw<{ "QUERY PLAN": string }[]>`
     EXPLAIN ANALYZE
-    SELECT id, "chatId", "senderId", text, "createdAt"
-    FROM "Message"
-    WHERE "chatId" = ${chat.id} AND text ILIKE ${searchTerm}
+      SELECT id, "chatId", "senderId", text, "createdAt"
+      FROM "Message"
+      WHERE "chatId" = ${chat.id} AND text ILIKE ${searchTerm};
   `;
 
   for (const row of plan) {

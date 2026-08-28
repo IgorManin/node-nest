@@ -19,10 +19,11 @@ async function main() {
 
   const plan = await prisma.$queryRaw<{ "QUERY PLAN": string }[]>`
     EXPLAIN ANALYZE
-    SELECT id, "chatId", "senderId", text, "createdAt"
-    FROM "Message"
-    WHERE "chatId" = ${chat.id}
-      AND to_tsvector('russian', text) @@ to_tsquery('russian', ${tsQuery})
+      SELECT id, "chatId", "senderId", text, "createdAt"
+      FROM "Message"
+      WHERE
+        "chatId" = ${chat.id}
+        AND to_tsvector('russian', text) @@ to_tsquery('russian', ${tsQuery});
   `;
 
   for (const row of plan) {

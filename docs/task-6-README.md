@@ -42,9 +42,8 @@ ORDER BY "createdAt" DESC;
 и временем 6.341 ms. Затем создаётся:
 
 ```sql
-CREATE INDEX "Message_unread_by_chat_idx"
-ON "Message" ("chatId", "createdAt" DESC)
-WHERE "isRead" = false;
+CREATE INDEX "Message_unread_by_chat_idx" ON "Message" ("chatId", "createdAt" DESC)
+WHERE "isRead" = FALSE;
 ```
 
 После миграции фактический план использовал `Bitmap Index Scan on
@@ -111,8 +110,7 @@ WHERE lower("username") = lower('task6-user-05000');
 Индекс:
 
 ```sql
-CREATE INDEX "User_username_lower_idx"
-ON "User" (lower("username"));
+CREATE INDEX "User_username_lower_idx" ON "User" (lower("username"));
 ```
 
 После создания фактический план:

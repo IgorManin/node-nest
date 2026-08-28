@@ -39,9 +39,7 @@ async function prepareTestData() {
   await prisma.message.update({
     where: { id: msg3.id },
     data: {
-      attachments: [
-        { type: "image", url: "https://example.com/photo1.jpg", size: 102400 },
-      ],
+      attachments: [{ type: "image", url: "https://example.com/photo1.jpg", size: 102400 }],
     },
   });
   await prisma.message.update({
@@ -75,7 +73,7 @@ async function prepareTestData() {
 }
 
 async function main() {
-  const { groupChat, msg1, alice, bob } = await prepareTestData();
+  const { groupChat, msg1, alice } = await prepareTestData();
 
   // a) Все сообщения одного конкретного чата вместе с реакциями и именем отправителя
   section("a) Сообщения чата с реакциями и отправителем");
