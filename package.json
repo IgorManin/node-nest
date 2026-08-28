@@ -11,6 +11,8 @@
     "task6:explain": "tsx scripts/task6-explain.ts"
     ,"task5:setup": "tsx scripts/setup-task5.ts"
     ,"task5": "tsx scripts/task5-chat-analytics.ts"
+    ,"task7:setup": "tsx scripts/setup-task7.ts"
+    ,"task7:transactions": "tsx scripts/task7-transactions.ts"
   },
   "keywords": [],
   "author": "",

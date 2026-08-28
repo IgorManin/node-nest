@@ -33,21 +33,23 @@ model User {
 }
 
 model Chat {
-  id        String   @id @default(uuid())
-  type      ChatType
-  name      String?
-  createdAt DateTime @default(now())
+  id            String    @id @default(uuid())
+  type          ChatType
+  name          String?
+  createdAt     DateTime  @default(now())
+  lastMessageAt DateTime?
 
   members  ChatMember[]
   messages Message[]
 }
 
 model ChatMember {
-  userId   String
-  chatId   String
-  role     ChatMemberRole @default(MEMBER)
-  joinedAt DateTime       @default(now())
-  lastReadAt DateTime?
+  userId      String
+  chatId      String
+  role        ChatMemberRole @default(MEMBER)
+  joinedAt    DateTime       @default(now())
+  lastReadAt  DateTime?
+  unreadCount Int            @default(0)
 
   user User @relation(fields: [userId], references: [id])
   chat Chat @relation(fields: [chatId], references: [id])
