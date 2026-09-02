@@ -17,7 +17,15 @@
     "task5:setup": "tsx scripts/setup-task5.ts",
     "task5": "tsx scripts/task5-chat-analytics.ts",
     "task7:setup": "tsx scripts/setup-task7.ts",
-    "task7:transactions": "tsx scripts/task7-transactions.ts"
+    "task7:transactions": "tsx scripts/task7-transactions.ts",
+    "task8:redis": "tsx scripts/task8-redis-check.ts",
+    "task8:presence": "tsx scripts/task8-presence.ts",
+    "task8:unread": "tsx scripts/task8-unread.ts",
+    "task8:send-message": "tsx scripts/task8-send-message.ts",
+    "task8:recent-chats": "tsx scripts/task8-recent-chats.ts",
+    "task8:typing": "tsx scripts/task8-typing.ts",
+    "task8:cache": "tsx scripts/task8-cache.ts",
+    "task8:pubsub": "tsx scripts/task8-pubsub.ts"
   },
   "keywords": [],
   "author": "",
@@ -26,6 +34,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "ioredis": "^5.11.1",
     "pg": "^8.22.0",
     "prisma": "^7.8.0"
   },
