@@ -25,7 +25,10 @@
     "task8:recent-chats": "tsx scripts/task8-recent-chats.ts",
     "task8:typing": "tsx scripts/task8-typing.ts",
     "task8:cache": "tsx scripts/task8-cache.ts",
-    "task8:pubsub": "tsx scripts/task8-pubsub.ts"
+    "task8:pubsub": "tsx scripts/task8-pubsub.ts",
+    "task9:setup": "tsx scripts/setup-task9.ts",
+    "task9:events": "tsx scripts/task9-events.ts",
+    "task9:analytics": "tsx scripts/task9-analytics.ts"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +38,7 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "ioredis": "^5.11.1",
+    "mongodb": "^6.21.0",
     "pg": "^8.22.0",
     "prisma": "^7.8.0"
   },
