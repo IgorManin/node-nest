@@ -1,6 +1,6 @@
-import { prisma } from "../src/db/prisma.ts";
-import { heartbeat, getOnlineMembers, isOnline, presenceKey } from "../src/redis/presence.ts";
-import { redis } from "../src/redis/client.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { heartbeat, getOnlineMembers, isOnline, presenceKey } from "../../src/redis/presence.ts";
+import { redis } from "../../src/redis/client.ts";
 
 let testUserIds: string[] = [];
 

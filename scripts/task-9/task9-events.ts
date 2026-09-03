@@ -1,12 +1,12 @@
 import "dotenv/config";
-import { closeMongo, connectMongo } from "../src/mongo/client.ts";
-import type { MessageEvent } from "../src/mongo/events.ts";
+import { closeMongo, connectMongo } from "../../src/mongo/client.ts";
+import type { MessageEvent } from "../../src/mongo/events.ts";
 import {
   recordMessageDelivered,
   recordMessageRead,
   recordMessageSent,
   recordReaction,
-} from "../src/mongo/events.ts";
+} from "../../src/mongo/events.ts";
 const common = {
   userId: "task9-event-user",
   chatId: "task9-event-chat",

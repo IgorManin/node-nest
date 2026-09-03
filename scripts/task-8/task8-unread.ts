@@ -1,12 +1,12 @@
-import { prisma } from "../src/db/prisma.ts";
-import { redis } from "../src/redis/client.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { redis } from "../../src/redis/client.ts";
 import {
   getAllUnread,
   getUnread,
   incrementUnread,
   markAsRead,
   unreadKey,
-} from "../src/redis/unread.ts";
+} from "../../src/redis/unread.ts";
 
 let userId: string | undefined;
 

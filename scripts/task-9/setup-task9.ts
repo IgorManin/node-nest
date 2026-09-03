@@ -1,6 +1,6 @@
 import "dotenv/config";
-import { closeMongo, connectMongo } from "../src/mongo/client.ts";
-import { ensureEventIndexes, type MessageEvent } from "../src/mongo/events.ts";
+import { closeMongo, connectMongo } from "../../src/mongo/client.ts";
+import { ensureEventIndexes, type MessageEvent } from "../../src/mongo/events.ts";
 
 const marker = "task9-demo";
 const base = new Date("2026-01-10T00:00:00.000Z");

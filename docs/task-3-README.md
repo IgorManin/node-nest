@@ -7,13 +7,13 @@
 B-tree индексов на `chatId`/`createdAt`, добавить полнотекстовый поиск через
 `tsvector` + GIN-индекс и сравнить план/время с ним.
 
-Данные: [scripts/seed-messages.ts](../scripts/seed-messages.ts) — 15 чатов
+Данные: [scripts/shared/seed-messages.ts](../scripts/shared/seed-messages.ts) — 15 чатов
 (часть — из заданий 1-2, часть создана дозаполнением), 50 000 сообщений,
 случайные `chatId`/`senderId`/`createdAt` (разброс за последний год), текст —
 случайные русские предложения по шаблону "Открывашка, глагол объект хвост.".
 
-Запросы: [scripts/explain-search.ts](../scripts/explain-search.ts) (ILIKE),
-[scripts/fulltext-search.ts](../scripts/fulltext-search.ts) (tsvector/GIN).
+Запросы: [scripts/task-3/explain-search.ts](../scripts/task-3/explain-search.ts) (ILIKE),
+[scripts/task-3/fulltext-search.ts](../scripts/task-3/fulltext-search.ts) (tsvector/GIN).
 
 ## 1. EXPLAIN ANALYZE до индексов (ILIKE по подстроке)
 

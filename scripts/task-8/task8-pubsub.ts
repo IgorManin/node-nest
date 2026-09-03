@@ -1,7 +1,7 @@
-import { prisma } from "../src/db/prisma.ts";
-import { redis, redisPublisher, redisSubscriber } from "../src/redis/client.ts";
-import { chatChannel, subscribeToChat, unsubscribeFromChat } from "../src/redis/pubsub.ts";
-import { sendMessage } from "../src/services/message.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { redis, redisPublisher, redisSubscriber } from "../../src/redis/client.ts";
+import { chatChannel, subscribeToChat, unsubscribeFromChat } from "../../src/redis/pubsub.ts";
+import { sendMessage } from "../../src/services/message.ts";
 
 let chatId: string | undefined;
 let received: { type: string; message: Record<string, string> } | undefined;

@@ -1,6 +1,10 @@
 import "dotenv/config";
-import { closeMongo } from "../src/mongo/client.ts";
-import { messagesPerUserPerDay, topChats, averageSentReadLatency } from "../src/mongo/analytics.ts";
+import { closeMongo } from "../../src/mongo/client.ts";
+import {
+  messagesPerUserPerDay,
+  topChats,
+  averageSentReadLatency,
+} from "../../src/mongo/analytics.ts";
 const from = new Date("2026-01-10T00:00:00.000Z");
 const now = new Date("2026-01-22T00:00:00.000Z");
 try {

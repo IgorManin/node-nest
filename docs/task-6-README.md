@@ -12,7 +12,7 @@
 npx prisma migrate dev
 npx prisma generate
 npm run task6:setup
-npx tsx scripts/seed-messages.ts
+npx tsx scripts/shared/seed-messages.ts
 ```
 
 `seed-messages.ts` создаёт около 50 000 сообщений в 15 чатах. Каждое десятое

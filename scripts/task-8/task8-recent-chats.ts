@@ -1,8 +1,12 @@
-import { prisma } from "../src/db/prisma.ts";
-import { redis } from "../src/redis/client.ts";
-import { getUnread, unreadKey } from "../src/redis/unread.ts";
-import { getRecentChatIds, recentChatsKey, updateRecentChat } from "../src/redis/recent-chats.ts";
-import { sendMessage } from "../src/services/message.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { redis } from "../../src/redis/client.ts";
+import { getUnread, unreadKey } from "../../src/redis/unread.ts";
+import {
+  getRecentChatIds,
+  recentChatsKey,
+  updateRecentChat,
+} from "../../src/redis/recent-chats.ts";
+import { sendMessage } from "../../src/services/message.ts";
 
 let userIds: string[] = [];
 let chatIds: string[] = [];

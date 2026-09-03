@@ -1,4 +1,4 @@
-import { redis } from "../src/redis/client.ts";
+import { redis } from "../../src/redis/client.ts";
 
 try {
   const response = await redis.ping();

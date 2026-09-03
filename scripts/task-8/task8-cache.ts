@@ -1,7 +1,7 @@
-import { prisma } from "../src/db/prisma.ts";
-import { redis } from "../src/redis/client.ts";
-import { messageCacheKey, messageVersionKey } from "../src/redis/message-cache.ts";
-import { editMessage, getMessages, sendMessage } from "../src/services/message.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { redis } from "../../src/redis/client.ts";
+import { messageCacheKey, messageVersionKey } from "../../src/redis/message-cache.ts";
+import { editMessage, getMessages, sendMessage } from "../../src/services/message.ts";
 
 let chatId: string | undefined;
 

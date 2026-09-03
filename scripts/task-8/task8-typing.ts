@@ -1,12 +1,12 @@
-import { prisma } from "../src/db/prisma.ts";
-import { redis } from "../src/redis/client.ts";
+import { prisma } from "../../src/db/prisma.ts";
+import { redis } from "../../src/redis/client.ts";
 import {
   getTypingTtl,
   getTypingUsers,
   startTyping,
   stopTyping,
   typingKey,
-} from "../src/redis/typing.ts";
+} from "../../src/redis/typing.ts";
 
 const sleep = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));

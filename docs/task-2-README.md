@@ -6,7 +6,7 @@
 - Добавлена модель `Reaction` (id, messageId, userId, emoji, createdAt) с
   уникальным constraint на `(messageId, userId, emoji)`.
 - Миграция: `prisma/migrations/20260719115222_add_reactions_and_attachments/`.
-- Запросы и тестовые данные: [scripts/task2-queries.js](../scripts/task2-queries.js).
+- Запросы и тестовые данные: [scripts/task-2/task2-queries.js](../scripts/task-2/task2-queries.js).
 
 ## Вопросы
 
