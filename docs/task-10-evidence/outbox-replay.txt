@@ -1,0 +1,121 @@
+Outbox Replay integration and project checks
+2026-11-24T17:45:07.395016+00:00
+$ npx prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "messenger", schema "public" at "localhost:5432"
+
+10 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+EXIT 0
+$ npm run task10:replay:check
+
+> messenger@1.0.0 task10:replay:check
+> tsx scripts/task-10/task10-replay-check.ts
+
+{"level":"INFO","timestamp":"2026-11-24T17:45:09.908Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"analytics-replay-check-4e7421ea-8f6c-4a95-a016-24e62da03aa7"}
+{"level":"INFO","timestamp":"2026-11-24T17:45:12.945Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"analytics-replay-check-4e7421ea-8f6c-4a95-a016-24e62da03aa7","memberId":"messenger-outbox-f7e9a5af-b0dd-4130-9558-d887ed05feec","leaderId":"messenger-outbox-f7e9a5af-b0dd-4130-9558-d887ed05feec","isLeader":true,"memberAssignment":{"message.sent":[0,1,2]},"groupProtocol":"RoundRobinAssigner","duration":3036}
+{"level":"INFO","timestamp":"2026-11-24T17:45:12.976Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[0]}]}
+{"level":"INFO","timestamp":"2026-11-24T17:45:12.978Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[1]}]}
+{"level":"INFO","timestamp":"2026-11-24T17:45:12.978Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[2]}]}
+{"level":"INFO","timestamp":"2026-11-24T17:45:17.980Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"analytics-replay-check-4e7421ea-8f6c-4a95-a016-24e62da03aa7","memberId":"messenger-outbox-f7e9a5af-b0dd-4130-9558-d887ed05feec"}
+{"level":"INFO","timestamp":"2026-11-24T17:45:17.986Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"analytics-replay-check-4e7421ea-8f6c-4a95-a016-24e62da03aa7"}
+PASS: fixture messageIds absent from retained main Kafka snapshot; no records published by test
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: false
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: true
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: true
+}
+PASS: 10-day-old Outbox, dry-run, correction, restore, repeat apply, outside range
+$ KAFKA_BROKERS=127.0.0.1:1 ANALYTICS_REPLAY_MAX_RECORDS=1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+Analytics replay failed: Replay staging limit of 1 source records exceeded; retry with a shorter interval
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+Analytics replay failed: Invalid Outbox payload: 5ed697e4-36c4-44bd-b078-280f3b9adb2f: 5ed697e4-36c4-44bd-b078-280f3b9adb2f: Invalid message payload or Kafka key
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+Analytics replay failed: Conflicting or repeated Outbox messageId: 8df6bd3d-c74b-44e5-a0d3-dfde99eab2d0
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+Analytics replay failed: Working projection contains message ada2dff7-22d2-4c4c-ad04-d46d7029e77d without a verified source in this range
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T17:45:09.716Z 2026-11-14T17:45:10.716Z --apply
+Analytics replay failed: Working projection has message 8df6bd3d-c74b-44e5-a0d3-dfde99eab2d0 outside the selected range
+PASS: malformed payload, staging overflow, source/target conflicts fail before apply; staging removed; notifications and jobs unchanged
+{"level":"INFO","timestamp":"2026-11-24T17:45:23.453Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"analytics-replay-check-4e7421ea-8f6c-4a95-a016-24e62da03aa7"}
+EXIT 0
+$ npm run typecheck
+
+> messenger@1.0.0 typecheck
+> tsc --noEmit
+
+EXIT 0
+$ npm run build
+
+> messenger@1.0.0 build
+> tsc -p tsconfig.build.json
+
+EXIT 0
+$ npm run lint
+
+> messenger@1.0.0 lint
+> eslint .
+
+EXIT 0
+$ npm run format:check
+
+> messenger@1.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+EXIT 0
+$ docker compose exec -T kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server kafka:29092 --entity-type topics --entity-name message.sent --describe
+Dynamic configs for topic message.sent are:
+EXIT 0
+$ docker compose exec -T kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server kafka:29092 --entity-type topics --entity-name message.sent --describe --all
+Selected retention/cleanup lines from actual output:
+  cleanup.policy=delete sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  delete.retention.ms=86400000 sensitive=false synonyms={DEFAULT_CONFIG:log.cleaner.delete.retention.ms=86400000}
+  local.retention.bytes=-2 sensitive=false synonyms={DEFAULT_CONFIG:log.local.retention.bytes=-2}
+  local.retention.ms=-2 sensitive=false synonyms={DEFAULT_CONFIG:log.local.retention.ms=-2}
+  retention.bytes=-1 sensitive=false synonyms={DEFAULT_CONFIG:log.retention.bytes=-1}
+  retention.ms=604800000 sensitive=false synonyms={}
+EXIT 0

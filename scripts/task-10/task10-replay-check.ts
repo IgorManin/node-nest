@@ -1,27 +1,31 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import kafkajs from "kafkajs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { setTimeout } from "node:timers/promises";
 import { prisma } from "../../src/db/prisma.ts";
-import { createKafka, createProducer, messageSentTopic } from "../../src/kafka/client.ts";
+import { createKafka, messageSentTopic } from "../../src/kafka/client.ts";
 
+const execute = promisify(execFile);
 process.env.MONGODB_DB = `analytics_replay_check_${randomUUID().replaceAll("-", "")}`;
 const { connectMongo, closeMongo } = await import("../../src/mongo/client.ts");
-const { replayAnalytics } = await import("../../src/kafka/replay-analytics.ts");
 const db = await connectMongo();
 const events = db.collection("events");
 const notifications = db.collection("notifications");
+const jobs = db.collection("notification_jobs");
 const admin = createKafka().admin();
-const producer = createProducer();
-const run = randomUUID();
-const topic = `message.sent.replay-check.${run}`;
-const missingTopic = `${topic}.missing`;
+const consumer = createKafka().consumer({
+  groupId: `analytics-replay-check-${randomUUID()}`,
+  allowAutoTopicCreation: false,
+});
 const now = Date.now();
-const range = { from: new Date(now - 120_000), to: new Date(now - 60_000) };
+const day = 86_400_000;
+const range = { from: new Date(now - 10 * day), to: new Date(now - 10 * day + 1000) };
 const fixtures: string[] = [];
 const chatId = randomUUID();
 const senderId = randomUUID();
 
-async function source(createdAt: Date, target = topic, publish = true) {
+async function source(createdAt: Date, status: "PENDING" | "PUBLISHED" = "PUBLISHED") {
   const id = randomUUID();
   const messageId = randomUUID();
   fixtures.push(id);
@@ -41,72 +45,103 @@ async function source(createdAt: Date, target = topic, publish = true) {
       aggregateId: messageId,
       payload,
       createdAt,
-      status: "PUBLISHED",
-      publishedAt: new Date(),
+      status,
+      publishedAt: status === "PUBLISHED" ? new Date() : null,
     },
   });
-  const record = {
-    key: messageId,
-    value: JSON.stringify({
-      id,
-      type: messageSentTopic,
-      aggregateId: messageId,
-      payload,
-      createdAt,
-    }),
-  };
-  if (publish) await producer.send({ topic: target, messages: [record], acks: -1 });
-  return { id, messageId, createdAt, record };
+  return { id, messageId, createdAt, payload };
 }
 
-async function workingOffsets(groupIds: string[]) {
-  return Promise.all(
-    groupIds.map(async (groupId) => ({
-      groupId,
-      offsets: await admin.fetchOffsets({ groupId, topics: [messageSentTopic] }),
-    })),
+async function replay(apply = false, limit?: string, failure?: RegExp) {
+  const args = [
+    "run",
+    "task10:replay",
+    "--",
+    range.from.toISOString(),
+    range.to.toISOString(),
+    ...(apply ? ["--apply"] : []),
+  ];
+  console.log(
+    `$ KAFKA_BROKERS=127.0.0.1:1${limit ? ` ANALYTICS_REPLAY_MAX_RECORDS=${limit}` : ""} npm ${args.join(" ")}`,
+  );
+  const result = await execute("npm", args, {
+    env: {
+      ...process.env,
+      KAFKA_BROKERS: "127.0.0.1:1",
+      ...(limit ? { ANALYTICS_REPLAY_MAX_RECORDS: limit } : {}),
+    },
+    timeout: 30_000,
+  }).then(
+    (r) => ({ ...r, code: 0 }),
+    (e: { stdout: string; stderr: string; code: number }) => e,
+  );
+  console.log(result.stdout.trim());
+  if (result.stderr) console.log(result.stderr.trim());
+  if (failure) {
+    assert.notEqual(result.code, 0);
+    assert.match(result.stderr, failure);
+  } else {
+    assert.equal(result.code, 0);
+    assert.match(result.stdout, /source: 'outbox'/);
+  }
+  assert.equal((await db.listCollections({ name: /^analytics_replay_/ }).toArray()).length, 0);
+}
+
+async function assertAbsentFromKafka(ids: string[]) {
+  await admin.connect();
+  const offsets = await admin.fetchTopicOffsets(messageSentTopic);
+  const pending = new Map(
+    offsets.map((p) => [p.partition, { next: BigInt(p.low), end: BigInt(p.high) }]),
+  );
+  if ([...pending.values()].every((p) => p.next === p.end)) return;
+  let failure: unknown;
+  consumer.on(consumer.events.CRASH, ({ payload }) => {
+    failure = payload.error;
+  });
+  await consumer.connect();
+  await consumer.subscribe({ topic: messageSentTopic, fromBeginning: true });
+  await consumer.run({
+    autoCommit: false,
+    eachBatch: async ({ batch, heartbeat, pause }) => {
+      const p = pending.get(batch.partition);
+      if (!p || p.next >= p.end) {
+        pause();
+        return;
+      }
+      try {
+        for (const message of batch.messages) {
+          if (BigInt(message.offset) >= p.end) break;
+          for (const id of ids)
+            assert.ok(!message.value?.toString().includes(id), `Fixture found in Kafka: ${id}`);
+          p.next = BigInt(message.offset) + 1n;
+        }
+        await heartbeat();
+        if (p.next >= p.end) pause();
+      } catch (e) {
+        failure = e;
+        pause();
+      }
+    },
+  });
+  const deadline = Date.now() + 60_000;
+  while (!failure && [...pending.values()].some((p) => p.next < p.end)) {
+    assert.ok(Date.now() < deadline, "Kafka absence check timed out");
+    await setTimeout(100);
+  }
+  if (failure) throw failure;
+  await consumer.disconnect();
+  console.log(
+    "PASS: fixture messageIds absent from retained main Kafka snapshot; no records published by test",
   );
 }
 
 try {
-  await admin.connect();
-  await producer.connect();
-  const { groups } = await admin.listGroups();
-  const groupIds = groups
-    .map(({ groupId }) => groupId)
-    .filter((groupId) => !groupId.startsWith("analytics-replay-"))
-    .sort();
-  const before = await workingOffsets(groupIds);
-  await admin.createTopics({
-    topics: [topic, missingTopic].map((name) => ({
-      topic: name,
-      numPartitions: 3,
-      replicationFactor: 1,
-      configEntries: [{ name: "retention.ms", value: "1382400000" }],
-    })),
-  });
-  const { resources } = await admin.describeConfigs({
-    resources: [topic, missingTopic].map((name) => ({
-      name,
-      type: kafkajs.ConfigResourceTypes.TOPIC,
-      configNames: ["retention.ms"],
-    })),
-    includeSynonyms: false,
-  });
-  assert.equal(resources.length, 2);
-  for (const resource of resources) {
-    assert.equal(
-      resource.configEntries.find(({ configName }) => configName === "retention.ms")?.configValue,
-      "1382400000",
-    );
-  }
   const first = await source(range.from);
   const second = await source(new Date(range.from.getTime() + 1));
   const outside = await source(range.to);
-  await producer.send({ topic, acks: -1, messages: [first.record] });
-
+  await assertAbsentFromKafka([first.messageId, second.messageId, outside.messageId]);
   const wrong = {
-    type: "message.sent",
+    type: messageSentTopic,
     messageId: first.messageId,
     chatId,
     userId: senderId,
@@ -114,74 +149,67 @@ try {
     meta: { textLength: 999, attachmentCount: 9 },
   };
   const firstInsert = await events.insertOne({ ...wrong });
-  const outsideInsert = await events.insertOne({
-    ...wrong,
-    messageId: outside.messageId,
-    createdAt: outside.createdAt,
-  });
-  const outsideBefore = await events.findOne({ _id: outsideInsert.insertedId });
-  const sentinel = await notifications.insertOne({ chatId, userId: senderId });
-  const notificationBefore = await notifications.findOne({ _id: sentinel.insertedId });
-
-  assert.deepEqual(await replayAnalytics(range, false, topic), {
-    records: 3,
-    skipped: 0,
-    verified: 2,
-    applied: false,
-  });
-  assert.equal((await events.findOne({ _id: firstInsert.insertedId }))?.meta.textLength, 999);
-  for (let run = 0; run < 2; run++) {
-    assert.deepEqual(await replayAnalytics(range, true, topic), {
-      records: 3,
-      skipped: 0,
-      verified: 2,
-      applied: true,
-    });
-  }
+  await events.insertOne({ ...wrong, messageId: outside.messageId, createdAt: outside.createdAt });
+  await notifications.insertOne({ chatId, userId: senderId, sentinel: true });
+  await jobs.insertOne({ chatId, sentinel: true });
+  const snapshot = () => events.find().sort({ messageId: 1 }).toArray();
+  const initial = await snapshot();
+  const untouchedNotifications = await notifications.find().toArray();
+  const untouchedJobs = await jobs.find().toArray();
+  await replay();
+  assert.deepEqual(await snapshot(), initial);
+  await replay(true);
   assert.deepEqual((await events.findOne({ _id: firstInsert.insertedId }))?.meta, {
     textLength: 12,
     attachmentCount: 0,
   });
-  assert.deepEqual(
-    (await events.distinct("messageId", { createdAt: { $gte: range.from, $lt: range.to } })).sort(),
-    [first.messageId, second.messageId].sort(),
-  );
   assert.equal(await events.countDocuments(), 3);
-  assert.deepEqual(await events.findOne({ _id: outsideInsert.insertedId }), outsideBefore);
-  assert.deepEqual(await notifications.find().toArray(), [notificationBefore]);
+  assert.equal(await events.countDocuments({ messageId: second.messageId }), 1);
+  const repaired = await snapshot();
+  await replay(true);
+  assert.deepEqual(await snapshot(), repaired);
+  console.log("PASS: 10-day-old Outbox, dry-run, correction, restore, repeat apply, outside range");
 
-  const snapshot = await events.find().sort({ messageId: 1 }).toArray();
-  const previousLimit = process.env.ANALYTICS_REPLAY_MAX_RECORDS;
-  try {
-    process.env.ANALYTICS_REPLAY_MAX_RECORDS = "2";
-    await assert.rejects(replayAnalytics(range, true, topic), /staging limit of 2/);
-    assert.deepEqual(await events.find().sort({ messageId: 1 }).toArray(), snapshot);
-    assert.equal((await db.listCollections({ name: /^analytics_replay_/ }).toArray()).length, 0);
-  } finally {
-    if (previousLimit === undefined) delete process.env.ANALYTICS_REPLAY_MAX_RECORDS;
-    else process.env.ANALYTICS_REPLAY_MAX_RECORDS = previousLimit;
-  }
-  await producer.send({ topic, acks: -1, messages: [{ key: "invalid", value: "broken JSON" }] });
-  await assert.rejects(replayAnalytics(range, true, topic), /Invalid Kafka record in partition/);
-  await assert.rejects(
-    replayAnalytics(range, true, missingTopic),
-    /Incomplete Kafka history: Outbox message/,
-  );
-  assert.deepEqual(await events.find().sort({ messageId: 1 }).toArray(), snapshot);
-  assert.deepEqual(await notifications.find().toArray(), [notificationBefore]);
-  assert.deepEqual(await workingOffsets(groupIds), before);
-  console.log(`Checked canonical topic offsets for ${groupIds.length} existing groups`);
+  await replay(true, "1", /staging limit of 1/);
+  assert.deepEqual(await snapshot(), repaired);
+  await prisma.outboxEvent.update({
+    where: { id: second.id },
+    data: { payload: { broken: true } },
+  });
+  await replay(true, undefined, /Invalid Outbox payload/);
+  assert.deepEqual(await snapshot(), repaired);
+  await prisma.outboxEvent.update({ where: { id: second.id }, data: { payload: second.payload } });
+  const conflict = await source(new Date(range.from.getTime() + 2));
+  await prisma.outboxEvent.update({
+    where: { id: conflict.id },
+    data: {
+      aggregateId: first.messageId,
+      payload: { ...first.payload, textLength: 13 },
+    },
+  });
+  await replay(true, undefined, /Conflicting or repeated Outbox messageId/);
+  assert.deepEqual(await snapshot(), repaired);
+  await prisma.outboxEvent.delete({ where: { id: conflict.id } });
+  const unexpected = await events.insertOne({ ...wrong, messageId: randomUUID() });
+  await replay(true, undefined, /without a verified source/);
+  await events.deleteOne({ _id: unexpected.insertedId });
+  await events.updateOne({ _id: firstInsert.insertedId }, { $set: { createdAt: range.to } });
+  await replay(true, undefined, /outside the selected range/);
+  await events.updateOne({ _id: firstInsert.insertedId }, { $set: { createdAt: first.createdAt } });
+  assert.deepEqual(await snapshot(), repaired);
+  assert.deepEqual(await notifications.find().toArray(), untouchedNotifications);
+  assert.deepEqual(await jobs.find().toArray(), untouchedJobs);
   console.log(
-    "Replay: 16-day retention, staging limit, corrected data, duplicate delivery, repeat apply, outside range, malformed and incomplete history verified",
+    "PASS: malformed payload, staging overflow, source/target conflicts fail before apply; staging removed; notifications and jobs unchanged",
   );
 } finally {
   try {
     await prisma.outboxEvent.deleteMany({ where: { id: { in: fixtures } } });
-    await events.deleteMany({ chatId });
-    await notifications.deleteMany({ chatId });
+    // Only this run's isolated Mongo database is removed; Docker volumes are untouched.
+    await db.dropDatabase();
   } finally {
     await Promise.all([
-      producer.disconnect(),
+      consumer.disconnect(),
       admin.disconnect(),
       prisma.$disconnect(),
       closeMongo(),

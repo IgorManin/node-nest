@@ -1,12 +1,11 @@
-import { createHash, randomUUID } from "node:crypto";
-import { setTimeout } from "node:timers/promises";
+import { randomUUID } from "node:crypto";
 import type { AnyBulkWriteOperation, Collection, ObjectId } from "mongodb";
 import { prisma } from "../db/prisma.ts";
 import { connectMongo } from "../mongo/client.ts";
 import { consumerWrites } from "../mongo/consumer-writes.ts";
 import { ensureAnalyticsUniqueness } from "../mongo/message-indexes.ts";
 import { projectMessageSent } from "./analytics-consumer.ts";
-import { createKafka, messageSentTopic } from "./client.ts";
+import { messageSentTopic } from "./client.ts";
 import { parseMessageSent } from "./message-sent.ts";
 
 const day = 86_400_000;
@@ -15,202 +14,81 @@ const maxReplayRecords = 250_000;
 type Projection = ReturnType<typeof projectMessageSent>;
 type Staged = {
   _id: string;
-  digest: string;
   eventId: string;
   projection: Projection;
-  outboxVerified?: boolean;
 };
 type Target = Projection & { _id: ObjectId | string; eventId?: string };
 type Range = { from: Date; to: Date };
-type Partition = { next: bigint; end: bigint; low: bigint };
-
-async function readSnapshot(
-  topic: string,
-  range: Range,
-  stage: Collection<Staged>,
-  recordLimit: number,
-) {
-  const kafka = createKafka();
-  const admin = kafka.admin();
-  const consumer = kafka.consumer({
-    groupId: `analytics-replay-${randomUUID()}`,
-    allowAutoTopicCreation: false,
-  });
-  const partitions = new Map<number, Partition>();
-  let lastProgress = Date.now();
-  let failure: unknown;
-  let records = 0;
-  let skipped = 0;
-  try {
-    await admin.connect();
-    const offsets = await admin.fetchTopicOffsets(topic);
-    if (!offsets.length) throw new Error("Kafka topic has no partitions");
-    for (const { partition, low, high } of offsets) {
-      partitions.set(partition, { next: BigInt(low), low: BigInt(low), end: BigInt(high) });
-    }
-    if ([...partitions.values()].some(({ low, end }) => low > 0n && low === end)) {
-      throw new Error(
-        "Incomplete Kafka history: a partition has already discarded its entire retained prefix",
-      );
-    }
-    if ([...partitions.values()].every(({ next, end }) => next === end))
-      return { records, skipped };
-
-    consumer.on(consumer.events.CRASH, ({ payload }) => {
-      failure = payload.error;
-    });
-    await consumer.connect();
-    await consumer.subscribe({ topic, fromBeginning: true });
-    await consumer.run({
-      autoCommit: false,
-      eachBatch: async ({ batch, heartbeat, pause }) => {
-        const partition = partitions.get(batch.partition);
-        if (!partition || partition.next === partition.end) {
-          pause();
-          return;
-        }
-        try {
-          let next = partition.next;
-          const writes: AnyBulkWriteOperation<Staged>[] = [];
-          for (const message of batch.messages) {
-            const offset = BigInt(message.offset);
-            if (offset < next) continue;
-            if (offset >= partition.end) break;
-            if (offset !== next) {
-              throw new Error(
-                `Incomplete Kafka history: gap in partition ${batch.partition} at offset ${next}`,
-              );
-            }
-            const timestamp = Number(message.timestamp);
-            if (
-              offset === partition.low &&
-              partition.low > 0n &&
-              (!Number.isFinite(timestamp) || timestamp >= range.from.getTime())
-            ) {
-              throw new Error(
-                `Incomplete Kafka history: retained prefix of partition ${batch.partition} does not cover the requested start`,
-              );
-            }
-            let event;
-            try {
-              event = parseMessageSent(message);
-            } catch (error) {
-              if (!Number.isFinite(timestamp) || timestamp >= range.from.getTime()) {
-                throw new Error(
-                  `Invalid Kafka record in partition ${batch.partition} at offset ${offset}`,
-                  { cause: error },
-                );
-              }
-              skipped++;
-            }
-            if (event && event.createdAt >= range.from && event.createdAt < range.to) {
-              if (records >= recordLimit) {
-                throw new Error(
-                  `Replay staging limit of ${recordLimit} source records exceeded; retry with a shorter interval`,
-                );
-              }
-              if (!event.meta)
-                throw new Error(
-                  `Incomplete Kafka history: message ${event.messageId} lacks original analytics metadata`,
-                );
-              const projection = projectMessageSent(event, event.meta);
-              const digest = createHash("sha256").update(JSON.stringify(projection)).digest("hex");
-              writes.push({
-                updateOne: {
-                  filter: { _id: event.messageId, digest },
-                  update: { $setOnInsert: { projection, eventId: event.id } },
-                  upsert: true,
-                },
-              });
-              records++;
-            }
-            next++;
+// A bounded REPEATABLE READ snapshot prevents changing pages during staging.
+// No Kafka client is created: retained Outbox payloads are the source of truth.
+async function readOutbox(range: Range, stage: Collection<Staged>, recordLimit: number) {
+  return prisma.$transaction(
+    async (tx) => {
+      let records = 0;
+      let after: { createdAt: Date; id: string } | undefined;
+      for (;;) {
+        const rows = await tx.outboxEvent.findMany({
+          where: {
+            type: messageSentTopic,
+            createdAt: { gte: range.from, lt: range.to },
+            ...(after
+              ? {
+                  OR: [
+                    { createdAt: { gt: after.createdAt } },
+                    { createdAt: after.createdAt, id: { gt: after.id } },
+                  ],
+                }
+              : {}),
+          },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          take: Math.min(pageSize, recordLimit - records + 1),
+        });
+        if (!rows.length) break;
+        const batch: Staged[] = [];
+        const seen = new Set<string>();
+        for (const row of rows) {
+          if (records >= recordLimit) {
+            throw new Error(
+              `Replay staging limit of ${recordLimit} source records exceeded; retry with a shorter interval`,
+            );
           }
-          if (writes.length) await stage.bulkWrite(writes, { ordered: true });
-          await heartbeat();
-          partition.next = next;
-          if (partition.next === partition.end) pause();
-          lastProgress = Date.now();
-        } catch (error) {
-          failure = error;
-          pause();
+          let event;
+          try {
+            const payload = row.payload;
+            const sequence =
+              payload && typeof payload === "object" && !Array.isArray(payload)
+                ? payload.chatSequence
+                : undefined;
+            event = parseMessageSent({
+              key: Buffer.from(sequence === undefined ? row.aggregateId : (row.chatId ?? "")),
+              value: Buffer.from(JSON.stringify(row)),
+            });
+            if (!event.meta) throw new Error("Missing original analytics metadata");
+            if (event.createdAt < range.from || event.createdAt >= range.to) {
+              throw new Error(
+                "Payload timestamp is outside the selected Outbox range; widen the interval",
+              );
+            }
+          } catch (error) {
+            throw new Error(`Invalid Outbox payload: ${row.id}`, { cause: error });
+          }
+          const projection = projectMessageSent(event, event.meta);
+          if (seen.has(event.messageId)) {
+            throw new Error(`Conflicting or repeated Outbox messageId: ${event.messageId}`);
+          }
+          seen.add(event.messageId);
+          batch.push({ _id: event.messageId, eventId: event.id, projection });
+          records++;
         }
-      },
-    });
-    while (!failure && [...partitions.values()].some(({ next, end }) => next < end)) {
-      if (Date.now() - lastProgress > 60_000) {
-        const pending = [...partitions.entries()]
-          .filter(([, p]) => p.next < p.end)
-          .map(([id, p]) => `${id}:${p.next}/${p.end}`)
-          .join(", ");
-        throw new Error(`Incomplete or unavailable Kafka snapshot: ${pending}`);
+        const previous = await stage.findOne({ _id: { $in: [...seen] } });
+        if (previous) throw new Error(`Conflicting or repeated Outbox messageId: ${previous._id}`);
+        await stage.insertMany(batch, { ordered: true });
+        after = rows[rows.length - 1];
       }
-      await setTimeout(100);
-    }
-    if (failure) throw failure;
-  } finally {
-    try {
-      await consumer.disconnect();
-    } finally {
-      await admin.disconnect();
-    }
-  }
-  return { records, skipped };
-}
-
-async function reconcileOutbox(range: Range, stage: Collection<Staged>) {
-  const pending = await prisma.outboxEvent.findFirst({
-    where: {
-      type: messageSentTopic,
-      status: "PENDING",
-      createdAt: { gte: range.from, lt: range.to },
+      return { records, skipped: 0 };
     },
-    select: { aggregateId: true },
-  });
-  if (pending)
-    throw new Error(`Incomplete Kafka history: Outbox message ${pending.aggregateId} is PENDING`);
-
-  let checked = 0;
-  let after = { createdAt: range.from, id: "" };
-  for (;;) {
-    const rows: { id: string; createdAt: Date; aggregateId: string }[] = await prisma.$queryRaw`
-      SELECT id, "createdAt", "aggregateId"
-      FROM "OutboxEvent"
-      WHERE
-        status = 'PUBLISHED'
-        AND type = ${messageSentTopic}
-        AND "createdAt" >= ${range.from}
-        AND "createdAt" < ${range.to}
-        AND ("createdAt", id) > (${after.createdAt}, ${after.id})
-      ORDER BY "createdAt", id
-      LIMIT ${pageSize};
-    `;
-    if (!rows.length) break;
-    const keys = rows.map(({ aggregateId }) => aggregateId);
-    const result = await stage.updateMany(
-      { _id: { $in: keys }, outboxVerified: { $ne: true } },
-      { $set: { outboxVerified: true } },
-    );
-    if (result.modifiedCount !== rows.length) {
-      const found = await stage
-        .find({ _id: { $in: keys } })
-        .project<{ _id: string }>({ _id: 1 })
-        .toArray();
-      const foundKeys = new Set(found.map(({ _id }) => _id));
-      const missing = keys.find((key) => !foundKeys.has(key));
-      throw new Error(
-        missing
-          ? `Incomplete Kafka history: Outbox message ${missing} is missing from the snapshot`
-          : "Canonical Outbox contains repeated messageId values in this range",
-      );
-    }
-    checked += rows.length;
-    after = rows[rows.length - 1];
-  }
-  if (checked !== (await stage.countDocuments())) {
-    throw new Error("Kafka messageId count differs from the canonical Outbox range");
-  }
-  return checked;
+    { isolationLevel: "RepeatableRead", maxWait: 5_000, timeout: 120_000 },
+  );
 }
 
 async function validateTarget(events: Collection<Target>, stage: Collection<Staged>, range: Range) {
@@ -260,7 +138,7 @@ async function validateTarget(events: Collection<Target>, stage: Collection<Stag
     throw new Error(`Working projection has message ${outside._id} outside the selected range`);
 }
 
-export async function replayAnalytics(range: Range, apply = false, topic = messageSentTopic) {
+export async function replayAnalytics(range: Range, apply = false) {
   const { from, to } = range;
   const now = Date.now();
   if (
@@ -284,8 +162,8 @@ export async function replayAnalytics(range: Range, apply = false, topic = messa
     consumerWrites,
   );
   try {
-    const stats = await readSnapshot(topic, range, stage, recordLimit);
-    const verified = await reconcileOutbox(range, stage);
+    const stats = await readOutbox(range, stage, recordLimit);
+    const verified = stats.records;
     const events = db.collection<Target>("events", consumerWrites);
     await validateTarget(events, stage, range);
     if (apply && verified) {
@@ -319,7 +197,7 @@ export async function replayAnalytics(range: Range, apply = false, topic = messa
         );
       await validateTarget(events, stage, range);
     }
-    return { ...stats, verified, applied: apply };
+    return { source: "outbox" as const, ...stats, verified, applied: apply };
   } finally {
     await stage.drop();
   }

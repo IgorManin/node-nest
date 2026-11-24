@@ -24,7 +24,7 @@ const count = (value: unknown): value is number =>
 const timestamp = (value: unknown): value is string =>
   typeof value === "string" && Number.isFinite(Date.parse(value));
 
-export function parseMessageSent(message: KafkaMessage): MessageSent {
+export function parseMessageSent(message: Pick<KafkaMessage, "key" | "value">): MessageSent {
   let envelope: unknown;
   try {
     envelope = JSON.parse(message.value?.toString("utf8") ?? "");
