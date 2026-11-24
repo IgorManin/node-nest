@@ -1,0 +1,672 @@
+Условия: новый Compose-проект, отдельные образы и тома, общий BuildKit cache доступен. Ожидается HTTP 200 и миграции за ≤300 с.
+$ docker ps; docker volume ls --filter label=com.docker.compose.project=task10-accept-final
+DRIVER    VOLUME NAME
+$ docker compose --env-file /dev/null -p task10-accept-final up -d --build
+ Service migrate  Building
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [migrate internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.14kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 2.2s
+
+#3 [migrate internal] load .dockerignore
+#3 transferring context: 414B done
+#3 DONE 0.0s
+
+#4 [migrate internal] load build context
+#4 transferring context: 10.48kB done
+#4 DONE 0.0s
+
+#5 [migrate base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [migrate migrate 1/2] COPY prisma.config.ts ./
+#6 CACHED
+
+#7 [migrate build-deps 2/3] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [migrate build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [migrate build-deps 3/3] RUN npm ci
+#9 CACHED
+
+#10 [migrate base 2/2] WORKDIR /app
+#10 CACHED
+
+#11 [migrate migrate 2/2] COPY prisma ./prisma
+#11 CACHED
+
+#12 [migrate] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:de6acc48f3da32fe4fac1a4b2e78f7f392230b1c74098739eb03bb8e8c0ed97e done
+#12 exporting config sha256:15243ab0eea5d5b72d7fe391a393f19e687e281d137a80e0b9db2336bcac3af0 done
+#12 exporting attestation manifest sha256:becc2d65793ce3c450e5196c6c6988a7160b09035b07b74f0963d1e610d39012 done
+#12 exporting manifest list sha256:2cb1155d140a73070e8e2d63e7448c257d465557c9c7d701b0bede9ca2e306f1 done
+#12 naming to docker.io/library/task10-accept-final:migrate done
+#12 unpacking to docker.io/library/task10-accept-final:migrate done
+#12 DONE 0.0s
+
+#13 [migrate] resolving provenance for metadata file
+ Service migrate  Built
+ Service api  Building
+#13 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 transferring dockerfile: 1.14kB done
+#14 DONE 0.0s
+
+#2 [api internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 2.2s
+
+#15 [api internal] load .dockerignore
+#15 transferring context: 414B done
+#15 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 73.73kB done
+#16 DONE 0.0s
+
+#5 [api base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#17 [api build-deps 3/3] RUN npm ci
+#17 CACHED
+
+#18 [api build-deps 2/3] COPY package.json package-lock.json ./
+#18 CACHED
+
+#10 [api base 2/2] WORKDIR /app
+#10 CACHED
+
+#19 [api build 1/6] COPY prisma.config.ts ./
+#19 CACHED
+
+#20 [api build 3/6] RUN ./node_modules/.bin/prisma generate
+#20 CACHED
+
+#8 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#21 [api build 2/6] COPY prisma/schema.prisma ./prisma/schema.prisma
+#21 CACHED
+
+#22 [api build 4/6] COPY tsconfig.json tsconfig.build.json ./
+#22 CACHED
+
+#23 [api build 5/6] COPY src ./src
+#23 DONE 0.0s
+
+#24 [api build 6/6] RUN npm run build
+#24 0.349 
+#24 0.349 > messenger@1.0.0 build
+#24 0.349 > tsc -p tsconfig.build.json
+#24 0.349 
+#24 DONE 4.1s
+
+#25 [api production-deps 1/2] COPY package.json package-lock.json ./
+#25 CACHED
+
+#26 [api runtime 1/4] RUN install -d -o node -g node /var/lib/messenger-publisher
+#26 CACHED
+
+#27 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#27 CACHED
+
+#28 [api runtime 2/4] COPY --from=production-deps /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [api runtime 3/4] COPY --from=build /app/dist ./dist
+#29 DONE 0.0s
+
+#30 [api runtime 4/4] COPY package.json ./
+#30 DONE 0.0s
+
+#31 [api] exporting to image
+#31 exporting layers 0.0s done
+#31 exporting manifest sha256:da00b2db36ee3f2000e4cc60726873c3c3d4d783c558cd8866bdf5b0e77f183f done
+#31 exporting config sha256:9cec180bd01f00ff8937ee8a6fa70fb23a4223f1494d774fa3b3cfa1f602a7ef done
+#31 exporting attestation manifest sha256:40b1443ac1822be0c52e3767fad2483370ef89b5c647b5a8e182b6d794047ade done
+#31 exporting manifest list sha256:88fcfe78336a594535fbc11ab61b90548e28969f3c7a3622f3cb07c2a3bac1ab done
+#31 naming to docker.io/library/task10-accept-final:runtime done
+#31 unpacking to docker.io/library/task10-accept-final:runtime 0.0s done
+#31 DONE 0.1s
+
+#32 [api] resolving provenance for metadata file
+ Service api  Built
+#32 DONE 0.0s
+ Network task10-accept-final_default  Creating
+ Network task10-accept-final_default  Created
+ Volume "task10-accept-final_postgres_data"  Creating
+ Volume "task10-accept-final_postgres_data"  Created
+ Volume "task10-accept-final_mongo_data"  Creating
+ Volume "task10-accept-final_mongo_data"  Created
+ Volume "task10-accept-final_publisher_state"  Creating
+ Volume "task10-accept-final_publisher_state"  Created
+ Volume "task10-accept-final_kafka_data"  Creating
+ Volume "task10-accept-final_kafka_data"  Created
+ Container task10-accept-final-kafka-1  Creating
+ Container task10-accept-final-redis-1  Creating
+ Container task10-accept-final-mongo-1  Creating
+ Container task10-accept-final-postgres-1  Creating
+ Container task10-accept-final-kafka-1  Created
+ Container task10-accept-final-mongo-1  Created
+ Container task10-accept-final-redis-1  Created
+ Container task10-accept-final-postgres-1  Created
+ Container task10-accept-final-migrate-1  Creating
+ Container task10-accept-final-migrate-1  Created
+ Container task10-accept-final-analytics-1  Creating
+ Container task10-accept-final-notifications-1  Creating
+ Container task10-accept-final-api-1  Creating
+ Container task10-accept-final-publisher-1  Creating
+ Container task10-accept-final-analytics-1  Created
+ Container task10-accept-final-notifications-1  Created
+ Container task10-accept-final-api-1  Created
+ Container task10-accept-final-publisher-1  Created
+ Container task10-accept-final-redis-1  Starting
+ Container task10-accept-final-mongo-1  Starting
+ Container task10-accept-final-kafka-1  Starting
+ Container task10-accept-final-postgres-1  Starting
+ Container task10-accept-final-kafka-1  Started
+ Container task10-accept-final-postgres-1  Started
+ Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-redis-1  Started
+ Container task10-accept-final-mongo-1  Started
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-redis-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-redis-1  Healthy
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-api-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-analytics-1  Started
+ Container task10-accept-final-api-1  Started
+ Container task10-accept-final-publisher-1  Started
+ Container task10-accept-final-notifications-1  Started
+$ curl -sS -w HTTP_CODE http://127.0.0.1:3000/health
+{"status":"ready"}
+HTTP 200 after 17 s
+migrate-1  | Loaded Prisma config from prisma.config.ts.
+migrate-1  | 
+migrate-1  | Prisma schema loaded from prisma/schema.prisma.
+migrate-1  | Datasource "db": PostgreSQL database "messenger", schema "public" at "postgres:5432"
+migrate-1  | 
+migrate-1  | 9 migrations found in prisma/migrations
+migrate-1  | 
+migrate-1  | Applying migration `20260710131859_init_messenger_schema`
+migrate-1  | Applying migration `20260719115222_add_reactions_and_attachments`
+migrate-1  | Applying migration `20260723091142_add_message_indexes`
+migrate-1  | Applying migration `20260826122820_add_chat_member_last_read_at`
+migrate-1  | Applying migration `20260826140000_add_message_is_read`
+migrate-1  | Applying migration `20260826141000_task6_advanced_indexes`
+migrate-1  | Applying migration `20260828091800_task7_transaction_fields`
+migrate-1  | Applying migration `20261108000000_add_outbox_event`
+migrate-1  | Applying migration `20261108010000_chat_event_order`
+migrate-1  | 
+migrate-1  | The following migration(s) have been applied:
+migrate-1  | 
+migrate-1  | migrations/
+migrate-1  |   └─ 20260710131859_init_messenger_schema/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260719115222_add_reactions_and_attachments/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260723091142_add_message_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826122820_add_chat_member_last_read_at/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826140000_add_message_is_read/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826141000_task6_advanced_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260828091800_task7_transaction_fields/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108000000_add_outbox_event/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108010000_chat_event_order/
+migrate-1  |     └─ migration.sql
+migrate-1  | 
+migrate-1  | All migrations have been successfully applied.
+NAME                                  IMAGE                                                                                        COMMAND                  SERVICE         CREATED         STATUS                           PORTS
+task10-accept-final-analytics-1       task10-accept-final:runtime                                                                  "docker-entrypoint.s…"   analytics       9 seconds ago   Up 1 second                      
+task10-accept-final-api-1             task10-accept-final:runtime                                                                  "docker-entrypoint.s…"   api             9 seconds ago   Up 1 second (health: starting)   127.0.0.1:3000->3000/tcp
+task10-accept-final-kafka-1           apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed   "/__cacert_entrypoin…"   kafka           9 seconds ago   Up 8 seconds (healthy)           127.0.0.1:9092->9092/tcp
+task10-accept-final-migrate-1         task10-accept-final:migrate                                                                  "docker-entrypoint.s…"   migrate         9 seconds ago   Exited (0) 1 second ago          
+task10-accept-final-mongo-1           mongo:8@sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db              "docker-entrypoint.s…"   mongo           9 seconds ago   Up 8 seconds (healthy)           127.0.0.1:27017->27017/tcp
+task10-accept-final-notifications-1   task10-accept-final:runtime                                                                  "docker-entrypoint.s…"   notifications   9 seconds ago   Up 1 second                      
+task10-accept-final-postgres-1        postgres:16@sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c          "docker-entrypoint.s…"   postgres        9 seconds ago   Up 8 seconds (healthy)           127.0.0.1:5432->5432/tcp
+task10-accept-final-publisher-1       task10-accept-final:runtime                                                                  "docker-entrypoint.s…"   publisher       9 seconds ago   Up 1 second                      
+task10-accept-final-redis-1           redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf       "docker-entrypoint.s…"   redis           9 seconds ago   Up 8 seconds (healthy)           127.0.0.1:6379->6379/tcp
+PASS
+
+Дополнительный холодный старт: отдельные тома и образы, no_cache для обеих сборок.
+$ cat /tmp/task10-accept-no-cache.yml
+services:
+  api:
+    build:
+      no_cache: true
+  migrate:
+    build:
+      no_cache: true
+$ docker volume ls --filter label=com.docker.compose.project=task10-accept-cold
+DRIVER    VOLUME NAME
+$ docker compose --env-file /dev/null -p task10-accept-cold -f docker-compose.yml -f /tmp/task10-accept-no-cache.yml up -d --build
+ Service migrate  Building
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [migrate internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.14kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 0.0s
+
+#3 [migrate internal] load .dockerignore
+#3 transferring context: 414B done
+#3 DONE 0.0s
+
+#4 [migrate internal] load build context
+#4 transferring context: 10.48kB done
+#4 DONE 0.0s
+
+#5 [migrate base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [migrate base 2/2] WORKDIR /app
+#6 CACHED
+
+#7 [migrate build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 0.648 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#7 1.075 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#7 1.164 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#7 1.251 Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8689 kB]
+#7 3.265 Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+#7 3.347 Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [362 kB]
+#7 4.071 Fetched 9299 kB in 4s (2384 kB/s)
+#7 4.071 Reading package lists...
+#7 4.410 Reading package lists...
+#7 4.736 Building dependency tree...
+#7 4.835 Reading state information...
+#7 4.954 The following additional packages will be installed:
+#7 4.955   libssl3
+#7 4.955 Suggested packages:
+#7 4.955   ca-certificates
+#7 4.970 The following NEW packages will be installed:
+#7 4.970   libssl3 openssl
+#7 5.299 0 upgraded, 2 newly installed, 0 to remove and 17 not upgraded.
+#7 5.299 Need to get 3239 kB of archives.
+#7 5.299 After this operation, 8544 kB of additional disk space will be used.
+#7 5.299 Get:1 http://deb.debian.org/debian-security bookworm-security/main arm64 libssl3 arm64 3.0.22-1~deb12u2 [1829 kB]
+#7 6.036 Get:2 http://deb.debian.org/debian-security bookworm-security/main arm64 openssl arm64 3.0.22-1~deb12u2 [1410 kB]
+#7 6.607 debconf: delaying package configuration, since apt-utils is not installed
+#7 6.625 Fetched 3239 kB in 2s (2141 kB/s)
+#7 6.641 Selecting previously unselected package libssl3:arm64.
+#7 6.641 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6090 files and directories currently installed.)
+#7 6.654 Preparing to unpack .../libssl3_3.0.22-1~deb12u2_arm64.deb ...
+#7 6.657 Unpacking libssl3:arm64 (3.0.22-1~deb12u2) ...
+#7 6.748 Selecting previously unselected package openssl.
+#7 6.749 Preparing to unpack .../openssl_3.0.22-1~deb12u2_arm64.deb ...
+#7 6.750 Unpacking openssl (3.0.22-1~deb12u2) ...
+#7 6.825 Setting up libssl3:arm64 (3.0.22-1~deb12u2) ...
+#7 6.828 Setting up openssl (3.0.22-1~deb12u2) ...
+#7 6.833 Processing triggers for libc-bin (2.36-9+deb12u13) ...
+#7 DONE 6.9s
+
+#8 [migrate build-deps 2/3] COPY package.json package-lock.json ./
+#8 DONE 0.0s
+
+#9 [migrate build-deps 3/3] RUN npm ci
+#9 89.15 
+#9 89.15 added 234 packages, and audited 235 packages in 1m
+#9 89.15 
+#9 89.15 52 packages are looking for funding
+#9 89.15   run `npm fund` for details
+#9 89.43 
+#9 89.43 20 vulnerabilities (14 moderate, 6 high)
+#9 89.43 
+#9 89.43 To address issues that do not require attention, run:
+#9 89.43   npm audit fix
+#9 89.43 
+#9 89.43 To address all issues (including breaking changes), run:
+#9 89.43   npm audit fix --force
+#9 89.43 
+#9 89.43 Run `npm audit` for details.
+#9 89.43 npm notice
+#9 89.43 npm notice New major version of npm available! 10.9.4 -> 12.2.2
+#9 89.43 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+#9 89.43 npm notice To update run: npm install -g npm@12.2.2
+#9 89.43 npm notice
+#9 DONE 89.6s
+
+#10 [migrate migrate 1/2] COPY prisma.config.ts ./
+#10 DONE 0.1s
+
+#11 [migrate migrate 2/2] COPY prisma ./prisma
+#11 DONE 0.0s
+
+#12 [migrate] exporting to image
+#12 exporting layers
+#12 exporting layers 14.0s done
+#12 exporting manifest sha256:0b8bf795fcefdc9d6a28578f9842d4a845851c4fd2b607a3732ef2edf61dd0eb
+#12 exporting manifest sha256:0b8bf795fcefdc9d6a28578f9842d4a845851c4fd2b607a3732ef2edf61dd0eb done
+#12 exporting config sha256:ff906c0258d2627599011b4c2165be7a3488dd9c865ed5aab666f4cefa7f94f8 done
+#12 exporting attestation manifest sha256:334166fbfb085d3aa898250ed06f96a7e0c13c2d3056160e9ccc5e40f50d5e53 done
+#12 exporting manifest list sha256:23309f5b4b2f778f787d89a77286367f36aa78486ab3335b96a14a56c3b7d986 done
+#12 naming to docker.io/library/task10-accept-cold:migrate done
+#12 unpacking to docker.io/library/task10-accept-cold:migrate
+#12 unpacking to docker.io/library/task10-accept-cold:migrate 2.6s done
+#12 DONE 16.6s
+
+#13 [migrate] resolving provenance for metadata file
+ Service migrate  Built
+ Service api  Building
+#13 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 transferring dockerfile: 1.14kB done
+#14 DONE 0.0s
+
+#2 [api internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 0.0s
+
+#15 [api internal] load .dockerignore
+#15 transferring context: 414B done
+#15 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 73.73kB done
+#16 DONE 0.0s
+
+#5 [api base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [api base 2/2] WORKDIR /app
+#6 CACHED
+
+#7 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 ...
+
+#17 [api production-deps 1/2] COPY package.json package-lock.json ./
+#17 DONE 0.6s
+
+#18 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#18 ...
+
+#19 [api runtime 1/4] RUN install -d -o node -g node /var/lib/messenger-publisher
+#19 DONE 0.8s
+
+#7 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 1.125 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#7 1.490 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#7 1.588 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#7 1.818 Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8689 kB]
+#7 2.673 Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+#7 3.059 Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [362 kB]
+#7 5.480 Fetched 9299 kB in 5s (1981 kB/s)
+#7 5.480 Reading package lists...
+#7 5.949 Reading package lists...
+#7 ...
+
+#18 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#18 5.191 
+#18 5.191 added 45 packages, and audited 46 packages in 5s
+#18 5.191 
+#18 5.191 2 packages are looking for funding
+#18 5.191   run `npm fund` for details
+#18 5.192 
+#18 5.192 found 0 vulnerabilities
+#18 5.193 npm notice
+#18 5.193 npm notice New major version of npm available! 10.9.4 -> 12.2.2
+#18 5.193 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+#18 5.193 npm notice To update run: npm install -g npm@12.2.2
+#18 5.193 npm notice
+#18 DONE 5.3s
+
+#20 [api runtime 2/4] COPY --from=production-deps /app/node_modules ./node_modules
+#20 DONE 0.2s
+
+#7 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 5.949 Reading package lists...
+#7 6.324 Building dependency tree...
+#7 6.415 Reading state information...
+#7 6.509 The following additional packages will be installed:
+#7 6.509   libssl3
+#7 6.509 Suggested packages:
+#7 6.509   ca-certificates
+#7 6.524 The following NEW packages will be installed:
+#7 6.524   libssl3 openssl
+#7 6.794 0 upgraded, 2 newly installed, 0 to remove and 17 not upgraded.
+#7 6.794 Need to get 3239 kB of archives.
+#7 6.794 After this operation, 8544 kB of additional disk space will be used.
+#7 6.794 Get:1 http://deb.debian.org/debian-security bookworm-security/main arm64 libssl3 arm64 3.0.22-1~deb12u2 [1829 kB]
+#7 7.857 Get:2 http://deb.debian.org/debian-security bookworm-security/main arm64 openssl arm64 3.0.22-1~deb12u2 [1410 kB]
+#7 8.381 debconf: delaying package configuration, since apt-utils is not installed
+#7 8.398 Fetched 3239 kB in 2s (1839 kB/s)
+#7 8.410 Selecting previously unselected package libssl3:arm64.
+#7 8.410 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6090 files and directories currently installed.)
+#7 8.414 Preparing to unpack .../libssl3_3.0.22-1~deb12u2_arm64.deb ...
+#7 8.416 Unpacking libssl3:arm64 (3.0.22-1~deb12u2) ...
+#7 8.512 Selecting previously unselected package openssl.
+#7 8.513 Preparing to unpack .../openssl_3.0.22-1~deb12u2_arm64.deb ...
+#7 8.514 Unpacking openssl (3.0.22-1~deb12u2) ...
+#7 8.588 Setting up libssl3:arm64 (3.0.22-1~deb12u2) ...
+#7 8.591 Setting up openssl (3.0.22-1~deb12u2) ...
+#7 8.597 Processing triggers for libc-bin (2.36-9+deb12u13) ...
+#7 DONE 15.5s
+
+#21 [api build-deps 2/3] COPY package.json package-lock.json ./
+#21 DONE 0.0s
+
+#22 [api build-deps 3/3] RUN npm ci
+#22 63.06 
+#22 63.06 added 234 packages, and audited 235 packages in 1m
+#22 63.06 
+#22 63.06 52 packages are looking for funding
+#22 63.06   run `npm fund` for details
+#22 63.34 
+#22 63.34 20 vulnerabilities (14 moderate, 6 high)
+#22 63.34 
+#22 63.34 To address issues that do not require attention, run:
+#22 63.34   npm audit fix
+#22 63.34 
+#22 63.34 To address all issues (including breaking changes), run:
+#22 63.34   npm audit fix --force
+#22 63.34 
+#22 63.34 Run `npm audit` for details.
+#22 63.35 npm notice
+#22 63.35 npm notice New major version of npm available! 10.9.4 -> 12.2.2
+#22 63.35 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+#22 63.35 npm notice To update run: npm install -g npm@12.2.2
+#22 63.35 npm notice
+#22 DONE 63.7s
+
+#23 [api build 1/6] COPY prisma.config.ts ./
+#23 DONE 0.1s
+
+#24 [api build 2/6] COPY prisma/schema.prisma ./prisma/schema.prisma
+#24 DONE 0.0s
+
+#25 [api build 3/6] RUN ./node_modules/.bin/prisma generate
+#25 0.713 Loaded Prisma config from prisma.config.ts.
+#25 0.713 
+#25 0.819 Prisma schema loaded from prisma/schema.prisma.
+#25 0.915 
+#25 0.915 ✔ Generated Prisma Client (7.8.0) to ./generated/prisma in 59ms
+#25 0.915 
+#25 DONE 0.9s
+
+#26 [api build 4/6] COPY tsconfig.json tsconfig.build.json ./
+#26 DONE 0.1s
+
+#27 [api build 5/6] COPY src ./src
+#27 DONE 0.0s
+
+#28 [api build 6/6] RUN npm run build
+#28 0.165 
+#28 0.165 > messenger@1.0.0 build
+#28 0.165 > tsc -p tsconfig.build.json
+#28 0.165 
+#28 DONE 3.8s
+
+#29 [api runtime 3/4] COPY --from=build /app/dist ./dist
+#29 DONE 0.0s
+
+#30 [api runtime 4/4] COPY package.json ./
+#30 DONE 0.0s
+
+#31 [api] exporting to image
+#31 exporting layers
+#31 exporting layers 2.8s done
+#31 exporting manifest sha256:ad53637eb2ab8cfba204807d071ae1278893bfc405557f10457951d3d8020fa6
+#31 exporting manifest sha256:ad53637eb2ab8cfba204807d071ae1278893bfc405557f10457951d3d8020fa6 done
+#31 exporting config sha256:699efd4a1371b5a5214f30eb2960fc3e9aef581718740e3db5223a819626273b done
+#31 exporting attestation manifest sha256:c8ef202799190ec50dce426cee850f1cade6d10914af52245e33c5a8970e4bfc done
+#31 exporting manifest list sha256:95d8e7ee6bd1561aa09f6aeb18c3d747a52e4ac47236a1860ba7d5703c8bfb05 done
+#31 naming to docker.io/library/task10-accept-cold:runtime done
+#31 unpacking to docker.io/library/task10-accept-cold:runtime
+#31 unpacking to docker.io/library/task10-accept-cold:runtime 0.5s done
+#31 DONE 3.3s
+
+#32 [api] resolving provenance for metadata file
+ Service api  Built
+#32 DONE 0.0s
+ Network task10-accept-cold_default  Creating
+ Network task10-accept-cold_default  Created
+ Volume "task10-accept-cold_mongo_data"  Creating
+ Volume "task10-accept-cold_mongo_data"  Created
+ Volume "task10-accept-cold_postgres_data"  Creating
+ Volume "task10-accept-cold_postgres_data"  Created
+ Volume "task10-accept-cold_publisher_state"  Creating
+ Volume "task10-accept-cold_publisher_state"  Created
+ Volume "task10-accept-cold_kafka_data"  Creating
+ Volume "task10-accept-cold_kafka_data"  Created
+ Container task10-accept-cold-mongo-1  Creating
+ Container task10-accept-cold-postgres-1  Creating
+ Container task10-accept-cold-redis-1  Creating
+ Container task10-accept-cold-kafka-1  Creating
+ Container task10-accept-cold-kafka-1  Created
+ Container task10-accept-cold-redis-1  Created
+ Container task10-accept-cold-mongo-1  Created
+ Container task10-accept-cold-postgres-1  Created
+ Container task10-accept-cold-migrate-1  Creating
+ Container task10-accept-cold-migrate-1  Created
+ Container task10-accept-cold-publisher-1  Creating
+ Container task10-accept-cold-notifications-1  Creating
+ Container task10-accept-cold-analytics-1  Creating
+ Container task10-accept-cold-api-1  Creating
+ Container task10-accept-cold-notifications-1  Created
+ Container task10-accept-cold-analytics-1  Created
+ Container task10-accept-cold-api-1  Created
+ Container task10-accept-cold-publisher-1  Created
+ Container task10-accept-cold-redis-1  Starting
+ Container task10-accept-cold-mongo-1  Starting
+ Container task10-accept-cold-postgres-1  Starting
+ Container task10-accept-cold-kafka-1  Starting
+ Container task10-accept-cold-kafka-1  Started
+ Container task10-accept-cold-mongo-1  Started
+ Container task10-accept-cold-postgres-1  Started
+ Container task10-accept-cold-postgres-1  Waiting
+ Container task10-accept-cold-redis-1  Started
+ Container task10-accept-cold-postgres-1  Healthy
+ Container task10-accept-cold-migrate-1  Starting
+ Container task10-accept-cold-migrate-1  Started
+ Container task10-accept-cold-migrate-1  Waiting
+ Container task10-accept-cold-migrate-1  Waiting
+ Container task10-accept-cold-migrate-1  Waiting
+ Container task10-accept-cold-redis-1  Waiting
+ Container task10-accept-cold-migrate-1  Waiting
+ Container task10-accept-cold-redis-1  Healthy
+ Container task10-accept-cold-migrate-1  Exited
+ Container task10-accept-cold-analytics-1  Starting
+ Container task10-accept-cold-migrate-1  Exited
+ Container task10-accept-cold-publisher-1  Starting
+ Container task10-accept-cold-migrate-1  Exited
+ Container task10-accept-cold-api-1  Starting
+ Container task10-accept-cold-migrate-1  Exited
+ Container task10-accept-cold-notifications-1  Starting
+ Container task10-accept-cold-notifications-1  Started
+ Container task10-accept-cold-api-1  Started
+ Container task10-accept-cold-analytics-1  Started
+ Container task10-accept-cold-publisher-1  Started
+$ curl -sS http://127.0.0.1:3000/health
+{"status":"ready"}
+HTTP 200 after 204 s
+migrate-1  | Loaded Prisma config from prisma.config.ts.
+migrate-1  | 
+migrate-1  | Prisma schema loaded from prisma/schema.prisma.
+migrate-1  | Datasource "db": PostgreSQL database "messenger", schema "public" at "postgres:5432"
+migrate-1  | 
+migrate-1  | 9 migrations found in prisma/migrations
+migrate-1  | 
+migrate-1  | Applying migration `20260710131859_init_messenger_schema`
+migrate-1  | Applying migration `20260719115222_add_reactions_and_attachments`
+migrate-1  | Applying migration `20260723091142_add_message_indexes`
+migrate-1  | Applying migration `20260826122820_add_chat_member_last_read_at`
+migrate-1  | Applying migration `20260826140000_add_message_is_read`
+migrate-1  | Applying migration `20260826141000_task6_advanced_indexes`
+migrate-1  | Applying migration `20260828091800_task7_transaction_fields`
+migrate-1  | Applying migration `20261108000000_add_outbox_event`
+migrate-1  | Applying migration `20261108010000_chat_event_order`
+migrate-1  | 
+migrate-1  | The following migration(s) have been applied:
+migrate-1  | 
+migrate-1  | migrations/
+migrate-1  |   └─ 20260710131859_init_messenger_schema/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260719115222_add_reactions_and_attachments/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260723091142_add_message_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826122820_add_chat_member_last_read_at/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826140000_add_message_is_read/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826141000_task6_advanced_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260828091800_task7_transaction_fields/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108000000_add_outbox_event/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108010000_chat_event_order/
+migrate-1  |     └─ migration.sql
+migrate-1  | 
+migrate-1  | All migrations have been successfully applied.
+PASS
+ Container task10-accept-cold-notifications-1  Stopping
+ Container task10-accept-cold-analytics-1  Stopping
+ Container task10-accept-cold-publisher-1  Stopping
+ Container task10-accept-cold-api-1  Stopping
+ Container task10-accept-cold-kafka-1  Stopping
+ Container task10-accept-cold-mongo-1  Stopping
+ Container task10-accept-cold-publisher-1  Stopped
+ Container task10-accept-cold-api-1  Stopped
+ Container task10-accept-cold-redis-1  Stopping
+ Container task10-accept-cold-mongo-1  Stopped
+ Container task10-accept-cold-redis-1  Stopped
+ Container task10-accept-cold-analytics-1  Stopped
+ Container task10-accept-cold-kafka-1  Stopped
+ Container task10-accept-cold-notifications-1  Stopped
+ Container task10-accept-cold-migrate-1  Stopping
+ Container task10-accept-cold-migrate-1  Stopped
+ Container task10-accept-cold-postgres-1  Stopping
+ Container task10-accept-cold-postgres-1  Stopped

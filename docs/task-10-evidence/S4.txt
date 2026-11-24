@@ -1,0 +1,111 @@
+Свернуто повторных команд опроса с идентичным JS: 109. Вывод проверок сохранён.
+Compose project task10-accept-final environment file /dev/null
+Ожидаются 10 HTTP 201 за ≤2 с каждый и доставка ≤90 с от запуска Kafka.
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["54f19a40-659c-45ae-a086-0ba1e213d700-0", "54f19a40-659c-45ae-a086-0ba1e213d700-1", "54f19a40-659c-45ae-a086-0ba1e213d700-2", "54f19a40-659c-45ae-a086-0ba1e213d700-3"], chatId = "54f19a40-659c-45ae-a086-0ba1e213d700";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"54f19a40-659c-45ae-a086-0ba1e213d700","users":["54f19a40-659c-45ae-a086-0ba1e213d700-0","54f19a40-659c-45ae-a086-0ba1e213d700-1","54f19a40-659c-45ae-a086-0ba1e213d700-2","54f19a40-659c-45ae-a086-0ba1e213d700-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:54f19a40-659c-45ae-a086-0ba1e213d700-0 presence:54f19a40-659c-45ae-a086-0ba1e213d700-1 presence:54f19a40-659c-45ae-a086-0ba1e213d700-2 presence:54f19a40-659c-45ae-a086-0ba1e213d700-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final stop kafka
+  Container task10-accept-final-kafka-1  Stopping
+ Container task10-accept-final-kafka-1  Stopped
+
+HTTP 201 latencies [('f2f82386-fd5d-45ad-8b7e-ec06f11980dc', 0.0078), ('3d53d3dd-a7a5-4c9d-8ee3-f5138fb944a3', 0.0063), ('8e654601-6ba7-4bec-a71c-48f00d1682d5', 0.009), ('dec4940a-d3f5-4acb-a502-281861985767', 0.0074), ('2fe78282-cc2d-483b-a000-b12aed5356b9', 0.0073), ('e91df404-9559-4a7f-a3a6-5eee23504e1a', 0.0075), ('f71d3201-3c9a-4505-8e95-8bbc674ecfab', 0.0079), ('06e66457-9e37-40a3-9bfd-fc9af0a22559', 0.0076), ('7d556d6d-5de0-4fb6-a262-8d5dbe9f9abf', 0.009), ('85158a8d-4480-4957-947b-bad0623bc401', 0.0089)]
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="54f19a40-659c-45ae-a086-0ba1e213d700", users=["54f19a40-659c-45ae-a086-0ba1e213d700-0", "54f19a40-659c-45ae-a086-0ba1e213d700-1", "54f19a40-659c-45ae-a086-0ba1e213d700-2", "54f19a40-659c-45ae-a086-0ba1e213d700-3"], ids=["f2f82386-fd5d-45ad-8b7e-ec06f11980dc", "3d53d3dd-a7a5-4c9d-8ee3-f5138fb944a3", "8e654601-6ba7-4bec-a71c-48f00d1682d5", "dec4940a-d3f5-4acb-a502-281861985767", "2fe78282-cc2d-483b-a000-b12aed5356b9", "e91df404-9559-4a7f-a3a6-5eee23504e1a", "f71d3201-3c9a-4505-8e95-8bbc674ecfab", "06e66457-9e37-40a3-9bfd-fc9af0a22559", "7d556d6d-5de0-4fb6-a262-8d5dbe9f9abf", "85158a8d-4480-4957-947b-bad0623bc401"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages":10,"outbox":10,"published":0,"events":0,"notifications":0,"unread":[{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-1","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-2","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-3","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-0","unreadCount":0}],"pgKeys":true,"outboxKeys":true,"eventKeys":false,"notificationKeys":false,"eventFields":true,"notificationFields":true,"sentJobs":0,"order":true,"failedJobs":[]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final restart api publisher analytics notifications
+  Container task10-accept-final-api-1  Restarting
+ Container task10-accept-final-analytics-1  Restarting
+ Container task10-accept-final-publisher-1  Restarting
+ Container task10-accept-final-notifications-1  Restarting
+ Container task10-accept-final-publisher-1  Started
+ Container task10-accept-final-api-1  Started
+ Container task10-accept-final-notifications-1  Started
+ Container task10-accept-final-analytics-1  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="54f19a40-659c-45ae-a086-0ba1e213d700", users=["54f19a40-659c-45ae-a086-0ba1e213d700-0", "54f19a40-659c-45ae-a086-0ba1e213d700-1", "54f19a40-659c-45ae-a086-0ba1e213d700-2", "54f19a40-659c-45ae-a086-0ba1e213d700-3"], ids=["f2f82386-fd5d-45ad-8b7e-ec06f11980dc", "3d53d3dd-a7a5-4c9d-8ee3-f5138fb944a3", "8e654601-6ba7-4bec-a71c-48f00d1682d5", "dec4940a-d3f5-4acb-a502-281861985767", "2fe78282-cc2d-483b-a000-b12aed5356b9", "e91df404-9559-4a7f-a3a6-5eee23504e1a", "f71d3201-3c9a-4505-8e95-8bbc674ecfab", "06e66457-9e37-40a3-9bfd-fc9af0a22559", "7d556d6d-5de0-4fb6-a262-8d5dbe9f9abf", "85158a8d-4480-4957-947b-bad0623bc401"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages":10,"outbox":10,"published":0,"events":0,"notifications":0,"unread":[{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-1","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-2","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-3","unreadCount":10},{"userId":"54f19a40-659c-45ae-a086-0ba1e213d700-0","unreadCount":0}],"pgKeys":true,"outboxKeys":true,"eventKeys":false,"notificationKeys":false,"eventFields":true,"notificationFields":true,"sentJobs":0,"order":true,"failedJobs":[]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final start kafka
+  Container task10-accept-final-kafka-1  Starting
+ Container task10-accept-final-kafka-1  Started
+
+{"messages": 10, "outbox": 10, "published": 10, "events": 10, "notifications": 30, "unread": [{"userId": "54f19a40-659c-45ae-a086-0ba1e213d700-1", "unreadCount": 10}, {"userId": "54f19a40-659c-45ae-a086-0ba1e213d700-2", "unreadCount": 10}, {"userId": "54f19a40-659c-45ae-a086-0ba1e213d700-3", "unreadCount": 10}, {"userId": "54f19a40-659c-45ae-a086-0ba1e213d700-0", "unreadCount": 0}], "pgKeys": true, "outboxKeys": true, "eventKeys": true, "notificationKeys": true, "eventFields": true, "notificationFields": true, "sentJobs": 30, "order": true, "failedJobs": []} seconds 62.522 expected messages 10
+PASS

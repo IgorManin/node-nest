@@ -1,0 +1,151 @@
+Compose project task10-accept-final environment file /dev/null
+Ожидаются ненулевой lag, состояние участников, PENDING и ручной разбор за ≤60 с.
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "66", "committed": "66", "lag": "0"}, {"partition": 1, "low": "0", "high": "604", "committed": "604", "lag": "0"}, {"partition": 0, "low": "0", "high": "53", "committed": "53", "lag": "0"}], "totalLag": "0"}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "66", "committed": "66", "lag": "0"}, {"partition": 1, "low": "0", "high": "604", "committed": "604", "lag": "0"}, {"partition": 0, "low": "0", "high": "53", "committed": "53", "lag": "0"}], "totalLag": "0"}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 3}, "deadLetters": 2}}
+$ docker compose --env-file /dev/null -p task10-accept-final stop analytics
+  Container task10-accept-final-analytics-1  Stopping
+ Container task10-accept-final-analytics-1  Stopped
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["e720b924-2fa3-4b59-996d-f777b720bf93-0", "e720b924-2fa3-4b59-996d-f777b720bf93-1", "e720b924-2fa3-4b59-996d-f777b720bf93-2", "e720b924-2fa3-4b59-996d-f777b720bf93-3"], chatId = "e720b924-2fa3-4b59-996d-f777b720bf93";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"e720b924-2fa3-4b59-996d-f777b720bf93","users":["e720b924-2fa3-4b59-996d-f777b720bf93-0","e720b924-2fa3-4b59-996d-f777b720bf93-1","e720b924-2fa3-4b59-996d-f777b720bf93-2","e720b924-2fa3-4b59-996d-f777b720bf93-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:e720b924-2fa3-4b59-996d-f777b720bf93-0 presence:e720b924-2fa3-4b59-996d-f777b720bf93-1 presence:e720b924-2fa3-4b59-996d-f777b720bf93-2 presence:e720b924-2fa3-4b59-996d-f777b720bf93-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final stop publisher
+  Container task10-accept-final-publisher-1  Stopping
+ Container task10-accept-final-publisher-1  Stopped
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{
+  "kafka": {
+    "status": "ok",
+    "topic": "message.sent",
+    "groups": [
+      {
+        "groupId": "messenger-analytics",
+        "membership": {
+          "status": "ok",
+          "state": "Empty",
+          "activeMembers": 0
+        },
+        "offsets": {
+          "status": "ok",
+          "partitions": [
+            {
+              "partition": 2,
+              "low": "0",
+              "high": "67",
+              "committed": "66",
+              "lag": "1"
+            },
+            {
+              "partition": 1,
+              "low": "0",
+              "high": "604",
+              "committed": "604",
+              "lag": "0"
+            },
+            {
+              "partition": 0,
+              "low": "0",
+              "high": "53",
+              "committed": "53",
+              "lag": "0"
+            }
+          ],
+          "totalLag": "1"
+        }
+      },
+      {
+        "groupId": "messenger-notifications",
+        "membership": {
+          "status": "ok",
+          "state": "Stable",
+          "activeMembers": 1
+        },
+        "offsets": {
+          "status": "ok",
+          "partitions": [
+            {
+              "partition": 2,
+              "low": "0",
+              "high": "67",
+              "committed": "67",
+              "lag": "0"
+            },
+            {
+              "partition": 1,
+              "low": "0",
+              "high": "604",
+              "committed": "604",
+              "lag": "0"
+            },
+            {
+              "partition": 0,
+              "low": "0",
+              "high": "53",
+              "committed": "53",
+              "lag": "0"
+            }
+          ],
+          "totalLag": "0"
+        }
+      }
+    ]
+  },
+  "postgres": {
+    "status": "ok",
+    "pending": 1,
+    "oldestPendingAt": "2026-11-09T09:31:14.055Z",
+    "oldestPendingAgeMs": 434
+  },
+  "mongo": {
+    "status": "ok",
+    "notificationJobs": {
+      "pending": 0,
+      "retry": 0,
+      "failed": 3
+    },
+    "deadLetters": 2
+  }
+}
+ 
+CLI seconds 0.4500805409916211
+$ docker compose --env-file /dev/null -p task10-accept-final up -d --no-recreate publisher analytics notifications
+  Container task10-accept-final-postgres-1  Running
+ Container task10-accept-final-migrate-1  Created
+ Container task10-accept-final-publisher-1  Created
+ Container task10-accept-final-analytics-1  Created
+ Container task10-accept-final-notifications-2  Running
+ Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-publisher-1  Started
+ Container task10-accept-final-analytics-1  Started
+
+PASS

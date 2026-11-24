@@ -29,14 +29,38 @@ export async function sendMessage(chatId: string, senderId: string, text: string
       data: { chatId, senderId, text },
     });
 
-    await tx.chat.update({
+    const chat = await tx.chat.update({
       where: { id: chatId },
-      data: { lastMessageAt: createdMessage.createdAt },
+      data: { lastMessageAt: createdMessage.createdAt, messageSequence: { increment: 1 } },
+      select: { messageSequence: true },
     });
 
-    await tx.chatMember.updateMany({
+    const recipients = await tx.chatMember.updateManyAndReturn({
       where: { chatId, userId: { not: senderId } },
       data: { unreadCount: { increment: 1 } },
+      select: { userId: true },
+    });
+
+    await tx.outboxEvent.create({
+      data: {
+        type: "message.sent",
+        aggregateId: createdMessage.id,
+        chatId,
+        chatSequence: chat.messageSequence,
+        payload: {
+          messageId: createdMessage.id,
+          chatId: createdMessage.chatId,
+          chatSequence: chat.messageSequence.toString(),
+          senderId: createdMessage.senderId,
+          createdAt: createdMessage.createdAt.toISOString(),
+          recipientIds: recipients.map(({ userId }) => userId),
+          simulatePushFailure: createdMessage.text.startsWith("!fail"),
+          textLength: createdMessage.text.length,
+          attachmentCount: Array.isArray(createdMessage.attachments)
+            ? createdMessage.attachments.length
+            : 0,
+        },
+      },
     });
 
     return createdMessage;

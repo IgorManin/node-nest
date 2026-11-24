@@ -1,0 +1,692 @@
+{
+  "s11-active": {
+    "seconds": 0.399,
+    "exit": 0,
+    "report": {
+      "kafka": {
+        "status": "ok",
+        "topic": "message.sent",
+        "groups": [
+          {
+            "groupId": "messenger-analytics",
+            "membership": {
+              "status": "ok",
+              "state": "Stable",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                }
+              ],
+              "totalLag": null
+            }
+          },
+          {
+            "groupId": "messenger-notifications",
+            "membership": {
+              "status": "ok",
+              "state": "PreparingRebalance",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "1",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                }
+              ],
+              "totalLag": null
+            }
+          }
+        ]
+      },
+      "postgres": {
+        "status": "ok",
+        "pending": 0,
+        "oldestPendingAt": null,
+        "oldestPendingAgeMs": null
+      },
+      "mongo": {
+        "status": "ok",
+        "notificationJobs": {
+          "pending": 0,
+          "retry": 0,
+          "failed": 0
+        },
+        "deadLetters": 0
+      }
+    }
+  },
+  "s11-mixed": {
+    "seconds": 0.416,
+    "exit": 0,
+    "report": {
+      "kafka": {
+        "status": "ok",
+        "topic": "message.sent",
+        "groups": [
+          {
+            "groupId": "messenger-analytics",
+            "membership": {
+              "status": "ok",
+              "state": "Empty",
+              "activeMembers": 0
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "3",
+                  "committed": "2",
+                  "lag": "1"
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": null,
+                  "lag": null
+                }
+              ],
+              "totalLag": null
+            }
+          },
+          {
+            "groupId": "messenger-notifications",
+            "membership": {
+              "status": "ok",
+              "state": "Stable",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "3",
+                  "committed": "3",
+                  "lag": "0"
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": null
+            }
+          }
+        ]
+      },
+      "postgres": {
+        "status": "ok",
+        "pending": 1,
+        "oldestPendingAt": "2026-11-09T09:07:56.091Z",
+        "oldestPendingAgeMs": 399
+      },
+      "mongo": {
+        "status": "ok",
+        "notificationJobs": {
+          "pending": 1,
+          "retry": 1,
+          "failed": 1
+        },
+        "deadLetters": 1
+      }
+    }
+  },
+  "s11-numeric-total": {
+    "seconds": 0.394,
+    "exit": 0,
+    "report": {
+      "kafka": {
+        "status": "ok",
+        "topic": "message.sent",
+        "groups": [
+          {
+            "groupId": "messenger-analytics",
+            "membership": {
+              "status": "ok",
+              "state": "Empty",
+              "activeMembers": 0
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                },
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "77",
+                  "committed": "76",
+                  "lag": "1"
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": "1"
+            }
+          },
+          {
+            "groupId": "messenger-notifications",
+            "membership": {
+              "status": "ok",
+              "state": "Stable",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                },
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "77",
+                  "committed": "77",
+                  "lag": "0"
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": "0"
+            }
+          }
+        ]
+      },
+      "postgres": {
+        "status": "ok",
+        "pending": 0,
+        "oldestPendingAt": null,
+        "oldestPendingAgeMs": null
+      },
+      "mongo": {
+        "status": "ok",
+        "notificationJobs": {
+          "pending": 0,
+          "retry": 0,
+          "failed": 2
+        },
+        "deadLetters": 4
+      }
+    }
+  },
+  "s11-missing-group": {
+    "kafka": {
+      "status": "ok",
+      "topic": "message.sent",
+      "groups": [
+        {
+          "groupId": "d18-never-started-analytics",
+          "membership": {
+            "status": "ok",
+            "state": "Dead",
+            "activeMembers": 0
+          },
+          "offsets": {
+            "status": "ok",
+            "partitions": [
+              {
+                "partition": 2,
+                "low": "0",
+                "high": "1",
+                "committed": null,
+                "lag": null
+              },
+              {
+                "partition": 1,
+                "low": "0",
+                "high": "76",
+                "committed": null,
+                "lag": null
+              },
+              {
+                "partition": 0,
+                "low": "0",
+                "high": "1",
+                "committed": null,
+                "lag": null
+              }
+            ],
+            "totalLag": null
+          }
+        },
+        {
+          "groupId": "d18-never-started-notifications",
+          "membership": {
+            "status": "ok",
+            "state": "Dead",
+            "activeMembers": 0
+          },
+          "offsets": {
+            "status": "ok",
+            "partitions": [
+              {
+                "partition": 2,
+                "low": "0",
+                "high": "1",
+                "committed": null,
+                "lag": null
+              },
+              {
+                "partition": 1,
+                "low": "0",
+                "high": "76",
+                "committed": null,
+                "lag": null
+              },
+              {
+                "partition": 0,
+                "low": "0",
+                "high": "1",
+                "committed": null,
+                "lag": null
+              }
+            ],
+            "totalLag": null
+          }
+        }
+      ]
+    },
+    "postgres": {
+      "status": "ok",
+      "pending": 0,
+      "oldestPendingAt": null,
+      "oldestPendingAgeMs": null
+    },
+    "mongo": {
+      "status": "ok",
+      "notificationJobs": {
+        "pending": 0,
+        "retry": 0,
+        "failed": 2
+      },
+      "deadLetters": 2
+    }
+  },
+  "s11-mongo-unavailable": {
+    "seconds": 5.402,
+    "exit": 1,
+    "report": {
+      "kafka": {
+        "status": "ok",
+        "topic": "message.sent",
+        "groups": [
+          {
+            "groupId": "messenger-analytics",
+            "membership": {
+              "status": "ok",
+              "state": "Stable",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "76",
+                  "committed": "76",
+                  "lag": "0"
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": null
+            }
+          },
+          {
+            "groupId": "messenger-notifications",
+            "membership": {
+              "status": "ok",
+              "state": "Stable",
+              "activeMembers": 1
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "76",
+                  "committed": "76",
+                  "lag": "0"
+                },
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "0",
+                  "committed": null,
+                  "lag": null
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": null
+            }
+          }
+        ]
+      },
+      "postgres": {
+        "status": "ok",
+        "pending": 0,
+        "oldestPendingAt": null,
+        "oldestPendingAgeMs": null
+      },
+      "mongo": {
+        "status": "unavailable",
+        "error": "MongoServerSelectionError"
+      }
+    }
+  },
+  "s11-kafka-unavailable": {
+    "seconds": 0.39,
+    "exit": 1,
+    "report": {
+      "kafka": {
+        "status": "unavailable",
+        "error": "KafkaJSNumberOfRetriesExceeded"
+      },
+      "postgres": {
+        "status": "ok",
+        "pending": 0,
+        "oldestPendingAt": null,
+        "oldestPendingAgeMs": null
+      },
+      "mongo": {
+        "status": "ok",
+        "notificationJobs": {
+          "pending": 0,
+          "retry": 0,
+          "failed": 2
+        },
+        "deadLetters": 4
+      }
+    }
+  },
+  "s11-postgres-unavailable": {
+    "seconds": 0.551,
+    "exit": 1,
+    "report": {
+      "kafka": {
+        "status": "ok",
+        "topic": "message.sent",
+        "groups": [
+          {
+            "groupId": "messenger-analytics",
+            "membership": {
+              "status": "ok",
+              "state": "PreparingRebalance",
+              "activeMembers": 2
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                },
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "190",
+                  "committed": "190",
+                  "lag": "0"
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": "0"
+            }
+          },
+          {
+            "groupId": "messenger-notifications",
+            "membership": {
+              "status": "ok",
+              "state": "PreparingRebalance",
+              "activeMembers": 2
+            },
+            "offsets": {
+              "status": "ok",
+              "partitions": [
+                {
+                  "partition": 2,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                },
+                {
+                  "partition": 1,
+                  "low": "0",
+                  "high": "190",
+                  "committed": "190",
+                  "lag": "0"
+                },
+                {
+                  "partition": 0,
+                  "low": "0",
+                  "high": "1",
+                  "committed": "1",
+                  "lag": "0"
+                }
+              ],
+              "totalLag": "0"
+            }
+          }
+        ]
+      },
+      "postgres": {
+        "status": "unavailable",
+        "error": "PrismaClientKnownRequestError",
+        "code": "P1001"
+      },
+      "mongo": {
+        "status": "ok",
+        "notificationJobs": {
+          "pending": 0,
+          "retry": 0,
+          "failed": 2
+        },
+        "deadLetters": 4
+      }
+    }
+  },
+  "quarantine": {
+    "_id": "[\"messenger-notifications\",\"message.sent\",0,\"0\"]",
+    "createdAt": "2026-11-09T09:07:55.334Z",
+    "groupId": "messenger-notifications",
+    "key": null,
+    "offset": "0",
+    "partition": 0,
+    "reason": "Invalid JSON",
+    "topic": "message.sent",
+    "value": "e2Jyb2tlbg=="
+  },
+  "manual-failures-cli": {
+    "count": 1,
+    "entries": [
+      {
+        "userId": "d18-recipient",
+        "messageId": "893c1d72-f3c0-4749-8133-2d8f3428051a",
+        "attempts": 2,
+        "chatId": "d18-chat",
+        "deadlineAt": "2026-11-09T09:37:44.910Z",
+        "eventId": "637984e1-0332-4aab-9541-535b5d4a8f1f",
+        "history": [
+          {
+            "at": "2026-11-09T09:07:44.994Z",
+            "reason": "Simulated push provider failure",
+            "nextAttemptAt": "2026-11-09T09:07:52.994Z"
+          },
+          {
+            "at": "2026-11-09T09:07:53.086Z",
+            "reason": "Simulated push provider failure"
+          }
+        ],
+        "completedAt": "2026-11-09T09:07:53.086Z",
+        "failureReason": "Simulated push provider failure"
+      }
+    ]
+  },
+  "d17-idle": {
+    "seconds": 4.405,
+    "exitCodes": {
+      "/task10-d18-analytics-1": 0,
+      "/task10-d18-api-1": 0,
+      "/task10-d18-notifications-1": 0,
+      "/task10-d18-publisher-1": 0
+    }
+  },
+  "d17-under-load": {
+    "seconds": 2.121,
+    "exitCodes": {
+      "/task10-d18-analytics-1": 0,
+      "/task10-d18-api-1": 0,
+      "/task10-d18-notifications-1": 0,
+      "/task10-d18-publisher-1": 0
+    }
+  },
+  "d17-recovery": {
+    "acknowledged": 72,
+    "notAcknowledged": 0,
+    "includesPreviouslyPending": 1,
+    "messages": 73,
+    "published": 73,
+    "analytics": 73,
+    "notifications": 73,
+    "terminalJobs": 2
+  },
+  "d17-continuous-stop": {
+    "seconds": 4.503,
+    "exitCodes": {
+      "/task10-d18-analytics-1": 0,
+      "/task10-d18-api-1": 0,
+      "/task10-d18-notifications-1": 0,
+      "/task10-d18-publisher-1": 0
+    }
+  },
+  "d17-continuous-recovery": {
+    "acceptedBeforeStop": 67,
+    "accepted": 113,
+    "refused": 891,
+    "messages": 113,
+    "outbox": 113,
+    "events": 113,
+    "notifications": 113
+  },
+  "task10-outbox": {
+    "exit": 0,
+    "stdout": "\n> messenger@1.0.0 task10:outbox\n> tsx scripts/task-10/task10-outbox.ts\n\nCommit: message, chat, unread count and pending outbox event verified\nRollback: all four PostgreSQL writes reverted\n",
+    "stderr": ""
+  },
+  "task10-api-check": {
+    "exit": 0,
+    "stdout": "\n> messenger@1.0.0 task10:api:check\n> tsx scripts/task-10/task10-api.ts\n\nHTTP API: validation, readiness, Message and Outbox, Kafka independence and signals verified\n",
+    "stderr": ""
+  }
+}

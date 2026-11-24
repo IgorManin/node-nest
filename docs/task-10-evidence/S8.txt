@@ -1,0 +1,111 @@
+Compose project task10-accept-final environment file /dev/null
+Ожидаются ≤10 с, коды выхода без 137 и сохранение всех HTTP 201.
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-0", "2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-1", "2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-2", "2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-3"], chatId = "2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b","users":["2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-0","2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-1","2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-2","2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-0 presence:2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-1 presence:2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-2 presence:2471f215-a91b-4ce1-a5a8-a6b3a69bbc3b-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final ps -q api publisher analytics notifications
+cc4ec1ba83f0a28f36a2004e463b4b35944598b77f65369cc9e20ecc6566fba6
+3aebd9ae19e4695aba8ff4bf284ae267e15c221d562c8b7524e55a5916cb1de6
+1b724422853285c7af828bdc3c16d8832931a88e932a1743f4da8e46ccee787b
+447fd1892f9cb7ffc7728a4ecd0b152307b4fc86bf252853dac39184e5ce5dba
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final stop
+  Container task10-accept-final-mongo-1  Stopping
+ Container task10-accept-final-analytics-1  Stopping
+ Container task10-accept-final-kafka-1  Stopping
+ Container task10-accept-final-publisher-1  Stopping
+ Container task10-accept-final-notifications-2  Stopping
+ Container task10-accept-final-api-1  Stopping
+ Container task10-accept-final-publisher-1  Stopped
+ Container task10-accept-final-notifications-2  Stopped
+ Container task10-accept-final-mongo-1  Stopped
+ Container task10-accept-final-api-1  Stopped
+ Container task10-accept-final-redis-1  Stopping
+ Container task10-accept-final-analytics-1  Stopped
+ Container task10-accept-final-migrate-1  Stopping
+ Container task10-accept-final-migrate-1  Stopped
+ Container task10-accept-final-postgres-1  Stopping
+ Container task10-accept-final-postgres-1  Stopped
+ Container task10-accept-final-redis-1  Stopped
+ Container task10-accept-final-kafka-1  Stopped
+
+$ docker inspect --format "{{.Name}} {{.State.ExitCode}} {{.State.FinishedAt}}" cc4ec1ba83f0a28f36a2004e463b4b35944598b77f65369cc9e20ecc6566fba6 3aebd9ae19e4695aba8ff4bf284ae267e15c221d562c8b7524e55a5916cb1de6 1b724422853285c7af828bdc3c16d8832931a88e932a1743f4da8e46ccee787b 447fd1892f9cb7ffc7728a4ecd0b152307b4fc86bf252853dac39184e5ce5dba
+/task10-accept-final-analytics-1 0 2026-11-09T09:30:55.544702846Z
+/task10-accept-final-api-1 0 2026-11-09T09:30:55.559092804Z
+/task10-accept-final-notifications-2 0 2026-11-09T09:30:55.554667762Z
+/task10-accept-final-publisher-1 0 2026-11-09T09:30:55.546179471Z
+ 
+stop seconds 0.984318250004435 HTTP 201 56 interrupted requests 186
+$ docker compose --env-file /dev/null -p task10-accept-final up -d --no-recreate
+  Container task10-accept-final-mongo-1  Created
+ Container task10-accept-final-postgres-1  Created
+ Container task10-accept-final-kafka-1  Created
+ Container task10-accept-final-redis-1  Created
+ Container task10-accept-final-migrate-1  Created
+ Container task10-accept-final-notifications-2  Created
+ Container task10-accept-final-api-1  Created
+ Container task10-accept-final-publisher-1  Created
+ Container task10-accept-final-analytics-1  Created
+ Container task10-accept-final-kafka-1  Starting
+ Container task10-accept-final-redis-1  Starting
+ Container task10-accept-final-postgres-1  Starting
+ Container task10-accept-final-mongo-1  Starting
+ Container task10-accept-final-mongo-1  Started
+ Container task10-accept-final-postgres-1  Started
+ Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-redis-1  Started
+ Container task10-accept-final-kafka-1  Started
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-redis-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-redis-1  Healthy
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-api-1  Starting
+ Container task10-accept-final-api-1  Started
+ Container task10-accept-final-analytics-1  Started
+ Container task10-accept-final-notifications-2  Started
+ Container task10-accept-final-publisher-1  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const ids=["e9896439-a233-478c-b717-4440953c398a", "475ddcd7-58c4-40b7-ae6e-a5e4767e9d92", "7f03f1a5-036c-4c87-8cb5-9cbc6215381b", "06456061-3316-495c-88ee-5a331a6958c3", "45112ff4-a672-4d93-b4c1-60296485676d", "c3a12eef-84e3-49a7-a3e1-39f0ad11b6c2", "63347dfc-c909-4d6f-ac8a-00d619fa992b", "e63e3ded-1f30-4652-860a-deb38d84a140", "bb467cc7-b31f-449b-b52e-25f09cac7df9", "ba1e8e93-8276-48de-b064-10279f3a466f", "c8a3f235-88be-4705-9100-ef9f45a9522c", "0620d340-deb5-4e9d-9a4c-a031ecefa440", "98846d8d-1086-48b1-a600-f27c0ead7399", "d2587bc9-bf94-4b6b-88da-9cd34f475ec9", "749798b0-e1b1-4ba9-9027-e0c6f6717462", "28676f29-ec96-4a90-a677-d0083e03bed1", "1003ea70-fb68-4214-9a73-13724c557086", "c52d6732-e08f-4085-8afd-2a9eb5cb63e5", "e32ded88-3442-4b03-9446-f8a7715a70e5", "2b79a5b5-3289-477d-857a-a8e659421762", "18d99116-6313-4922-beae-7eed417a030e", "23eff1f2-f319-4993-a83c-40706b8a3a19", "effc0aa6-d449-4bab-9b8a-b38074ec81a8", "88457e76-2df6-4faf-9bae-7b8d03d60742", "762c4352-f616-4d2c-af10-d1f26208fe69", "11aa49ce-3e5f-4b6d-9831-ae32a58638d2", "14648d91-4a1c-4f22-91b7-cfb52fd05328", "01cb4cdd-3766-4880-8a4e-a76c5ccf304e", "bfaac712-7e45-450c-9aaf-a9e207c471c2", "65b31db7-bbb4-4259-a99f-404e3e2f345c", "4bc8e0f6-8969-43d8-9986-285e3d816363", "9174daab-1d3d-43a3-9873-237dab81b5c3", "2f4a4829-2afe-41ab-ba8b-65a0abc0c67a", "e3ed7c55-0dd1-461a-b5b3-8c1dddcfd6b5", "132c80f8-f900-47c9-98b8-978df4f39cfb", "033a1b2f-a681-4638-9fd7-61769a9dbf3c", "b880fe55-4fec-49e5-b0ee-dec9a0bd3033", "064c0474-1381-44ef-afaa-51ddf22a6c0a", "a4e2575d-1dde-44f0-bb23-5f8812f09b94", "dfdadc1f-eba3-4eb3-8ff4-68b3c4bc6833", "39cb4eb0-8fbd-44e9-8f8d-b87842c8b312", "04a9d962-e0d2-4f33-a7e2-d828e296ba77", "6b4fb5b2-3e02-4caf-b4ba-f0a3afeb7443", "4fdbc693-13d6-40bf-9e45-3465e20b96f3", "0e7f2525-22c4-4c33-8591-b9732d25db1d", "2e337371-ed35-43e5-b282-7021864c9fae", "7aea055e-3f22-4af1-a77a-4fa5ca6dfe8c", "f4b32d4b-94ef-457a-9f59-314091d460fc", "ef9eebbb-002e-4fd4-9bac-4dedabeb60e3", "f3f3730a-f7d6-43fe-a6f0-e6f91d0ee859", "b0c7fb0a-6534-4df8-9477-07827f9aa37b", "0dcf9bbf-ab6e-4a44-acf1-ee2cc9d177de", "1682ba10-41e0-431d-9ae7-2e2f4c1576d0", "13d7edac-44d4-4372-8735-2f3950c5d4a4", "d6f3f4a6-5796-4046-b446-806b70e8ac44", "5f3e7b68-b064-4be2-b093-82aebafe8b83"];
+const messages=await prisma.message.count({where:{id:{in:ids}}});
+const outbox=await prisma.outboxEvent.count({where:{aggregateId:{in:ids}}});
+console.log(JSON.stringify({acknowledged:ids.length,messages,outbox}));
+if (messages!==ids.length||outbox!==ids.length) process.exitCode=1;
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"acknowledged":56,"messages":56,"outbox":56}
+ 
+PASS

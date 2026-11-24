@@ -1,5 +1,7 @@
 import { Collection } from "mongodb";
 import { connectMongo } from "./client.ts";
+import { ensureAnalyticsUniqueness } from "./message-indexes.ts";
+import { consumerWrites } from "./consumer-writes.ts";
 
 type Base = { userId: string; chatId: string; messageId: string; createdAt: Date };
 export type MessageEvent =
@@ -37,3 +39,18 @@ export const recordMessageRead = (event: Extract<MessageEvent, { type: "message.
   recordEvent(event);
 export const recordReaction = (event: Extract<MessageEvent, { type: "reaction" }>) =>
   recordEvent(event);
+
+export async function upsertConsumedMessageSent(
+  eventId: string,
+  event: Extract<MessageEvent, { type: "message.sent" }>,
+) {
+  await ensureAnalyticsUniqueness();
+  const collection = (await connectMongo()).collection<
+    MessageEvent & { _id: string; eventId: string }
+  >("events", consumerWrites);
+  await collection.updateOne(
+    { type: event.type, messageId: event.messageId },
+    { $setOnInsert: { _id: eventId, eventId, ...event } },
+    { upsert: true },
+  );
+}

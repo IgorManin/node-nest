@@ -33,11 +33,12 @@ model User {
 }
 
 model Chat {
-  id            String    @id @default(uuid())
-  type          ChatType
-  name          String?
-  createdAt     DateTime  @default(now())
-  lastMessageAt DateTime?
+  id              String    @id @default(uuid())
+  type            ChatType
+  name            String?
+  createdAt       DateTime  @default(now())
+  lastMessageAt   DateTime?
+  messageSequence BigInt    @default(0)
 
   members  ChatMember[]
   messages Message[]
@@ -86,4 +87,26 @@ model Reaction {
   user    User    @relation(fields: [userId], references: [id])
 
   @@unique([messageId, userId, emoji])
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+}
+
+model OutboxEvent {
+  id           String       @id @default(uuid())
+  type         String
+  aggregateId  String
+  chatId       String?
+  chatSequence BigInt?
+  payload      Json
+  status       OutboxStatus @default(PENDING)
+  createdAt    DateTime     @default(now())
+  publishedAt  DateTime?
+
+  @@unique([chatId, chatSequence])
+  @@index([status, createdAt, id])
+  @@index([aggregateId])
+  @@index([chatId, status, chatSequence])
 }

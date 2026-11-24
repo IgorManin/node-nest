@@ -1,0 +1,240 @@
+Свернуто повторных команд опроса с идентичным JS: 174. Вывод проверок сохранён.
+Compose project task10-accept-final environment file /dev/null
+Ожидаются 300 HTTP 201, 300 событий и 900 уведомлений, 10 клиентов, три SIGKILL.
+$ docker compose --env-file /dev/null -p task10-accept-final up -d --no-recreate --scale publisher=2 --scale analytics=2 --scale notifications=2 publisher analytics notifications
+  Container task10-accept-final-postgres-1  Running
+ Container task10-accept-final-migrate-1  Created
+ Container task10-accept-final-publisher-1  Running
+ Container task10-accept-final-publisher-2  Creating
+ Container task10-accept-final-notifications-1  Running
+ Container task10-accept-final-analytics-1  Running
+ Container task10-accept-final-analytics-2  Creating
+ Container task10-accept-final-notifications-2  Creating
+ Container task10-accept-final-publisher-2  Created
+ Container task10-accept-final-analytics-2  Created
+ Container task10-accept-final-notifications-2  Created
+ Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-2  Starting
+ Container task10-accept-final-analytics-2  Started
+ Container task10-accept-final-notifications-2  Started
+ Container task10-accept-final-publisher-2  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 2}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "300", "committed": "300", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 2}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "300", "committed": "300", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 0}, "deadLetters": 0}}
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["40a0539f-802a-4fe2-979d-7dbea7bcb09c-0", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-1", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-2", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-3"], chatId = "40a0539f-802a-4fe2-979d-7dbea7bcb09c";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"40a0539f-802a-4fe2-979d-7dbea7bcb09c","users":["40a0539f-802a-4fe2-979d-7dbea7bcb09c-0","40a0539f-802a-4fe2-979d-7dbea7bcb09c-1","40a0539f-802a-4fe2-979d-7dbea7bcb09c-2","40a0539f-802a-4fe2-979d-7dbea7bcb09c-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:40a0539f-802a-4fe2-979d-7dbea7bcb09c-0 presence:40a0539f-802a-4fe2-979d-7dbea7bcb09c-1 presence:40a0539f-802a-4fe2-979d-7dbea7bcb09c-2 presence:40a0539f-802a-4fe2-979d-7dbea7bcb09c-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final kill -s SIGKILL publisher analytics notifications
+  Container task10-accept-final-notifications-1  Killing
+ Container task10-accept-final-notifications-2  Killing
+ Container task10-accept-final-analytics-1  Killing
+ Container task10-accept-final-publisher-1  Killing
+ Container task10-accept-final-publisher-2  Killing
+ Container task10-accept-final-analytics-2  Killing
+ Container task10-accept-final-analytics-1  Killed
+ Container task10-accept-final-publisher-2  Killed
+ Container task10-accept-final-notifications-1  Killed
+ Container task10-accept-final-publisher-1  Killed
+ Container task10-accept-final-notifications-2  Killed
+ Container task10-accept-final-analytics-2  Killed
+
+HTTP wave still active at end of SIGKILL command True
+$ docker compose --env-file /dev/null -p task10-accept-final start publisher analytics notifications
+  Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-2  Starting
+ Container task10-accept-final-analytics-2  Started
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-publisher-2  Started
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-notifications-2  Started
+ Container task10-accept-final-notifications-1  Starting
+ Container task10-accept-final-analytics-1  Started
+ Container task10-accept-final-notifications-1  Started
+ Container task10-accept-final-publisher-1  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final kill -s SIGKILL publisher analytics notifications
+  Container task10-accept-final-notifications-1  Killing
+ Container task10-accept-final-publisher-2  Killing
+ Container task10-accept-final-analytics-2  Killing
+ Container task10-accept-final-notifications-2  Killing
+ Container task10-accept-final-publisher-1  Killing
+ Container task10-accept-final-analytics-1  Killing
+ Container task10-accept-final-notifications-1  Killed
+ Container task10-accept-final-analytics-2  Killed
+ Container task10-accept-final-publisher-1  Killed
+ Container task10-accept-final-analytics-1  Killed
+ Container task10-accept-final-notifications-2  Killed
+ Container task10-accept-final-publisher-2  Killed
+
+HTTP wave still active at end of SIGKILL command True
+$ docker compose --env-file /dev/null -p task10-accept-final start publisher analytics notifications
+  Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-notifications-2  Started
+ Container task10-accept-final-notifications-1  Starting
+ Container task10-accept-final-analytics-2  Started
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-publisher-2  Started
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-publisher-1  Started
+ Container task10-accept-final-notifications-1  Started
+ Container task10-accept-final-analytics-1  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final kill -s SIGKILL publisher analytics notifications
+  Container task10-accept-final-notifications-1  Killing
+ Container task10-accept-final-publisher-1  Killing
+ Container task10-accept-final-notifications-2  Killing
+ Container task10-accept-final-publisher-2  Killing
+ Container task10-accept-final-analytics-1  Killing
+ Container task10-accept-final-analytics-2  Killing
+ Container task10-accept-final-notifications-1  Killed
+ Container task10-accept-final-publisher-1  Killed
+ Container task10-accept-final-analytics-1  Killed
+ Container task10-accept-final-publisher-2  Killed
+ Container task10-accept-final-notifications-2  Killed
+ Container task10-accept-final-analytics-2  Killed
+
+HTTP wave still active at end of SIGKILL command True
+$ docker compose --env-file /dev/null -p task10-accept-final start publisher analytics notifications
+  Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-publisher-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-analytics-2  Starting
+ Container task10-accept-final-publisher-2  Started
+ Container task10-accept-final-publisher-1  Starting
+ Container task10-accept-final-notifications-2  Started
+ Container task10-accept-final-notifications-1  Starting
+ Container task10-accept-final-analytics-2  Started
+ Container task10-accept-final-analytics-1  Starting
+ Container task10-accept-final-analytics-1  Started
+ Container task10-accept-final-notifications-1  Started
+ Container task10-accept-final-publisher-1  Started
+
+HTTP 201 300 unique 300 max seconds 0.1334
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="40a0539f-802a-4fe2-979d-7dbea7bcb09c", users=["40a0539f-802a-4fe2-979d-7dbea7bcb09c-0", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-1", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-2", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-3"], ids=["107a7c54-41e1-4edb-96bd-28222fa249fa", "f8efd503-deb5-4e62-be7f-03eb16983080", "dc2514e9-b532-48b0-8b28-b84e2e1e7a9d", "29f99f59-453f-43d9-8ae9-af7f14e0a0fe", "6a678176-d713-4f83-b746-b6cca5ba02f0", "aef68588-4ed3-4b73-a592-6507f856b346", "a2b99381-5904-4828-988f-0f8578af4fed", "d77c7fb2-00d4-45df-8fc1-53dfec95de22", "2b12e0bd-dbca-41f4-8e72-87ca11e81599", "87174653-7596-4d03-8a48-245ea6f21365", "e9b31d3e-d08b-4ab5-a111-c5e08ba4e92c", "9e9ae4fa-4561-4e03-ae29-a7dc3e352f89", "f312dbf2-38da-4a54-aa3f-fd05e2b9bc51", "3e230e6c-25f1-4c56-bbbc-b4a0ddfdf16c", "95821461-0154-4339-aee0-7422273828b2", "295e2614-b6a3-4adc-b405-5cfe3d62510e", "0e868c43-be15-4bbc-8a29-bf7032d59f13", "419445b5-b620-4009-b271-44dc64bbede0", "0453f77d-d73e-4bd7-a71b-0cfd079d9dc8", "37006738-7ebb-4581-bd8c-22d7ef43c536", "09ac097f-e01b-42e2-bb78-7a92544962fa", "5e12802e-291d-4321-ac31-6612c8c45a8e", "e4cef577-931e-4203-a0ff-f72abb64c263", "2ec63946-6e3b-48f3-960d-f694d4ebce34", "d1a0fa05-5719-48c0-867f-95780b83a4ec", "ff91eee9-1d85-4cb2-9043-baa04e298ac2", "c627d929-1e04-4041-97d2-fc01d92355cf", "2fc527f0-9a8d-4975-8c5d-3197ea7d77c7", "79f8a694-8317-414e-ac16-e55aa1c9cdfc", "89da46d8-e9a2-4864-8780-c74b176313cd", "1ea569ce-1149-4fcb-8104-6d3d6d6b1488", "74a79aca-5c0e-4629-8737-bcc94782f40e", "6a009d4a-0e86-4d68-9998-efc79578e700", "24150610-028c-410c-a054-5330ce202d2b", "5a593be4-da20-463f-bf2a-52f3052c36e4", "205c29b3-e3d2-4440-a18b-368240cdb8bd", "6293406d-d0c8-47fa-a321-f22a8df25ad8", "6925a115-d1c4-4106-85b8-0b0e694f19ea", "17601cd7-85ab-45e8-9cad-985dcf601624", "ce548deb-6846-4125-a145-bca672f039ce", "bbf5c367-c673-4844-87f8-44f263790f8a", "b485efa2-ea7a-4851-b607-60830e89bfad", "4a751de2-b2e6-4161-9091-27263c91c5cf", "3fd0ad7a-aeab-4afa-9cfe-ab7b8b5c1f22", "afbfb882-9ee2-4fa5-9731-7e3fb6143ed5", "c3075f55-3d0f-4e63-a4ab-a262ef7950c8", "cea2b877-00ba-422f-a26f-bbfef1e20314", "984aaa31-4793-4bcc-a268-35c89aa65b55", "4f2b10df-1084-43d0-b0e5-5a669124800a", "d7d4a2b8-6973-4f9b-a568-15200cd50c31", "fda16613-6e31-46d0-bb39-75d1638fdc7d", "459cdabc-a000-4622-a3ea-0547cf02a75f", "c84f88de-ed2d-4f28-9d0f-db1d5ca096c0", "a48ea206-c868-477b-a820-3232d141def3", "8b42c4a8-fc06-4cf8-84b3-927419f534ff", "7c5b2dfe-9a1a-468b-8f26-4e972d00db60", "ca6af6bc-a5b4-4e7f-81ca-814dab5aebac", "6b72e5eb-c36a-46c5-aabc-a72d75efbe66", "14183783-710e-4199-b395-11c9184d4779", "d1357fba-26df-4717-b95f-7ae7c7315c38", "ebd480dc-badf-4b6c-b52d-e8909830a110", "4d54ceb8-d1e3-4cb3-8b62-a83c8595d8bc", "ef47c8d0-4060-40a8-9931-69ad8bc6d882", "0ecfaecd-2dec-40fc-9f04-287abc30f5df", "f804735b-7433-4ee7-8b32-9be2005ae783", "b50ba5c7-63b1-4d47-95b5-7dfe72b194a1", "e31d7d95-3630-4341-8649-33ce6eb57ccd", "0fa3cd8e-a8da-4e51-b10f-830ad8094d22", "fcfc3186-0d58-4186-ade6-cf67a126d0ef", "ab5d0064-6358-4748-bd76-fa9c3e02d7d1", "47659977-5d68-49d1-a30d-b4c1cadba53c", "5b755d36-ce7b-4ecf-9a49-91296d47ef6c", "b2991d95-82d7-40ed-9383-a1591aa6497b", "f7500766-a303-4050-9e7a-e6613d2f2528", "fdbfc8ec-6844-4672-a77c-f17ad3b6ee2a", "2f0d7e74-0df3-42cf-a80f-16eb9255298b", "8883820c-fd10-4c3f-9bc6-b09a916ef01f", "ba55829b-82cd-417f-8162-7012e1f083b7", "d80e5245-3655-4b16-b0cd-f16544ff4faf", "403b79e4-e829-4ac7-9bd8-29c5f7213016", "1984eb00-057a-4a61-9f5b-f35be6a76b18", "9420253b-afb0-4b08-9126-510df6c280c9", "1c1f3432-78be-4c90-a1aa-35ac30d11465", "8e07d92d-a8d1-42fe-9288-04d9b75db174", "aa6df591-734a-4297-9dca-ae227264d81c", "a4e9bc2c-a6e8-483e-8732-15d87d47e03c", "10191c07-e274-4339-bf38-287c0ce02d93", "c1d4f70f-2361-4f84-9a1f-a86670248456", "bf554f57-2a9a-4f43-ab01-996581f5ad24", "acb71d2a-2672-4b89-8b78-fb0fa734f4e7", "73c35663-4fb6-4a60-aba1-5bf070b398be", "3a763340-f895-4e1f-879e-5d2b520c54b7", "56ed692c-40b5-4d71-a3ef-5dbdf3f5b454", "01f3e0da-68bb-40d7-b061-633f4f67e213", "99336640-2eb7-46ef-b58a-ea86b4bd065c", "08415a5b-7c48-4bd9-8bc3-3e92aeb1d5b7", "d00146d9-665e-402a-9a42-c07093c5ff57", "f6752264-8fb2-4364-ad5b-2c596657cc4d", "389e6af4-137e-4e53-8941-813744d387ca", "3ae6b626-5af7-422a-ab95-56bd9cfafb47", "2f0643d7-c176-44b2-9f07-41f2123315d9", "680401b8-dee4-4a5f-963a-4a4b3bf9326e", "4ea07374-0908-4a08-b08a-788faf36b56d", "48a3e9a6-cb20-404f-b83b-988670ca67de", "9998887b-e25a-483c-ad62-df126f685768", "fd456811-7f91-4001-8eca-159585689756", "f4d61fe9-dc2b-46ff-b5e0-6fbc07c047ab", "4f7ba621-f7f5-4322-b15d-737e9c912ad4", "a47111fd-7d0e-4d89-b5fe-05daa5310d1c", "f4ea23a5-c2c0-43f3-8fc1-e7f8daf37b99", "ec68c43e-e6fb-4b5c-9612-b24875934d57", "7cafef1a-b0e8-4fbf-803f-8d7eca87b2bc", "7937497a-c305-4353-b0a2-82d9331ce6d2", "80541f2a-ee47-4355-b1a3-74a63502f985", "65093ec2-12cb-4eb4-859c-38cd01bd937c", "8f058ef0-c591-4550-8259-2466db036dca", "f5d2e8f8-540e-42d7-a62a-48b0b5769388", "5dce9b25-2f97-4150-a4e9-f97bc8ea65bd", "dcd9b13f-269a-409b-bde1-a307e4875b45", "d31f4a2b-2990-4f49-92bb-971046a1c9de", "6a17fdab-d3d1-4d50-850a-dced3e94d182", "e4928642-c90a-4d35-9ba5-6219afb0de92", "f53255cb-6dbd-4640-b4f9-5180b2b08e71", "7add8fab-eed2-4e1c-9482-85dab10569b2", "5bfe9c1b-a9af-4d66-b78c-bbe09a8de9a2", "20503549-b321-42f0-ad54-2d136a3e6ec6", "f6051a84-d7e7-4d2f-b47c-759a8f9584e8", "608d6a7a-9f3a-415b-bc49-0bcd11970941", "5d915815-52f2-4f59-a1d7-8663ac4b36ba", "67ef946f-bf45-4110-a7ff-3cc102becdcc", "62346160-1a9d-459d-addf-68345869115b", "207d4a12-60e2-4fe8-8dd1-613207a4845f", "790bc77c-f1c5-4eac-83bd-6339ac31daeb", "ad69a107-5418-488a-bde8-fdecad350d56", "3be10747-6257-45ac-910d-f1080ce1b435", "427f2a36-6144-437f-a99e-9a7c8cd3c99e", "222f54c0-ecba-41e6-beb7-36348669c87b", "e3c32fb1-a638-423a-b94d-9a92c5fd4130", "dc99100f-6e67-408e-a4c9-0d1efe06ea75", "3dfc2dcb-b690-413e-9f66-da128fab7e50", "4fb4540c-3896-40bd-8eb9-ba23bc7bbdb0", "988cc8e4-e467-4e47-8b73-88af762f8a39", "65934984-8f35-4767-9f5d-71b1d096feeb", "2821ee2a-4f12-47d2-9b79-22fcb074d62c", "a60ec565-caf4-4915-bd65-3baf1c8f84f8", "4a5afa9e-eb3b-400b-a7a0-7098027ca558", "2ec24430-d80d-4e8a-930d-6453c9e2c409", "f92e21f8-4cc1-4c53-a089-f9fa0b21bbb0", "ce4e05d8-4a56-4a70-a704-2f4141a92ed9", "4c4084ed-1ede-42b2-bac6-bde04564d785", "b121ae9d-f149-442f-bce8-2154791377bb", "55010207-9754-4e85-819b-ac9e9341560f", "b642a17b-3438-4b7a-bbaf-faf238b9b099", "2a6275c7-6454-4ad2-a714-40f8bd0cbef8", "9fd10355-9090-40e0-b47a-40cc2c8698c8", "1e31df7d-4032-4850-b384-5a440c4f3afe", "a2b1ec82-14b4-4bbb-b5cb-1e96f8d859b3", "0b5a6aa5-995a-44b4-9697-7a968b107f70", "749dfcb5-023f-44e6-bff7-8e5915c83951", "060a5fab-a4f2-48d3-9c64-f80dca342324", "e9332bda-5479-440e-92e0-acf0863aef04", "8f70d132-1759-4eb1-ac72-4dbe880126ad", "7f56a4f7-96ac-4060-ad6c-27155a7d80dc", "cd5a0f99-44f9-4d0a-a8d2-05843587b7fb", "6aed3bb8-ac16-4a75-a7d9-05dcabe4f413", "c3dfe3c1-ea8b-4161-b9df-254c21a7ff14", "536e525f-8c7e-429a-bbb1-751166594f6e", "b0a0fbfe-dac4-4586-a930-9f2ff19eb682", "213ce5b8-4cdf-44e7-82bf-5a56a282f6b2", "8def1d71-7035-4eda-be3d-d86bde4803d0", "c6b741a5-171c-437b-8ed2-2c0ea654367d", "e4b09bd5-52e5-41cb-b300-8b7f1adb841b", "b52d8748-5804-45c8-95d8-5186d51f2ef4", "a67bc361-5e96-44c6-a6e0-98e330b46b14", "713e3c5b-45fe-40c9-b493-ac5bef88497d", "8519f03f-3350-453d-a83c-115a312f3f25", "46cf3d15-8609-4248-9403-01e36e661772", "97706024-9fbd-42c0-9be5-2011b2df1e3d", "5ab52ced-0719-43d7-b100-a4ea1973e5ad", "49f45afb-5bc3-46f5-bb78-09e601743cea", "df69acaa-2965-43be-a5d0-ee88da5fba5e", "663886b6-7441-442d-a435-34c9ce2f1295", "a39d763b-79ae-4784-9823-76f843ae49ca", "575fabcb-beee-4276-a1a5-0331680866ef", "f2fb00ca-3dc2-4808-98ec-862e45df5603", "54e33080-85bd-4cc5-b27f-af47a7cf7459", "69f24516-c840-4515-9e6f-41d85f0ebffb", "2ce11662-23eb-4b3e-8180-1973e1ee094f", "61941af2-d921-4c1c-8b95-28af27d9dcc5", "90ae4f50-0780-4331-b82a-564e8d76b9e6", "88e53d71-f98c-4a4e-a54e-db385f51a86b", "078c80df-2db0-4d30-972d-156c22b61ede", "5b16c992-f784-4c0e-a815-e9d824925258", "5414ce40-643c-4b00-8360-b527cfc303d6", "06aa1ae2-6ce1-4625-8bef-5aca93a091b5", "ff61b246-95a1-4ca6-b796-48a740539a8b", "ae974bab-dc1e-4b70-8293-a3cddab01e6b", "edd6a96e-6a8d-432d-9fe0-5e09fd2eb719", "9dd5fcde-2dc9-4c9b-aec6-3c0f6dd4bbc5", "bf2bcfcb-b86c-42a2-b82f-12fceff3237c", "530d4450-56bb-448a-b6b0-7406fc0145cb", "c1d877a6-af15-4244-9307-03009d8b99df", "5f694391-4a55-4fa6-8cb9-6d96bb86d387", "e423c0f2-9282-491d-b512-18c9e62bf128", "6c9067fc-6a4c-4ce7-8bc4-a0596cf05cfe", "4eb20c3a-973a-429d-88ee-0195be260748", "1dac3d7b-fffa-4f64-bb43-9843d348dde8", "029987e6-0d74-4204-8da9-8097c7d04252", "8c98166a-8551-483a-8f73-b34587bac996", "3dabf998-e347-46c4-ba4b-5f656e6e384d", "7659da68-90ef-4d09-af7d-285967b3e3dd", "262ca853-7f5b-4800-b75e-eeb82a80ef80", "cb0dce63-b2f6-4aa1-be00-6ddb8b23331e", "08315053-8630-407d-8039-fd280f6e2bdb", "3d8c237f-c891-4a20-9ffb-4ad48f03bc36", "4104ea8d-93b6-419c-8661-5162e3b70f5c", "9cc64f6b-889e-43e4-966c-f0ed53b791e6", "195782aa-7728-4e3a-9e5c-f9cf68b16be8", "c9ddf958-4a59-4f29-af16-f069f3054c27", "08c21a35-21f9-4d58-94df-c70618328330", "1cd3fff9-4780-4862-829d-d4d4d5109b11", "c8b9dae0-fb03-4f55-90eb-5521d4974e29", "988fbbf6-ec76-43b7-bbf6-0cdee65514ae", "1605eaeb-74cb-4182-9a2e-fd9174a3a619", "e503550c-5afa-4a40-b5ab-57e3b44a914c", "b900d936-cc5c-4e33-8e91-b248f1af1d56", "213fe9fa-586f-4745-a474-aed896af8d9b", "78338906-d951-4083-acb0-b1a9540184cf", "121f3cb7-ec8d-494c-a844-87e6f7c480de", "3d792581-7b11-4732-8925-b54f292d729b", "d6403873-5a91-458b-b251-4bdb126962d7", "cefbdd1d-7dbe-4d33-ba53-f9d9c9bf9af0", "7f373d65-4dbf-4dde-8511-df8a21f70855", "496b1145-29e8-49e4-89b6-2d805796e196", "923a70d7-6188-4646-bd11-6cd228475796", "fc6e63ef-980a-4bfc-802e-d30eb83a8e76", "fb7c68a0-596d-4d61-b8be-94cc03488276", "8d552806-b0af-4c25-a5e1-aea8a54bbee5", "a0ed66bf-148a-4dcd-9c2b-3c6772133fc8", "cad006b8-b4a7-4150-86bd-d7d4c5a1f3d9", "bb41629b-8593-46e3-abfc-b7fb2e294f33", "c6eb3cb5-032e-44df-862d-5a548c12f555", "e6eca1d9-9320-43c8-91c0-0dc49172ceeb", "477e330c-edd5-45ad-be11-9e2f078e0f55", "a844e94f-62a8-435c-9dd3-fe0ba4dc81e6", "df861029-17ad-45c0-b6bf-3b6ce88a9ff9", "9ea947ef-869c-43a0-8fee-c5b66e9295a7", "973ac15e-dc98-40a2-ba12-82a846baffa0", "66ff3004-9fe0-4805-9242-a263bbc87621", "428c405b-e74a-4cdd-9988-93d962b53318", "45b844a6-e90e-4241-ac19-2ae99748a72d", "1b808fff-c7aa-413c-a0f5-b2493eaf7277", "d71ad208-ede7-40c3-9ebc-9a84077e765b", "b01ffcb2-d713-442c-a67f-c9724fee2d6a", "bc178d24-c512-4568-bd46-40873e03d7f0", "7b74900b-0dc6-42e5-b767-191eec81393d", "bbf525cf-3482-4088-98ba-79b3052ecb6b", "b7900829-4b54-4bda-9566-c8275a2a1596", "314f8c3d-87be-4388-ac50-09105f595d62", "267ebb75-9c41-456e-8257-5159891a34e9", "dd72f33e-8230-4e3c-901d-52bbb834cbfc", "5277607d-8768-4ebc-83c9-4d834e7d7ea6", "4a32b4bb-9a6d-4e37-aa46-0345f3745fa3", "86fa89f7-e67c-414a-96df-04e91ca94456", "6a1ab101-5c11-440e-ac88-ff6177aca600", "5efc7404-45f0-4b90-9d06-15f49ee0ba34", "3e692990-198b-4182-8dff-f0fa92581325", "9b5effcf-0ee4-432b-9551-77fee7027958", "fa96cdd2-08b1-4d1a-83ed-746fb8382995", "922042da-e4e1-44b9-89b7-3a99a2f7a392", "ef8e5d1f-7255-43f5-a1d3-f1e06490671e", "ba7ebed6-4894-4688-8ac4-e7e68c34ca54", "87602255-247f-455c-b368-d5fa45d05e7e", "bff054be-7d46-4ccc-94e6-5b87cad67cec", "1689b58a-920b-460b-9c43-dd2d590f944c", "67410d32-1d3e-41a1-8a48-71641867902f", "d496af82-7da9-415a-948e-cb4e7be1703d", "d29fe916-7503-40ff-ae23-53381c6334e7", "90e31c02-43f3-4d01-84ea-1710c2ee4401", "d4e5f6ba-c565-45c7-8c52-44d7e2d5f959", "2095050e-572d-4021-b344-ccafc8014a4e", "b63ef761-62c1-4902-917a-60d9d626e07b", "a527befc-3536-4562-adf6-9e799af7edfe", "8cc5138a-d416-4e8a-915e-b6146e8fddc6", "616c98b9-511c-4050-8a4c-4ce19d48ac87", "cfaf5a3d-8fcd-4727-8761-6f97fe425ae0", "c34ffffc-a622-4493-874b-e3c797c8835d", "758bd4bf-fb5d-4a48-a6fc-9b675fd503a3", "1089eb96-d492-4a5f-b229-2941a0d847de", "f5e7e05d-4965-4bb2-a156-6ff1801d6c5d", "73a8ab2b-f79e-4c8f-8a0f-416df77334e5", "fd2a4432-f387-4216-a1e7-baeb3bf42cfd", "483993c7-da68-4067-8d14-bb21389588bc", "3d379f34-2628-40c7-b563-f86fdf25d05f", "a7cf2221-c2dd-412e-bfcc-66045f44583b", "dfa0ab3b-23d5-4263-b9b7-a68faf001b1e", "4fc18083-ee97-4cde-bf7f-30e954987868", "5ead93f4-92f8-40fd-a8fe-18c3a056a7e4", "5923761d-c277-457c-8a57-53dd7d24d405", "49e8f359-3e21-422c-975b-4ea5c4fe5bd9"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="40a0539f-802a-4fe2-979d-7dbea7bcb09c", users=["40a0539f-802a-4fe2-979d-7dbea7bcb09c-0", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-1", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-2", "40a0539f-802a-4fe2-979d-7dbea7bcb09c-3"], ids=["107a7c54-41e1-4edb-96bd-28222fa249fa", "f8efd503-deb5-4e62-be7f-03eb16983080", "dc2514e9-b532-48b0-8b28-b84e2e1e7a9d", "29f99f59-453f-43d9-8ae9-af7f14e0a0fe", "6a678176-d713-4f83-b746-b6cca5ba02f0", "aef68588-4ed3-4b73-a592-6507f856b346", "a2b99381-5904-4828-988f-0f8578af4fed", "d77c7fb2-00d4-45df-8fc1-53dfec95de22", "2b12e0bd-dbca-41f4-8e72-87ca11e81599", "87174653-7596-4d03-8a48-245ea6f21365", "e9b31d3e-d08b-4ab5-a111-c5e08ba4e92c", "9e9ae4fa-4561-4e03-ae29-a7dc3e352f89", "f312dbf2-38da-4a54-aa3f-fd05e2b9bc51", "3e230e6c-25f1-4c56-bbbc-b4a0ddfdf16c", "95821461-0154-4339-aee0-7422273828b2", "295e2614-b6a3-4adc-b405-5cfe3d62510e", "0e868c43-be15-4bbc-8a29-bf7032d59f13", "419445b5-b620-4009-b271-44dc64bbede0", "0453f77d-d73e-4bd7-a71b-0cfd079d9dc8", "37006738-7ebb-4581-bd8c-22d7ef43c536", "09ac097f-e01b-42e2-bb78-7a92544962fa", "5e12802e-291d-4321-ac31-6612c8c45a8e", "e4cef577-931e-4203-a0ff-f72abb64c263", "2ec63946-6e3b-48f3-960d-f694d4ebce34", "d1a0fa05-5719-48c0-867f-95780b83a4ec", "ff91eee9-1d85-4cb2-9043-baa04e298ac2", "c627d929-1e04-4041-97d2-fc01d92355cf", "2fc527f0-9a8d-4975-8c5d-3197ea7d77c7", "79f8a694-8317-414e-ac16-e55aa1c9cdfc", "89da46d8-e9a2-4864-8780-c74b176313cd", "1ea569ce-1149-4fcb-8104-6d3d6d6b1488", "74a79aca-5c0e-4629-8737-bcc94782f40e", "6a009d4a-0e86-4d68-9998-efc79578e700", "24150610-028c-410c-a054-5330ce202d2b", "5a593be4-da20-463f-bf2a-52f3052c36e4", "205c29b3-e3d2-4440-a18b-368240cdb8bd", "6293406d-d0c8-47fa-a321-f22a8df25ad8", "6925a115-d1c4-4106-85b8-0b0e694f19ea", "17601cd7-85ab-45e8-9cad-985dcf601624", "ce548deb-6846-4125-a145-bca672f039ce", "bbf5c367-c673-4844-87f8-44f263790f8a", "b485efa2-ea7a-4851-b607-60830e89bfad", "4a751de2-b2e6-4161-9091-27263c91c5cf", "3fd0ad7a-aeab-4afa-9cfe-ab7b8b5c1f22", "afbfb882-9ee2-4fa5-9731-7e3fb6143ed5", "c3075f55-3d0f-4e63-a4ab-a262ef7950c8", "cea2b877-00ba-422f-a26f-bbfef1e20314", "984aaa31-4793-4bcc-a268-35c89aa65b55", "4f2b10df-1084-43d0-b0e5-5a669124800a", "d7d4a2b8-6973-4f9b-a568-15200cd50c31", "fda16613-6e31-46d0-bb39-75d1638fdc7d", "459cdabc-a000-4622-a3ea-0547cf02a75f", "c84f88de-ed2d-4f28-9d0f-db1d5ca096c0", "a48ea206-c868-477b-a820-3232d141def3", "8b42c4a8-fc06-4cf8-84b3-927419f534ff", "7c5b2dfe-9a1a-468b-8f26-4e972d00db60", "ca6af6bc-a5b4-4e7f-81ca-814dab5aebac", "6b72e5eb-c36a-46c5-aabc-a72d75efbe66", "14183783-710e-4199-b395-11c9184d4779", "d1357fba-26df-4717-b95f-7ae7c7315c38", "ebd480dc-badf-4b6c-b52d-e8909830a110", "4d54ceb8-d1e3-4cb3-8b62-a83c8595d8bc", "ef47c8d0-4060-40a8-9931-69ad8bc6d882", "0ecfaecd-2dec-40fc-9f04-287abc30f5df", "f804735b-7433-4ee7-8b32-9be2005ae783", "b50ba5c7-63b1-4d47-95b5-7dfe72b194a1", "e31d7d95-3630-4341-8649-33ce6eb57ccd", "0fa3cd8e-a8da-4e51-b10f-830ad8094d22", "fcfc3186-0d58-4186-ade6-cf67a126d0ef", "ab5d0064-6358-4748-bd76-fa9c3e02d7d1", "47659977-5d68-49d1-a30d-b4c1cadba53c", "5b755d36-ce7b-4ecf-9a49-91296d47ef6c", "b2991d95-82d7-40ed-9383-a1591aa6497b", "f7500766-a303-4050-9e7a-e6613d2f2528", "fdbfc8ec-6844-4672-a77c-f17ad3b6ee2a", "2f0d7e74-0df3-42cf-a80f-16eb9255298b", "8883820c-fd10-4c3f-9bc6-b09a916ef01f", "ba55829b-82cd-417f-8162-7012e1f083b7", "d80e5245-3655-4b16-b0cd-f16544ff4faf", "403b79e4-e829-4ac7-9bd8-29c5f7213016", "1984eb00-057a-4a61-9f5b-f35be6a76b18", "9420253b-afb0-4b08-9126-510df6c280c9", "1c1f3432-78be-4c90-a1aa-35ac30d11465", "8e07d92d-a8d1-42fe-9288-04d9b75db174", "aa6df591-734a-4297-9dca-ae227264d81c", "a4e9bc2c-a6e8-483e-8732-15d87d47e03c", "10191c07-e274-4339-bf38-287c0ce02d93", "c1d4f70f-2361-4f84-9a1f-a86670248456", "bf554f57-2a9a-4f43-ab01-996581f5ad24", "acb71d2a-2672-4b89-8b78-fb0fa734f4e7", "73c35663-4fb6-4a60-aba1-5bf070b398be", "3a763340-f895-4e1f-879e-5d2b520c54b7", "56ed692c-40b5-4d71-a3ef-5dbdf3f5b454", "01f3e0da-68bb-40d7-b061-633f4f67e213", "99336640-2eb7-46ef-b58a-ea86b4bd065c", "08415a5b-7c48-4bd9-8bc3-3e92aeb1d5b7", "d00146d9-665e-402a-9a42-c07093c5ff57", "f6752264-8fb2-4364-ad5b-2c596657cc4d", "389e6af4-137e-4e53-8941-813744d387ca", "3ae6b626-5af7-422a-ab95-56bd9cfafb47", "2f0643d7-c176-44b2-9f07-41f2123315d9", "680401b8-dee4-4a5f-963a-4a4b3bf9326e", "4ea07374-0908-4a08-b08a-788faf36b56d", "48a3e9a6-cb20-404f-b83b-988670ca67de", "9998887b-e25a-483c-ad62-df126f685768", "fd456811-7f91-4001-8eca-159585689756", "f4d61fe9-dc2b-46ff-b5e0-6fbc07c047ab", "4f7ba621-f7f5-4322-b15d-737e9c912ad4", "a47111fd-7d0e-4d89-b5fe-05daa5310d1c", "f4ea23a5-c2c0-43f3-8fc1-e7f8daf37b99", "ec68c43e-e6fb-4b5c-9612-b24875934d57", "7cafef1a-b0e8-4fbf-803f-8d7eca87b2bc", "7937497a-c305-4353-b0a2-82d9331ce6d2", "80541f2a-ee47-4355-b1a3-74a63502f985", "65093ec2-12cb-4eb4-859c-38cd01bd937c", "8f058ef0-c591-4550-8259-2466db036dca", "f5d2e8f8-540e-42d7-a62a-48b0b5769388", "5dce9b25-2f97-4150-a4e9-f97bc8ea65bd", "dcd9b13f-269a-409b-bde1-a307e4875b45", "d31f4a2b-2990-4f49-92bb-971046a1c9de", "6a17fdab-d3d1-4d50-850a-dced3e94d182", "e4928642-c90a-4d35-9ba5-6219afb0de92", "f53255cb-6dbd-4640-b4f9-5180b2b08e71", "7add8fab-eed2-4e1c-9482-85dab10569b2", "5bfe9c1b-a9af-4d66-b78c-bbe09a8de9a2", "20503549-b321-42f0-ad54-2d136a3e6ec6", "f6051a84-d7e7-4d2f-b47c-759a8f9584e8", "608d6a7a-9f3a-415b-bc49-0bcd11970941", "5d915815-52f2-4f59-a1d7-8663ac4b36ba", "67ef946f-bf45-4110-a7ff-3cc102becdcc", "62346160-1a9d-459d-addf-68345869115b", "207d4a12-60e2-4fe8-8dd1-613207a4845f", "790bc77c-f1c5-4eac-83bd-6339ac31daeb", "ad69a107-5418-488a-bde8-fdecad350d56", "3be10747-6257-45ac-910d-f1080ce1b435", "427f2a36-6144-437f-a99e-9a7c8cd3c99e", "222f54c0-ecba-41e6-beb7-36348669c87b", "e3c32fb1-a638-423a-b94d-9a92c5fd4130", "dc99100f-6e67-408e-a4c9-0d1efe06ea75", "3dfc2dcb-b690-413e-9f66-da128fab7e50", "4fb4540c-3896-40bd-8eb9-ba23bc7bbdb0", "988cc8e4-e467-4e47-8b73-88af762f8a39", "65934984-8f35-4767-9f5d-71b1d096feeb", "2821ee2a-4f12-47d2-9b79-22fcb074d62c", "a60ec565-caf4-4915-bd65-3baf1c8f84f8", "4a5afa9e-eb3b-400b-a7a0-7098027ca558", "2ec24430-d80d-4e8a-930d-6453c9e2c409", "f92e21f8-4cc1-4c53-a089-f9fa0b21bbb0", "ce4e05d8-4a56-4a70-a704-2f4141a92ed9", "4c4084ed-1ede-42b2-bac6-bde04564d785", "b121ae9d-f149-442f-bce8-2154791377bb", "55010207-9754-4e85-819b-ac9e9341560f", "b642a17b-3438-4b7a-bbaf-faf238b9b099", "2a6275c7-6454-4ad2-a714-40f8bd0cbef8", "9fd10355-9090-40e0-b47a-40cc2c8698c8", "1e31df7d-4032-4850-b384-5a440c4f3afe", "a2b1ec82-14b4-4bbb-b5cb-1e96f8d859b3", "0b5a6aa5-995a-44b4-9697-7a968b107f70", "749dfcb5-023f-44e6-bff7-8e5915c83951", "060a5fab-a4f2-48d3-9c64-f80dca342324", "e9332bda-5479-440e-92e0-acf0863aef04", "8f70d132-1759-4eb1-ac72-4dbe880126ad", "7f56a4f7-96ac-4060-ad6c-27155a7d80dc", "cd5a0f99-44f9-4d0a-a8d2-05843587b7fb", "6aed3bb8-ac16-4a75-a7d9-05dcabe4f413", "c3dfe3c1-ea8b-4161-b9df-254c21a7ff14", "536e525f-8c7e-429a-bbb1-751166594f6e", "b0a0fbfe-dac4-4586-a930-9f2ff19eb682", "213ce5b8-4cdf-44e7-82bf-5a56a282f6b2", "8def1d71-7035-4eda-be3d-d86bde4803d0", "c6b741a5-171c-437b-8ed2-2c0ea654367d", "e4b09bd5-52e5-41cb-b300-8b7f1adb841b", "b52d8748-5804-45c8-95d8-5186d51f2ef4", "a67bc361-5e96-44c6-a6e0-98e330b46b14", "713e3c5b-45fe-40c9-b493-ac5bef88497d", "8519f03f-3350-453d-a83c-115a312f3f25", "46cf3d15-8609-4248-9403-01e36e661772", "97706024-9fbd-42c0-9be5-2011b2df1e3d", "5ab52ced-0719-43d7-b100-a4ea1973e5ad", "49f45afb-5bc3-46f5-bb78-09e601743cea", "df69acaa-2965-43be-a5d0-ee88da5fba5e", "663886b6-7441-442d-a435-34c9ce2f1295", "a39d763b-79ae-4784-9823-76f843ae49ca", "575fabcb-beee-4276-a1a5-0331680866ef", "f2fb00ca-3dc2-4808-98ec-862e45df5603", "54e33080-85bd-4cc5-b27f-af47a7cf7459", "69f24516-c840-4515-9e6f-41d85f0ebffb", "2ce11662-23eb-4b3e-8180-1973e1ee094f", "61941af2-d921-4c1c-8b95-28af27d9dcc5", "90ae4f50-0780-4331-b82a-564e8d76b9e6", "88e53d71-f98c-4a4e-a54e-db385f51a86b", "078c80df-2db0-4d30-972d-156c22b61ede", "5b16c992-f784-4c0e-a815-e9d824925258", "5414ce40-643c-4b00-8360-b527cfc303d6", "06aa1ae2-6ce1-4625-8bef-5aca93a091b5", "ff61b246-95a1-4ca6-b796-48a740539a8b", "ae974bab-dc1e-4b70-8293-a3cddab01e6b", "edd6a96e-6a8d-432d-9fe0-5e09fd2eb719", "9dd5fcde-2dc9-4c9b-aec6-3c0f6dd4bbc5", "bf2bcfcb-b86c-42a2-b82f-12fceff3237c", "530d4450-56bb-448a-b6b0-7406fc0145cb", "c1d877a6-af15-4244-9307-03009d8b99df", "5f694391-4a55-4fa6-8cb9-6d96bb86d387", "e423c0f2-9282-491d-b512-18c9e62bf128", "6c9067fc-6a4c-4ce7-8bc4-a0596cf05cfe", "4eb20c3a-973a-429d-88ee-0195be260748", "1dac3d7b-fffa-4f64-bb43-9843d348dde8", "029987e6-0d74-4204-8da9-8097c7d04252", "8c98166a-8551-483a-8f73-b34587bac996", "3dabf998-e347-46c4-ba4b-5f656e6e384d", "7659da68-90ef-4d09-af7d-285967b3e3dd", "262ca853-7f5b-4800-b75e-eeb82a80ef80", "cb0dce63-b2f6-4aa1-be00-6ddb8b23331e", "08315053-8630-407d-8039-fd280f6e2bdb", "3d8c237f-c891-4a20-9ffb-4ad48f03bc36", "4104ea8d-93b6-419c-8661-5162e3b70f5c", "9cc64f6b-889e-43e4-966c-f0ed53b791e6", "195782aa-7728-4e3a-9e5c-f9cf68b16be8", "c9ddf958-4a59-4f29-af16-f069f3054c27", "08c21a35-21f9-4d58-94df-c70618328330", "1cd3fff9-4780-4862-829d-d4d4d5109b11", "c8b9dae0-fb03-4f55-90eb-5521d4974e29", "988fbbf6-ec76-43b7-bbf6-0cdee65514ae", "1605eaeb-74cb-4182-9a2e-fd9174a3a619", "e503550c-5afa-4a40-b5ab-57e3b44a914c", "b900d936-cc5c-4e33-8e91-b248f1af1d56", "213fe9fa-586f-4745-a474-aed896af8d9b", "78338906-d951-4083-acb0-b1a9540184cf", "121f3cb7-ec8d-494c-a844-87e6f7c480de", "3d792581-7b11-4732-8925-b54f292d729b", "d6403873-5a91-458b-b251-4bdb126962d7", "cefbdd1d-7dbe-4d33-ba53-f9d9c9bf9af0", "7f373d65-4dbf-4dde-8511-df8a21f70855", "496b1145-29e8-49e4-89b6-2d805796e196", "923a70d7-6188-4646-bd11-6cd228475796", "fc6e63ef-980a-4bfc-802e-d30eb83a8e76", "fb7c68a0-596d-4d61-b8be-94cc03488276", "8d552806-b0af-4c25-a5e1-aea8a54bbee5", "a0ed66bf-148a-4dcd-9c2b-3c6772133fc8", "cad006b8-b4a7-4150-86bd-d7d4c5a1f3d9", "bb41629b-8593-46e3-abfc-b7fb2e294f33", "c6eb3cb5-032e-44df-862d-5a548c12f555", "e6eca1d9-9320-43c8-91c0-0dc49172ceeb", "477e330c-edd5-45ad-be11-9e2f078e0f55", "a844e94f-62a8-435c-9dd3-fe0ba4dc81e6", "df861029-17ad-45c0-b6bf-3b6ce88a9ff9", "9ea947ef-869c-43a0-8fee-c5b66e9295a7", "973ac15e-dc98-40a2-ba12-82a846baffa0", "66ff3004-9fe0-4805-9242-a263bbc87621", "428c405b-e74a-4cdd-9988-93d962b53318", "45b844a6-e90e-4241-ac19-2ae99748a72d", "1b808fff-c7aa-413c-a0f5-b2493eaf7277", "d71ad208-ede7-40c3-9ebc-9a84077e765b", "b01ffcb2-d713-442c-a67f-c9724fee2d6a", "bc178d24-c512-4568-bd46-40873e03d7f0", "7b74900b-0dc6-42e5-b767-191eec81393d", "bbf525cf-3482-4088-98ba-79b3052ecb6b", "b7900829-4b54-4bda-9566-c8275a2a1596", "314f8c3d-87be-4388-ac50-09105f595d62", "267ebb75-9c41-456e-8257-5159891a34e9", "dd72f33e-8230-4e3c-901d-52bbb834cbfc", "5277607d-8768-4ebc-83c9-4d834e7d7ea6", "4a32b4bb-9a6d-4e37-aa46-0345f3745fa3", "86fa89f7-e67c-414a-96df-04e91ca94456", "6a1ab101-5c11-440e-ac88-ff6177aca600", "5efc7404-45f0-4b90-9d06-15f49ee0ba34", "3e692990-198b-4182-8dff-f0fa92581325", "9b5effcf-0ee4-432b-9551-77fee7027958", "fa96cdd2-08b1-4d1a-83ed-746fb8382995", "922042da-e4e1-44b9-89b7-3a99a2f7a392", "ef8e5d1f-7255-43f5-a1d3-f1e06490671e", "ba7ebed6-4894-4688-8ac4-e7e68c34ca54", "87602255-247f-455c-b368-d5fa45d05e7e", "bff054be-7d46-4ccc-94e6-5b87cad67cec", "1689b58a-920b-460b-9c43-dd2d590f944c", "67410d32-1d3e-41a1-8a48-71641867902f", "d496af82-7da9-415a-948e-cb4e7be1703d", "d29fe916-7503-40ff-ae23-53381c6334e7", "90e31c02-43f3-4d01-84ea-1710c2ee4401", "d4e5f6ba-c565-45c7-8c52-44d7e2d5f959", "2095050e-572d-4021-b344-ccafc8014a4e", "b63ef761-62c1-4902-917a-60d9d626e07b", "a527befc-3536-4562-adf6-9e799af7edfe", "8cc5138a-d416-4e8a-915e-b6146e8fddc6", "616c98b9-511c-4050-8a4c-4ce19d48ac87", "cfaf5a3d-8fcd-4727-8761-6f97fe425ae0", "c34ffffc-a622-4493-874b-e3c797c8835d", "758bd4bf-fb5d-4a48-a6fc-9b675fd503a3", "1089eb96-d492-4a5f-b229-2941a0d847de", "f5e7e05d-4965-4bb2-a156-6ff1801d6c5d", "73a8ab2b-f79e-4c8f-8a0f-416df77334e5", "fd2a4432-f387-4216-a1e7-baeb3bf42cfd", "483993c7-da68-4067-8d14-bb21389588bc", "3d379f34-2628-40c7-b563-f86fdf25d05f", "a7cf2221-c2dd-412e-bfcc-66045f44583b", "dfa0ab3b-23d5-4263-b9b7-a68faf001b1e", "4fc18083-ee97-4cde-bf7f-30e954987868", "5ead93f4-92f8-40fd-a8fe-18c3a056a7e4", "5923761d-c277-457c-8a57-53dd7d24d405", "49e8f359-3e21-422c-975b-4ea5c4fe5bd9"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages": 300, "outbox": 300, "published": 300, "events": 300, "notifications": 900, "unread": [{"userId": "40a0539f-802a-4fe2-979d-7dbea7bcb09c-1", "unreadCount": 300}, {"userId": "40a0539f-802a-4fe2-979d-7dbea7bcb09c-2", "unreadCount": 300}, {"userId": "40a0539f-802a-4fe2-979d-7dbea7bcb09c-3", "unreadCount": 300}, {"userId": "40a0539f-802a-4fe2-979d-7dbea7bcb09c-0", "unreadCount": 0}], "pgKeys": true, "outboxKeys": true, "eventKeys": true, "notificationKeys": true, "eventFields": true, "notificationFields": true, "sentJobs": 900, "order": true, "failedJobs": []} seconds 103.35 expected messages 300
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 2}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "600", "committed": "600", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 2}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "600", "committed": "600", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 0}, "deadLetters": 0}}
+PASS

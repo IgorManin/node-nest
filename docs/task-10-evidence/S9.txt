@@ -1,0 +1,146 @@
+Compose project task10-accept-final environment file /dev/null
+Ожидаются ≤30 с и CACHED для npm ci. Временно меняется одна строка комментария.
+$ docker compose --env-file /dev/null -p task10-accept-final --progress plain build
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [migrate internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.14kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 0.0s
+
+#3 [migrate internal] load .dockerignore
+#3 transferring context: 414B done
+#3 DONE 0.0s
+
+#4 [migrate internal] load build context
+#4 transferring context: 10.48kB done
+#4 DONE 0.0s
+
+#5 [migrate base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [migrate build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [migrate base 2/2] WORKDIR /app
+#7 CACHED
+
+#8 [migrate build-deps 2/3] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [migrate build-deps 3/3] RUN npm ci
+#9 CACHED
+
+#10 [migrate migrate 1/2] COPY prisma.config.ts ./
+#10 CACHED
+
+#11 [migrate migrate 2/2] COPY prisma ./prisma
+#11 CACHED
+
+#12 [migrate] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:de6acc48f3da32fe4fac1a4b2e78f7f392230b1c74098739eb03bb8e8c0ed97e done
+#12 exporting config sha256:15243ab0eea5d5b72d7fe391a393f19e687e281d137a80e0b9db2336bcac3af0 done
+#12 exporting attestation manifest sha256:8d22cb6e47f4d921d480c0ce7a3fe415cc9032c8ee2a7262f9a12d7e76eac47d done
+#12 exporting manifest list sha256:5e42a40682bbc9cf5368a868f85ea0c69961ca6b08491157899d5d447da06b4b done
+#12 naming to docker.io/library/task10-accept-final:migrate done
+#12 unpacking to docker.io/library/task10-accept-final:migrate done
+#12 DONE 0.0s
+
+#13 [migrate] resolving provenance for metadata file
+#13 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 transferring dockerfile: 1.14kB done
+#14 DONE 0.0s
+
+#2 [api internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 0.0s
+
+#15 [api internal] load .dockerignore
+#15 transferring context: 414B done
+#15 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 73.76kB done
+#16 DONE 0.0s
+
+#5 [api base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#17 [api build 3/6] RUN ./node_modules/.bin/prisma generate
+#17 CACHED
+
+#18 [api build-deps 3/3] RUN npm ci
+#18 CACHED
+
+#19 [api build 1/6] COPY prisma.config.ts ./
+#19 CACHED
+
+#20 [api build-deps 2/3] COPY package.json package-lock.json ./
+#20 CACHED
+
+#7 [api base 2/2] WORKDIR /app
+#7 CACHED
+
+#21 [api build 2/6] COPY prisma/schema.prisma ./prisma/schema.prisma
+#21 CACHED
+
+#22 [api build 4/6] COPY tsconfig.json tsconfig.build.json ./
+#22 CACHED
+
+#23 [api build 5/6] COPY src ./src
+#23 DONE 0.0s
+
+#24 [api build 6/6] RUN npm run build
+#24 0.146 
+#24 0.146 > messenger@1.0.0 build
+#24 0.146 > tsc -p tsconfig.build.json
+#24 0.146 
+#24 DONE 3.9s
+
+#25 [api runtime 1/4] RUN install -d -o node -g node /var/lib/messenger-publisher
+#25 CACHED
+
+#26 [api production-deps 1/2] COPY package.json package-lock.json ./
+#26 CACHED
+
+#27 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#27 CACHED
+
+#28 [api runtime 2/4] COPY --from=production-deps /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [api runtime 3/4] COPY --from=build /app/dist ./dist
+#29 DONE 0.0s
+
+#30 [api runtime 4/4] COPY package.json ./
+#30 DONE 0.0s
+
+#31 [api] exporting to image
+#31 exporting layers 0.0s done
+#31 exporting manifest sha256:d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88 done
+#31 exporting config sha256:b4db8be85fbc9fc99e8f569dc8b9b481ef647c0f1a42dde043c026fe75844a4b done
+#31 exporting attestation manifest sha256:b093ddac5adac094ff418d460714b6cf339351539d6f78b6092e961069a201e0 done
+#31 exporting manifest list sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618 done
+#31 naming to docker.io/library/task10-accept-final:runtime done
+#31 unpacking to docker.io/library/task10-accept-final:runtime 0.0s done
+#31 DONE 0.1s
+
+#32 [api] resolving provenance for metadata file
+#32 DONE 0.0s
+  Service migrate  Building
+ Service migrate  Built
+ Service api  Building
+ Service api  Built
+
+build seconds 4.850758959015366
+Original bytes restored True
+PASS

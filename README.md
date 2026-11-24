@@ -7,10 +7,14 @@ PostgreSQL — основное постоянное хранилище, Redis �
 ## Запуск
 
 ```bash
-docker compose up -d    # поднять PostgreSQL, Redis и MongoDB
-npx prisma migrate dev  # применить миграции PostgreSQL
-npx prisma db seed      # наполнить PostgreSQL тестовыми данными
+docker compose up -d --build
+curl --fail http://localhost:3000/health
 ```
+
+Compose применяет миграции и запускает API, Publisher, Analytics и Notifications.
+Для локального запуска достаточно Docker с Compose. Инструкции по запуску
+воркеров на хосте и переходу существующего Kafka-топика описаны в документации
+задания №10.
 
 ## Задания
 
@@ -25,3 +29,4 @@ npx prisma db seed      # наполнить PostgreSQL тестовыми да�
 7. [Транзакции, изоляция и дедлоки](docs/task-7-README.md)
 8. [Горячие данные и realtime через Redis](docs/task-8-README.md)
 9. [MongoDB и polyglot persistence](docs/task-9-README.md)
+10. [Transactional Outbox, Kafka и запуск системы](docs/task-10-README.md)

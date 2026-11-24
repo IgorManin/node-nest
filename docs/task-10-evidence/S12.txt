@@ -1,0 +1,28 @@
+Compose project task10-accept-final environment file /dev/null
+Ожидается ≤3 GB после 120 секунд простоя.
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "68", "committed": "68", "lag": "0"}, {"partition": 1, "low": "0", "high": "604", "committed": "604", "lag": "0"}, {"partition": 0, "low": "0", "high": "53", "committed": "53", "lag": "0"}], "totalLag": "0"}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "68", "committed": "68", "lag": "0"}, {"partition": 1, "low": "0", "high": "604", "committed": "604", "lag": "0"}, {"partition": 0, "low": "0", "high": "53", "committed": "53", "lag": "0"}], "totalLag": "0"}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 3}, "deadLetters": 2}}
+$ docker compose --env-file /dev/null -p task10-accept-final ps -q
+cc4ec1ba83f0a28f36a2004e463b4b35944598b77f65369cc9e20ecc6566fba6
+3aebd9ae19e4695aba8ff4bf284ae267e15c221d562c8b7524e55a5916cb1de6
+4fc2f1cbf06dee93eee41a7ea6f3b3921df385d09c9e77a9fce1214af3ddb904
+7c95dab40d68a2781a757ee44c8c136df865ab54de16a70c60edf69e7f2a5442
+1b724422853285c7af828bdc3c16d8832931a88e932a1743f4da8e46ccee787b
+ab26ebfb9d7f8e1a0a37358de79f445faacee3ba0883fa7d4c5ebc2b776e9d85
+447fd1892f9cb7ffc7728a4ecd0b152307b4fc86bf252853dac39184e5ce5dba
+d78348ced16148edd423d3908336283bbd06dac0766568a272d15b7a997ee6c1
+ 
+$ docker stats --no-stream --format "{{.Name}} {{.MemUsage}}" cc4ec1ba83f0a28f36a2004e463b4b35944598b77f65369cc9e20ecc6566fba6 3aebd9ae19e4695aba8ff4bf284ae267e15c221d562c8b7524e55a5916cb1de6 4fc2f1cbf06dee93eee41a7ea6f3b3921df385d09c9e77a9fce1214af3ddb904 7c95dab40d68a2781a757ee44c8c136df865ab54de16a70c60edf69e7f2a5442 1b724422853285c7af828bdc3c16d8832931a88e932a1743f4da8e46ccee787b ab26ebfb9d7f8e1a0a37358de79f445faacee3ba0883fa7d4c5ebc2b776e9d85 447fd1892f9cb7ffc7728a4ecd0b152307b4fc86bf252853dac39184e5ce5dba d78348ced16148edd423d3908336283bbd06dac0766568a272d15b7a997ee6c1
+task10-accept-final-analytics-1 46.93MiB / 7.654GiB
+task10-accept-final-api-1 72.11MiB / 7.654GiB
+task10-accept-final-kafka-1 331.4MiB / 7.654GiB
+task10-accept-final-mongo-1 171.8MiB / 7.654GiB
+task10-accept-final-notifications-2 54.64MiB / 7.654GiB
+task10-accept-final-postgres-1 26.77MiB / 7.654GiB
+task10-accept-final-publisher-1 68.05MiB / 7.654GiB
+task10-accept-final-redis-1 9.727MiB / 7.654GiB
+ 
+idle seconds 122.02241820900235 container count 8 sum bytes 819385598
+PASS

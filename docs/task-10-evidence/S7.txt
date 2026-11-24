@@ -1,0 +1,281 @@
+Свернуто повторных команд опроса с идентичным JS: 3. Вывод проверок сохранён.
+Compose project task10-accept-final environment file /dev/null
+Ожидаются возрастающие интервалы retry, терминальный отказ, успешная аналитика и карантин.
+$ docker compose --env-file /dev/null -p task10-accept-final up -d --scale publisher=1 --scale analytics=1 --scale notifications=1 publisher analytics notifications
+  Container task10-accept-final-postgres-1  Running
+ Container task10-accept-final-migrate-1  Created
+ Container task10-accept-final-analytics-1  Running
+ Container task10-accept-final-publisher-1  Running
+ Container task10-accept-final-analytics-2  Stopping
+ Container task10-accept-final-notifications-1  Stopping
+ Container task10-accept-final-notifications-2  Recreate
+ Container task10-accept-final-publisher-2  Stopping
+ Container task10-accept-final-publisher-2  Stopped
+ Container task10-accept-final-publisher-2  Removing
+ Container task10-accept-final-publisher-2  Removed
+ Container task10-accept-final-notifications-1  Stopped
+ Container task10-accept-final-notifications-1  Removing
+ Container task10-accept-final-notifications-1  Removed
+ Container task10-accept-final-analytics-2  Stopped
+ Container task10-accept-final-analytics-2  Removing
+ Container task10-accept-final-analytics-2  Removed
+ Container task10-accept-final-notifications-2  Recreated
+ Container task10-accept-final-postgres-1  Waiting
+ Container task10-accept-final-postgres-1  Healthy
+ Container task10-accept-final-migrate-1  Starting
+ Container task10-accept-final-migrate-1  Started
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Waiting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Starting
+ Container task10-accept-final-migrate-1  Exited
+ Container task10-accept-final-notifications-2  Started
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "600", "committed": "600", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 2, "low": "0", "high": "10", "committed": "10", "lag": "0"}, {"partition": 1, "low": "0", "high": "600", "committed": "600", "lag": "0"}, {"partition": 0, "low": "0", "high": "51", "committed": "51", "lag": "0"}], "totalLag": "0"}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 0}, "deadLetters": 0}}
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["6cf8b482-b731-429f-9eed-916f85bcf58a-0", "6cf8b482-b731-429f-9eed-916f85bcf58a-1", "6cf8b482-b731-429f-9eed-916f85bcf58a-2", "6cf8b482-b731-429f-9eed-916f85bcf58a-3"], chatId = "6cf8b482-b731-429f-9eed-916f85bcf58a";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"6cf8b482-b731-429f-9eed-916f85bcf58a","users":["6cf8b482-b731-429f-9eed-916f85bcf58a-0","6cf8b482-b731-429f-9eed-916f85bcf58a-1","6cf8b482-b731-429f-9eed-916f85bcf58a-2","6cf8b482-b731-429f-9eed-916f85bcf58a-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:6cf8b482-b731-429f-9eed-916f85bcf58a-0 presence:6cf8b482-b731-429f-9eed-916f85bcf58a-1 presence:6cf8b482-b731-429f-9eed-916f85bcf58a-2 presence:6cf8b482-b731-429f-9eed-916f85bcf58a-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["c42324c1-976c-4fc5-8795-1b0ad7697a4b-0", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-1", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-2", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-3"], chatId = "c42324c1-976c-4fc5-8795-1b0ad7697a4b";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b","users":["c42324c1-976c-4fc5-8795-1b0ad7697a4b-0","c42324c1-976c-4fc5-8795-1b0ad7697a4b-1","c42324c1-976c-4fc5-8795-1b0ad7697a4b-2","c42324c1-976c-4fc5-8795-1b0ad7697a4b-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:c42324c1-976c-4fc5-8795-1b0ad7697a4b-0 presence:c42324c1-976c-4fc5-8795-1b0ad7697a4b-1 presence:c42324c1-976c-4fc5-8795-1b0ad7697a4b-2 presence:c42324c1-976c-4fc5-8795-1b0ad7697a4b-3
+0
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server kafka:29092 --topic message.sent
+{acceptance broken json
+
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="6cf8b482-b731-429f-9eed-916f85bcf58a", users=["6cf8b482-b731-429f-9eed-916f85bcf58a-0", "6cf8b482-b731-429f-9eed-916f85bcf58a-1", "6cf8b482-b731-429f-9eed-916f85bcf58a-2", "6cf8b482-b731-429f-9eed-916f85bcf58a-3"], ids=["8089bde1-829d-4660-b9e5-8cfbd6fb97d2", "232428fd-fcc1-4e05-9425-c7df2ca16497", "42ea02c9-92d3-445a-9566-5a2379405db8"], failed="232428fd-fcc1-4e05-9425-c7df2ca16497";
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="6cf8b482-b731-429f-9eed-916f85bcf58a", users=["6cf8b482-b731-429f-9eed-916f85bcf58a-0", "6cf8b482-b731-429f-9eed-916f85bcf58a-1", "6cf8b482-b731-429f-9eed-916f85bcf58a-2", "6cf8b482-b731-429f-9eed-916f85bcf58a-3"], ids=["8089bde1-829d-4660-b9e5-8cfbd6fb97d2", "232428fd-fcc1-4e05-9425-c7df2ca16497", "42ea02c9-92d3-445a-9566-5a2379405db8"], failed="232428fd-fcc1-4e05-9425-c7df2ca16497";
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages": 3, "outbox": 3, "published": 3, "events": 3, "notifications": 6, "unread": [{"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-0", "unreadCount": 0}, {"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-1", "unreadCount": 3}, {"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-2", "unreadCount": 3}, {"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-3", "unreadCount": 3}], "pgKeys": true, "outboxKeys": true, "eventKeys": true, "notificationKeys": true, "eventFields": true, "notificationFields": true, "sentJobs": 6, "order": true, "failedJobs": [{"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-1", "status": "failed", "history": [{"at": "2026-11-09T09:30:50.579Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:51.579Z"}, {"at": "2026-11-09T09:30:51.619Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:53.619Z"}, {"at": "2026-11-09T09:30:53.655Z", "reason": "Simulated push provider failure"}], "completedAt": "2026-11-09T09:30:53.655Z"}, {"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-2", "status": "failed", "history": [{"at": "2026-11-09T09:30:50.582Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:51.582Z"}, {"at": "2026-11-09T09:30:51.623Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:53.623Z"}, {"at": "2026-11-09T09:30:53.664Z", "reason": "Simulated push provider failure"}], "completedAt": "2026-11-09T09:30:53.664Z"}, {"userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-3", "status": "failed", "history": [{"at": "2026-11-09T09:30:50.585Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:51.585Z"}, {"at": "2026-11-09T09:30:51.625Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-09T09:30:53.625Z"}, {"at": "2026-11-09T09:30:53.670Z", "reason": "Simulated push provider failure"}], "completedAt": "2026-11-09T09:30:53.670Z"}]} seconds 2.699 expected messages 3
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="c42324c1-976c-4fc5-8795-1b0ad7697a4b", users=["c42324c1-976c-4fc5-8795-1b0ad7697a4b-0", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-1", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-2", "c42324c1-976c-4fc5-8795-1b0ad7697a4b-3"], ids=["5d3e52f2-eec9-4987-b69a-58ab5317c14e", "d97343c1-3ba7-4789-ae48-a064c4745a88"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages": 2, "outbox": 2, "published": 2, "events": 2, "notifications": 6, "unread": [{"userId": "c42324c1-976c-4fc5-8795-1b0ad7697a4b-1", "unreadCount": 2}, {"userId": "c42324c1-976c-4fc5-8795-1b0ad7697a4b-2", "unreadCount": 2}, {"userId": "c42324c1-976c-4fc5-8795-1b0ad7697a4b-3", "unreadCount": 2}, {"userId": "c42324c1-976c-4fc5-8795-1b0ad7697a4b-0", "unreadCount": 0}], "pgKeys": true, "outboxKeys": true, "eventKeys": true, "notificationKeys": true, "eventFields": true, "notificationFields": true, "sentJobs": 6, "order": true, "failedJobs": []} seconds 0.358 expected messages 2
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const failed="232428fd-fcc1-4e05-9425-c7df2ca16497", independent="5d3e52f2-eec9-4987-b69a-58ab5317c14e";
+const failures=await db.collection('notification_jobs').find({messageId:failed,status:'failed'}).toArray();
+const independentJobs=await db.collection('notification_jobs').find({messageId:independent,status:'sent'}).toArray();
+const quarantine=await db.collection('consumer_dead_letters').find({value:Buffer.from('{acceptance broken json').toString('base64')}).toArray();
+console.log(JSON.stringify({failures,independentJobs,quarantine}));
+if (quarantine.length!==2 || independentJobs.length!==3 || independentJobs.some(j=>j.completedAt>=failures[0].completedAt)) process.exitCode=1;
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"failures":[{"_id":"[\"232428fd-fcc1-4e05-9425-c7df2ca16497\",\"6cf8b482-b731-429f-9eed-916f85bcf58a-1\"]","userId":"6cf8b482-b731-429f-9eed-916f85bcf58a-1","messageId":"232428fd-fcc1-4e05-9425-c7df2ca16497","attempts":3,"chatId":"6cf8b482-b731-429f-9eed-916f85bcf58a","chatSequence":2,"createdAt":"2026-11-09T09:30:49.907Z","deadlineAt":"2026-11-09T10:00:50.367Z","eventId":"93b20e26-3a8d-4ad1-810d-a38f404a8bb6","history":[{"at":"2026-11-09T09:30:50.579Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:51.579Z"},{"at":"2026-11-09T09:30:51.619Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:53.619Z"},{"at":"2026-11-09T09:30:53.655Z","reason":"Simulated push provider failure"}],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:53.619Z","senderId":"6cf8b482-b731-429f-9eed-916f85bcf58a-0","sequence":2,"simulatePushFailure":true,"status":"failed","completedAt":"2026-11-09T09:30:53.655Z","failureReason":"Simulated push provider failure"},{"_id":"[\"232428fd-fcc1-4e05-9425-c7df2ca16497\",\"6cf8b482-b731-429f-9eed-916f85bcf58a-2\"]","userId":"6cf8b482-b731-429f-9eed-916f85bcf58a-2","messageId":"232428fd-fcc1-4e05-9425-c7df2ca16497","attempts":3,"chatId":"6cf8b482-b731-429f-9eed-916f85bcf58a","chatSequence":2,"createdAt":"2026-11-09T09:30:49.907Z","deadlineAt":"2026-11-09T10:00:50.367Z","eventId":"93b20e26-3a8d-4ad1-810d-a38f404a8bb6","history":[{"at":"2026-11-09T09:30:50.582Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:51.582Z"},{"at":"2026-11-09T09:30:51.623Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:53.623Z"},{"at":"2026-11-09T09:30:53.664Z","reason":"Simulated push provider failure"}],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:53.623Z","senderId":"6cf8b482-b731-429f-9eed-916f85bcf58a-0","sequence":2,"simulatePushFailure":true,"status":"failed","completedAt":"2026-11-09T09:30:53.664Z","failureReason":"Simulated push provider failure"},{"_id":"[\"232428fd-fcc1-4e05-9425-c7df2ca16497\",\"6cf8b482-b731-429f-9eed-916f85bcf58a-3\"]","userId":"6cf8b482-b731-429f-9eed-916f85bcf58a-3","messageId":"232428fd-fcc1-4e05-9425-c7df2ca16497","attempts":3,"chatId":"6cf8b482-b731-429f-9eed-916f85bcf58a","chatSequence":2,"createdAt":"2026-11-09T09:30:49.907Z","deadlineAt":"2026-11-09T10:00:50.367Z","eventId":"93b20e26-3a8d-4ad1-810d-a38f404a8bb6","history":[{"at":"2026-11-09T09:30:50.585Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:51.585Z"},{"at":"2026-11-09T09:30:51.625Z","reason":"Simulated push provider failure","nextAttemptAt":"2026-11-09T09:30:53.625Z"},{"at":"2026-11-09T09:30:53.670Z","reason":"Simulated push provider failure"}],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:53.625Z","senderId":"6cf8b482-b731-429f-9eed-916f85bcf58a-0","sequence":2,"simulatePushFailure":true,"status":"failed","completedAt":"2026-11-09T09:30:53.670Z","failureReason":"Simulated push provider failure"}],"independentJobs":[{"_id":"[\"5d3e52f2-eec9-4987-b69a-58ab5317c14e\",\"c42324c1-976c-4fc5-8795-1b0ad7697a4b-1\"]","userId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-1","messageId":"5d3e52f2-eec9-4987-b69a-58ab5317c14e","attempts":1,"chatId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b","chatSequence":1,"createdAt":"2026-11-09T09:30:49.925Z","deadlineAt":"2026-11-09T10:00:50.362Z","eventId":"7f0f245b-d30b-47d5-beaa-b5f02817a879","history":[],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:50.362Z","senderId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-0","sequence":1,"simulatePushFailure":false,"status":"sent","completedAt":"2026-11-09T09:30:50.569Z"},{"_id":"[\"5d3e52f2-eec9-4987-b69a-58ab5317c14e\",\"c42324c1-976c-4fc5-8795-1b0ad7697a4b-2\"]","userId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-2","messageId":"5d3e52f2-eec9-4987-b69a-58ab5317c14e","attempts":1,"chatId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b","chatSequence":1,"createdAt":"2026-11-09T09:30:49.925Z","deadlineAt":"2026-11-09T10:00:50.362Z","eventId":"7f0f245b-d30b-47d5-beaa-b5f02817a879","history":[],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:50.362Z","senderId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-0","sequence":1,"simulatePushFailure":false,"status":"sent","completedAt":"2026-11-09T09:30:50.573Z"},{"_id":"[\"5d3e52f2-eec9-4987-b69a-58ab5317c14e\",\"c42324c1-976c-4fc5-8795-1b0ad7697a4b-3\"]","userId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-3","messageId":"5d3e52f2-eec9-4987-b69a-58ab5317c14e","attempts":1,"chatId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b","chatSequence":1,"createdAt":"2026-11-09T09:30:49.925Z","deadlineAt":"2026-11-09T10:00:50.362Z","eventId":"7f0f245b-d30b-47d5-beaa-b5f02817a879","history":[],"leaseUntil":"1970-01-01T00:00:00.000Z","nextAttemptAt":"2026-11-09T09:30:50.362Z","senderId":"c42324c1-976c-4fc5-8795-1b0ad7697a4b-0","sequence":1,"simulatePushFailure":false,"status":"sent","completedAt":"2026-11-09T09:30:50.577Z"}],"quarantine":[{"_id":"[\"messenger-analytics\",\"message.sent\",1,\"603\"]","createdAt":"2026-11-09T09:30:50.876Z","groupId":"messenger-analytics","key":null,"offset":"603","partition":1,"reason":"Invalid JSON","topic":"message.sent","value":"e2FjY2VwdGFuY2UgYnJva2VuIGpzb24="},{"_id":"[\"messenger-notifications\",\"message.sent\",1,\"603\"]","createdAt":"2026-11-09T09:30:50.877Z","groupId":"messenger-notifications","key":null,"offset":"603","partition":1,"reason":"Invalid JSON","topic":"message.sent","value":"e2FjY2VwdGFuY2UgYnJva2VuIGpzb24="}]}
+ 
+PASS
+
+$ MONGODB_DB=messenger MONGODB_URL=mongodb://127.0.0.1:27017 npm --silent run task10:notification-failures -- 232428fd-fcc1-4e05-9425-c7df2ca16497
+{
+  "count": 3,
+  "entries": [
+    {
+      "userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-1",
+      "messageId": "232428fd-fcc1-4e05-9425-c7df2ca16497",
+      "attempts": 3,
+      "chatId": "6cf8b482-b731-429f-9eed-916f85bcf58a",
+      "deadlineAt": "2026-11-09T10:00:50.367Z",
+      "eventId": "93b20e26-3a8d-4ad1-810d-a38f404a8bb6",
+      "history": [
+        {
+          "at": "2026-11-09T09:30:50.579Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:51.579Z"
+        },
+        {
+          "at": "2026-11-09T09:30:51.619Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:53.619Z"
+        },
+        {
+          "at": "2026-11-09T09:30:53.655Z",
+          "reason": "Simulated push provider failure"
+        }
+      ],
+      "completedAt": "2026-11-09T09:30:53.655Z",
+      "failureReason": "Simulated push provider failure"
+    },
+    {
+      "userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-2",
+      "messageId": "232428fd-fcc1-4e05-9425-c7df2ca16497",
+      "attempts": 3,
+      "chatId": "6cf8b482-b731-429f-9eed-916f85bcf58a",
+      "deadlineAt": "2026-11-09T10:00:50.367Z",
+      "eventId": "93b20e26-3a8d-4ad1-810d-a38f404a8bb6",
+      "history": [
+        {
+          "at": "2026-11-09T09:30:50.582Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:51.582Z"
+        },
+        {
+          "at": "2026-11-09T09:30:51.623Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:53.623Z"
+        },
+        {
+          "at": "2026-11-09T09:30:53.664Z",
+          "reason": "Simulated push provider failure"
+        }
+      ],
+      "completedAt": "2026-11-09T09:30:53.664Z",
+      "failureReason": "Simulated push provider failure"
+    },
+    {
+      "userId": "6cf8b482-b731-429f-9eed-916f85bcf58a-3",
+      "messageId": "232428fd-fcc1-4e05-9425-c7df2ca16497",
+      "attempts": 3,
+      "chatId": "6cf8b482-b731-429f-9eed-916f85bcf58a",
+      "deadlineAt": "2026-11-09T10:00:50.367Z",
+      "eventId": "93b20e26-3a8d-4ad1-810d-a38f404a8bb6",
+      "history": [
+        {
+          "at": "2026-11-09T09:30:50.585Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:51.585Z"
+        },
+        {
+          "at": "2026-11-09T09:30:51.625Z",
+          "reason": "Simulated push provider failure",
+          "nextAttemptAt": "2026-11-09T09:30:53.625Z"
+        },
+        {
+          "at": "2026-11-09T09:30:53.670Z",
+          "reason": "Simulated push provider failure"
+        }
+      ],
+      "completedAt": "2026-11-09T09:30:53.670Z",
+      "failureReason": "Simulated push provider failure"
+    }
+  ]
+}

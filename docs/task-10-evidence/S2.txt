@@ -1,0 +1,90 @@
+Compose project task10-accept-final environment file /dev/null
+Ожидается 1 событие, 3 уведомления и unreadCount=1 у получателей за ≤5 с.
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node dist/src/ops/task10.js
+{"kafka": {"status": "ok", "topic": "message.sent", "groups": [{"groupId": "messenger-analytics", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 1, "low": "0", "high": "0", "committed": null, "lag": null}, {"partition": 2, "low": "0", "high": "0", "committed": null, "lag": null}, {"partition": 0, "low": "0", "high": "0", "committed": null, "lag": null}], "totalLag": null}}, {"groupId": "messenger-notifications", "membership": {"status": "ok", "state": "Stable", "activeMembers": 1}, "offsets": {"status": "ok", "partitions": [{"partition": 1, "low": "0", "high": "0", "committed": null, "lag": null}, {"partition": 2, "low": "0", "high": "0", "committed": null, "lag": null}, {"partition": 0, "low": "0", "high": "0", "committed": null, "lag": null}], "totalLag": null}}]}, "postgres": {"status": "ok", "pending": 0, "oldestPendingAt": null, "oldestPendingAgeMs": null}, "mongo": {"status": "ok", "notificationJobs": {"pending": 0, "retry": 0, "failed": 0}, "deadLetters": 0}}
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const users = ["c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3"], chatId = "c24ff4bf-1267-4408-b6fa-19bfc947a1f2";
+await prisma.$transaction([
+ prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))}),
+ prisma.chat.create({data:{id:chatId,type:'GROUP',members:{create:users.map(userId=>({userId}))}}})
+]);
+console.log(JSON.stringify({chatId,users}));
+await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"chatId":"c24ff4bf-1267-4408-b6fa-19bfc947a1f2","users":["c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0","c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1","c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2","c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3"]}
+ 
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T redis redis-cli EXISTS presence:c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0 presence:c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1 presence:c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2 presence:c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3
+0
+ 
+POST /messages HTTP 201 c4393817-25b8-4bc0-93c1-fe797942e249 0.0788
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="c24ff4bf-1267-4408-b6fa-19bfc947a1f2", users=["c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3"], ids=["c4393817-25b8-4bc0-93c1-fe797942e249"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+$ docker compose --env-file /dev/null -p task10-accept-final exec -T api node --input-type=module -
+
+import { prisma } from './dist/src/db/prisma.js';
+import { connectMongo, closeMongo } from './dist/src/mongo/client.js';
+const db = await connectMongo();
+
+const chatId="c24ff4bf-1267-4408-b6fa-19bfc947a1f2", users=["c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2", "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3"], ids=["c4393817-25b8-4bc0-93c1-fe797942e249"], failed=null;
+const msgs=await prisma.message.findMany({where:{chatId},select:{id:true,text:true}});
+const outbox=await prisma.outboxEvent.findMany({where:{chatId},select:{aggregateId:true,status:true,chatSequence:true}});
+const events=await db.collection('events').find({chatId,type:'message.sent'}).toArray();
+const notifications=await db.collection('notifications').find({chatId}).toArray();
+const jobs=await db.collection('notification_jobs').find({chatId}).toArray();
+const unread=await prisma.chatMember.findMany({where:{chatId},select:{userId:true,unreadCount:true}});
+const equal=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+const text=new Map(msgs.map(m=>[m.id,m.text]));
+const seq=new Map(outbox.map(o=>[o.aggregateId,o.chatSequence]));
+const expected=ids.filter(id=>id!==failed).flatMap(id=>users.slice(1).map(u=>id+':'+u));
+const order=users.slice(1).every(u=>{
+ const ordered=jobs.filter(j=>j.userId===u&&j.status==='sent').sort((a,b)=>seq.get(a.messageId)<seq.get(b.messageId)?-1:1);
+ return ordered.every((j,i)=>i===0||j.completedAt>=ordered[i-1].completedAt);
+});
+console.log(JSON.stringify({
+ messages:msgs.length,outbox:outbox.length,published:outbox.filter(o=>o.status==='PUBLISHED').length,
+ events:events.length,notifications:notifications.length,unread,
+ pgKeys:equal(msgs.map(m=>m.id),[...ids]),outboxKeys:equal(outbox.map(m=>m.aggregateId),[...ids]),
+ eventKeys:equal(events.map(e=>e.messageId),[...ids]),notificationKeys:equal(notifications.map(n=>n.messageId+':'+n.userId),expected),
+ eventFields:events.every(e=>e.userId===users[0]&&e.createdAt instanceof Date&&e.meta?.textLength===text.get(e.messageId)?.length&&e.meta?.attachmentCount===0),
+ notificationFields:notifications.every(n=>n.createdAt instanceof Date&&String(n.chatSequence)===String(seq.get(n.messageId))),
+ sentJobs:jobs.filter(j=>j.status==='sent').length,order,
+ failedJobs:jobs.filter(j=>j.messageId===failed).map(j=>({userId:j.userId,status:j.status,history:j.history,completedAt:j.completedAt}))
+}));await Promise.all([prisma.$disconnect(),closeMongo()]);
+
+{"messages": 1, "outbox": 1, "published": 1, "events": 1, "notifications": 3, "unread": [{"userId": "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-0", "unreadCount": 0}, {"userId": "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-1", "unreadCount": 1}, {"userId": "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-2", "unreadCount": 1}, {"userId": "c24ff4bf-1267-4408-b6fa-19bfc947a1f2-3", "unreadCount": 1}], "pgKeys": true, "outboxKeys": true, "eventKeys": true, "notificationKeys": true, "eventFields": true, "notificationFields": true, "sentJobs": 3, "order": true, "failedJobs": []} seconds 0.983 expected messages 1
+PASS
