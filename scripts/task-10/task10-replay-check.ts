@@ -29,12 +29,15 @@ async function source(createdAt: Date, status: "PENDING" | "PUBLISHED" = "PUBLIS
   const id = randomUUID();
   const messageId = randomUUID();
   fixtures.push(id);
+  const chatSequence = BigInt(fixtures.length);
   const payload = {
     messageId,
     chatId,
+    chatSequence: chatSequence.toString(),
     senderId,
     createdAt: createdAt.toISOString(),
     recipientIds: [],
+    simulatePushFailure: false,
     textLength: 12,
     attachmentCount: 0,
   };
@@ -43,8 +46,11 @@ async function source(createdAt: Date, status: "PENDING" | "PUBLISHED" = "PUBLIS
       id,
       type: messageSentTopic,
       aggregateId: messageId,
+      chatId,
+      chatSequence,
       payload,
-      createdAt,
+      // Deliberately crosses both adjacent window boundaries; only payload time counts.
+      createdAt: new Date(createdAt.getTime() + 2000),
       status,
       publishedAt: status === "PUBLISHED" ? new Date() : null,
     },
@@ -52,13 +58,19 @@ async function source(createdAt: Date, status: "PENDING" | "PUBLISHED" = "PUBLIS
   return { id, messageId, createdAt, payload };
 }
 
-async function replay(apply = false, limit?: string, failure?: RegExp) {
+async function replay(
+  apply = false,
+  limit?: string,
+  failure?: RegExp,
+  selectedRange = range,
+  expectedRecords = 2,
+) {
   const args = [
     "run",
     "task10:replay",
     "--",
-    range.from.toISOString(),
-    range.to.toISOString(),
+    selectedRange.from.toISOString(),
+    selectedRange.to.toISOString(),
     ...(apply ? ["--apply"] : []),
   ];
   console.log(
@@ -83,6 +95,7 @@ async function replay(apply = false, limit?: string, failure?: RegExp) {
   } else {
     assert.equal(result.code, 0);
     assert.match(result.stdout, /source: 'outbox'/);
+    assert.match(result.stdout, new RegExp(`verified: ${expectedRecords}\\b`));
   }
   assert.equal((await db.listCollections({ name: /^analytics_replay_/ }).toArray()).length, 0);
 }
@@ -140,6 +153,16 @@ try {
   const second = await source(new Date(range.from.getTime() + 1));
   const outside = await source(range.to);
   await assertAbsentFromKafka([first.messageId, second.messageId, outside.messageId]);
+  for (const fixture of [first, second, outside]) {
+    const row = await prisma.outboxEvent.findUniqueOrThrow({ where: { id: fixture.id } });
+    assert.equal(typeof row.chatSequence, "bigint");
+    assert.ok(row.chatSequence! > 0n);
+    assert.equal(row.sourceCreatedAt?.getTime(), fixture.createdAt.getTime());
+    assert.notEqual(row.createdAt.getTime(), fixture.createdAt.getTime());
+  }
+  console.log(
+    "PASS: sendMessage-shaped Outbox rows have nonzero BigInt sequences and derived payload timestamps",
+  );
   const wrong = {
     type: messageSentTopic,
     messageId: first.messageId,
@@ -165,9 +188,33 @@ try {
   });
   assert.equal(await events.countDocuments(), 3);
   assert.equal(await events.countDocuments({ messageId: second.messageId }), 1);
-  const repaired = await snapshot();
+  const firstWindow = await snapshot();
   await replay(true);
+  assert.deepEqual(await snapshot(), firstWindow);
+  const adjacent = { from: range.to, to: new Date(range.to.getTime() + 1000) };
+  await replay(false, undefined, undefined, adjacent, 1);
+  assert.deepEqual(await snapshot(), firstWindow);
+  await replay(true, undefined, undefined, adjacent, 1);
+  assert.deepEqual((await events.findOne({ messageId: outside.messageId }))?.meta, {
+    textLength: 12,
+    attachmentCount: 0,
+  });
+  const repaired = await snapshot();
+  await replay(true, undefined, undefined, adjacent, 1);
   assert.deepEqual(await snapshot(), repaired);
+  const firstIds = await events.distinct("messageId", {
+    createdAt: { $gte: range.from, $lt: range.to },
+  });
+  const nextIds = await events.distinct("messageId", {
+    createdAt: { $gte: adjacent.from, $lt: adjacent.to },
+  });
+  assert.deepEqual(firstIds.sort(), [first.messageId, second.messageId].sort());
+  assert.deepEqual(nextIds, [outside.messageId]);
+  assert.equal(new Set([...firstIds, ...nextIds]).size, 3);
+  assert.equal(await events.countDocuments(), 3);
+  console.log(
+    "PASS: adjacent [from,to) windows select exactly 2 and 1 events by payload time; no gaps/overlap despite 2000ms Outbox delay",
+  );
   console.log("PASS: 10-day-old Outbox, dry-run, correction, restore, repeat apply, outside range");
 
   await replay(true, "1", /staging limit of 1/);

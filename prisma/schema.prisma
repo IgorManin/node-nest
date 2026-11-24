@@ -95,19 +95,20 @@ enum OutboxStatus {
 }
 
 model OutboxEvent {
-  id           String       @id @default(uuid())
-  type         String
-  aggregateId  String
-  chatId       String?
-  chatSequence BigInt?
-  payload      Json
-  status       OutboxStatus @default(PENDING)
-  createdAt    DateTime     @default(now())
-  publishedAt  DateTime?
+  id              String       @id @default(uuid())
+  type            String
+  aggregateId     String
+  chatId          String?
+  chatSequence    BigInt?
+  payload         Json
+  status          OutboxStatus @default(PENDING)
+  createdAt       DateTime     @default(now())
+  publishedAt     DateTime?
+  sourceCreatedAt DateTime?    @default(dbgenerated()) @db.Timestamp(3)
 
   @@unique([chatId, chatSequence])
   @@index([status, createdAt, id])
   @@index([aggregateId])
-  @@index([type, createdAt, id])
+  @@index([type, sourceCreatedAt, id])
   @@index([chatId, status, chatSequence])
 }

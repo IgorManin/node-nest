@@ -1,0 +1,173 @@
+Replay regression: BigInt and original message timestamps
+$ npm run task10:replay:check
+
+> messenger@1.0.0 task10:replay:check
+> tsx scripts/task-10/task10-replay-check.ts
+
+{"level":"INFO","timestamp":"2026-11-24T18:27:20.326Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"analytics-replay-check-8cd801ba-1b7b-4af4-866b-d2a56bef391e"}
+{"level":"INFO","timestamp":"2026-11-24T18:27:23.370Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"analytics-replay-check-8cd801ba-1b7b-4af4-866b-d2a56bef391e","memberId":"messenger-outbox-58571b46-8eac-4208-90ec-ee65dd1b75c9","leaderId":"messenger-outbox-58571b46-8eac-4208-90ec-ee65dd1b75c9","isLeader":true,"memberAssignment":{"message.sent":[0,1,2]},"groupProtocol":"RoundRobinAssigner","duration":3043}
+{"level":"INFO","timestamp":"2026-11-24T18:27:23.417Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[2]}]}
+{"level":"INFO","timestamp":"2026-11-24T18:27:23.417Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[0]}]}
+{"level":"INFO","timestamp":"2026-11-24T18:27:23.419Z","logger":"kafkajs","message":"[ConsumerGroup] Pausing fetching from 1 topics","topicPartitions":[{"topic":"message.sent","partitions":[1]}]}
+{"level":"INFO","timestamp":"2026-11-24T18:27:28.424Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"analytics-replay-check-8cd801ba-1b7b-4af4-866b-d2a56bef391e","memberId":"messenger-outbox-58571b46-8eac-4208-90ec-ee65dd1b75c9"}
+{"level":"INFO","timestamp":"2026-11-24T18:27:28.430Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"analytics-replay-check-8cd801ba-1b7b-4af4-866b-d2a56bef391e"}
+PASS: fixture messageIds absent from retained main Kafka snapshot; no records published by test
+PASS: sendMessage-shaped Outbox rows have nonzero BigInt sequences and derived payload timestamps
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: false
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: true
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+
+{
+  source: 'outbox',
+  records: 2,
+  skipped: 0,
+  verified: 2,
+  applied: true
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z
+
+{
+  source: 'outbox',
+  records: 1,
+  skipped: 0,
+  verified: 1,
+  applied: false
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z --apply
+
+{
+  source: 'outbox',
+  records: 1,
+  skipped: 0,
+  verified: 1,
+  applied: true
+}
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:21.207Z 2026-11-14T18:27:22.207Z --apply
+
+{
+  source: 'outbox',
+  records: 1,
+  skipped: 0,
+  verified: 1,
+  applied: true
+}
+PASS: adjacent [from,to) windows select exactly 2 and 1 events by payload time; no gaps/overlap despite 2000ms Outbox delay
+PASS: 10-day-old Outbox, dry-run, correction, restore, repeat apply, outside range
+$ KAFKA_BROKERS=127.0.0.1:1 ANALYTICS_REPLAY_MAX_RECORDS=1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+Analytics replay failed: Replay staging limit of 1 source records exceeded; retry with a shorter interval
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+Analytics replay failed: Invalid Outbox payload: bb5b78d9-d85c-4cb4-9995-843e618b7982: missing or invalid source timestamp
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+Analytics replay failed: Conflicting or repeated Outbox messageId: 8fd7f81f-9dcd-4273-b014-aaf1cafdbaa7
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+Analytics replay failed: Working projection contains message 19fab2d4-9347-4cda-9cde-45ecbd1a63f4 without a verified source in this range
+$ KAFKA_BROKERS=127.0.0.1:1 npm run task10:replay -- 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-14T18:27:20.207Z 2026-11-14T18:27:21.207Z --apply
+Analytics replay failed: Working projection has message 8fd7f81f-9dcd-4273-b014-aaf1cafdbaa7 outside the selected range
+PASS: malformed payload, staging overflow, source/target conflicts fail before apply; staging removed; notifications and jobs unchanged
+{"level":"INFO","timestamp":"2026-11-24T18:27:35.952Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"analytics-replay-check-8cd801ba-1b7b-4af4-866b-d2a56bef391e"}
+EXIT 0
+$ npx prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "messenger", schema "public" at "localhost:5432"
+
+11 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+EXIT 0
+$ npx prisma generate
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (7.8.0) to ./generated/prisma in 122ms
+
+EXIT 0
+$ npm run typecheck
+
+> messenger@1.0.0 typecheck
+> tsc --noEmit
+
+EXIT 0
+$ npm run build
+
+> messenger@1.0.0 build
+> tsc -p tsconfig.build.json
+
+EXIT 0
+$ npm run lint
+
+> messenger@1.0.0 lint
+> eslint .
+
+EXIT 0
+$ npm run format:check
+
+> messenger@1.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+EXIT 0
+$ node --import tsx --input-type=module <<'JS'
+import { prisma } from './src/db/prisma.ts';
+try {
+ const from = new Date(Date.now() - 10 * 86400000);
+ const to = new Date(from.getTime() + 1000);
+ const plan = await prisma.$transaction(async tx => {
+  await tx.$executeRaw`SET LOCAL enable_seqscan = off`;
+  return tx.$queryRaw`EXPLAIN (COSTS OFF) SELECT id FROM "OutboxEvent"
+    WHERE type = 'message.sent' AND "sourceCreatedAt" >= ${from} AND "sourceCreatedAt" < ${to}
+    ORDER BY "sourceCreatedAt", id LIMIT 1000`;
+ });
+ const output = plan.map(row => row['QUERY PLAN']).join('\n');
+ console.log('Index eligibility check only; seqscan disabled locally, not a benchmark');
+ console.log(output);
+ if (!output.includes('OutboxEvent_type_sourceCreatedAt_id_idx')) throw new Error('Expected source-time index');
+} finally { await prisma.$disconnect(); }
+JS
+Index eligibility check only; seqscan disabled locally, not a benchmark
+Limit
+  ->  Index Only Scan using "OutboxEvent_type_sourceCreatedAt_id_idx" on "OutboxEvent"
+        Index Cond: ((type = 'message.sent'::text) AND ("sourceCreatedAt" >= '2026-11-14 18:29:00.049'::timestamp without time zone) AND ("sourceCreatedAt" < '2026-11-14 18:29:01.049'::timestamp without time zone))
+EXIT 0

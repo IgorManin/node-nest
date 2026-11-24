@@ -25,22 +25,30 @@ async function readOutbox(range: Range, stage: Collection<Staged>, recordLimit: 
   return prisma.$transaction(
     async (tx) => {
       let records = 0;
-      let after: { createdAt: Date; id: string } | undefined;
+      const invalid = await tx.outboxEvent.findFirst({
+        where: { type: messageSentTopic, sourceCreatedAt: null },
+        select: { id: true },
+      });
+      if (invalid)
+        throw new Error(
+          `Invalid Outbox payload: ${invalid.id}: missing or invalid source timestamp`,
+        );
+      let after: { sourceCreatedAt: Date; id: string } | undefined;
       for (;;) {
         const rows = await tx.outboxEvent.findMany({
           where: {
             type: messageSentTopic,
-            createdAt: { gte: range.from, lt: range.to },
+            sourceCreatedAt: { gte: range.from, lt: range.to },
             ...(after
               ? {
                   OR: [
-                    { createdAt: { gt: after.createdAt } },
-                    { createdAt: after.createdAt, id: { gt: after.id } },
+                    { sourceCreatedAt: { gt: after.sourceCreatedAt } },
+                    { sourceCreatedAt: after.sourceCreatedAt, id: { gt: after.id } },
                   ],
                 }
               : {}),
           },
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          orderBy: [{ sourceCreatedAt: "asc" }, { id: "asc" }],
           take: Math.min(pageSize, recordLimit - records + 1),
         });
         if (!rows.length) break;
@@ -61,13 +69,19 @@ async function readOutbox(range: Range, stage: Collection<Staged>, recordLimit: 
                 : undefined;
             event = parseMessageSent({
               key: Buffer.from(sequence === undefined ? row.aggregateId : (row.chatId ?? "")),
-              value: Buffer.from(JSON.stringify(row)),
+              value: Buffer.from(
+                JSON.stringify({
+                  id: row.id,
+                  type: row.type,
+                  aggregateId: row.aggregateId,
+                  payload: row.payload,
+                  createdAt: row.createdAt,
+                }),
+              ),
             });
             if (!event.meta) throw new Error("Missing original analytics metadata");
-            if (event.createdAt < range.from || event.createdAt >= range.to) {
-              throw new Error(
-                "Payload timestamp is outside the selected Outbox range; widen the interval",
-              );
+            if (event.createdAt.getTime() !== row.sourceCreatedAt?.getTime()) {
+              throw new Error("Payload timestamp differs from the indexed source timestamp");
             }
           } catch (error) {
             throw new Error(`Invalid Outbox payload: ${row.id}`, { cause: error });
@@ -83,7 +97,8 @@ async function readOutbox(range: Range, stage: Collection<Staged>, recordLimit: 
         const previous = await stage.findOne({ _id: { $in: [...seen] } });
         if (previous) throw new Error(`Conflicting or repeated Outbox messageId: ${previous._id}`);
         await stage.insertMany(batch, { ordered: true });
-        after = rows[rows.length - 1];
+        const last = rows[rows.length - 1];
+        after = { sourceCreatedAt: last.sourceCreatedAt!, id: last.id };
       }
       return { records, skipped: 0 };
     },
