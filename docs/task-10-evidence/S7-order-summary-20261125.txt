@@ -1,0 +1,42 @@
+S7: same chat/recipient ordering observation, 2026-11-25
+Commit: 02f0c4a7420deecba42c898f65f33b9fa80c2dbf
+All timestamps below are UTC (MSK = UTC+03:00).
+Scope: real HTTP server/sendMessage, current analytics and notifications consumers, actual ordered publishOutboxBatch invoked by harness.
+Fresh PostgreSQL/Mongo databases and a new 3-partition Kafka topic isolate this test from existing workers. Shared Redis uses unique synthetic user/chat IDs. Two identical offline recipients in both chats.
+Not a repeat of S7(b) malformed Kafka record; this run focuses on S7(a) and head-of-line blocking.
+Retry configuration: initial 1000ms, maximum 4000ms, 4 attempts, window 20000ms, lease 5000ms. These are accelerated settings, not default 30-minute operation.
+Poll cadence 75ms plus non-atomic cross-store read latency. Event/notification first-seen times are observations, not exact insert times; notification.createdAt is the original Message timestamp.
+
+A1: id=97d5acfa-2b60-4403-b71d-23e3dce8096d; HTTP 201, sent=2026-11-25T16:13:59.528Z, received=2026-11-25T16:13:59.597Z, latency=69.05ms; events first seen=2026-11-25T16:13:59.719Z; Kafka partition=2 offset=0
+  recipient=395cc3e5-1d43-4ff8-8288-121f9364a6d7: notification first seen=2026-11-25T16:13:59.800Z
+  recipient=daa6bbd6-90ef-42cd-9d34-099b9acfefa2: notification first seen=2026-11-25T16:13:59.800Z
+A2: id=b5b389ea-50c0-405a-881e-650dbc8922ff; HTTP 201, sent=2026-11-25T16:13:59.597Z, received=2026-11-25T16:13:59.610Z, latency=13.19ms; events first seen=2026-11-25T16:13:59.719Z; Kafka partition=2 offset=1
+  recipient=395cc3e5-1d43-4ff8-8288-121f9364a6d7: notification first seen=never
+  recipient=daa6bbd6-90ef-42cd-9d34-099b9acfefa2: notification first seen=never
+A3: id=22b38ee4-c899-4eba-898a-9fccf9b6e03f; HTTP 201, sent=2026-11-25T16:13:59.610Z, received=2026-11-25T16:13:59.623Z, latency=13.43ms; events first seen=2026-11-25T16:13:59.744Z; Kafka partition=2 offset=2
+  recipient=395cc3e5-1d43-4ff8-8288-121f9364a6d7: notification first seen=2026-11-25T16:14:06.963Z
+  recipient=daa6bbd6-90ef-42cd-9d34-099b9acfefa2: notification first seen=2026-11-25T16:14:07.021Z
+B1: id=fc7d36b8-eb21-498c-ac66-c323c6d59202; HTTP 201, sent=2026-11-25T16:13:59.610Z, received=2026-11-25T16:13:59.633Z, latency=22.72ms; events first seen=2026-11-25T16:13:59.719Z; Kafka partition=1 offset=0
+  recipient=395cc3e5-1d43-4ff8-8288-121f9364a6d7: notification first seen=2026-11-25T16:13:59.800Z
+  recipient=daa6bbd6-90ef-42cd-9d34-099b9acfefa2: notification first seen=2026-11-25T16:13:59.800Z
+
+Blocked sample: 2026-11-25T16:13:59.800Z
+A1: both jobs sent, one attempt. A2: both jobs pending, one failed attempt in history. A3: both jobs pending, zero attempts, no notifications. B1: both jobs sent, one attempt. All four analytics events already present.
+Both consumer groups committed next offset 3 in partition 2 (A1=0/A2=1/A3=2) and next offset 1 in partition 1 (B1=0), matching the topic highs before A2 becomes failed. Partition 0 is empty (high=0, no commit=-1).
+
+{"userId": "395cc3e5-1d43-4ff8-8288-121f9364a6d7", "A1sentAt": "2026-11-25T16:13:59.762Z", "A2history": [{"at": "2026-11-25T16:13:59.777Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:00.777Z"}, {"at": "2026-11-25T16:14:00.805Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:02.805Z"}, {"at": "2026-11-25T16:14:02.859Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:06.859Z"}, {"at": "2026-11-25T16:14:06.951Z", "reason": "Simulated push provider failure"}], "A2failedAt": "2026-11-25T16:14:06.951Z", "A3sentAt": "2026-11-25T16:14:06.955Z", "B1sentAt": "2026-11-25T16:13:59.771Z", "A3afterA2terminalMs": 4}
+{"userId": "daa6bbd6-90ef-42cd-9d34-099b9acfefa2", "A1sentAt": "2026-11-25T16:13:59.766Z", "A2history": [{"at": "2026-11-25T16:13:59.780Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:00.780Z"}, {"at": "2026-11-25T16:14:00.813Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:02.813Z"}, {"at": "2026-11-25T16:14:02.864Z", "reason": "Simulated push provider failure", "nextAttemptAt": "2026-11-25T16:14:06.864Z"}, {"at": "2026-11-25T16:14:06.960Z", "reason": "Simulated push provider failure"}], "A2failedAt": "2026-11-25T16:14:06.960Z", "A3sentAt": "2026-11-25T16:14:06.964Z", "B1sentAt": "2026-11-25T16:13:59.774Z", "A3afterA2terminalMs": 4}
+
+Final: four Message/outbox/events, 8 notification jobs (6 sent and 2 failed), 6 notifications; no notifications for !fail. A3 jobs complete 4ms after the corresponding A2 terminal failure; B1 completes before either A2 terminal failure.
+
+Comparison with docs/TASK.md:
+Line 26 requires per-chat/per-recipient notification order. Lines 33 and 70 say other processing must not be blocked; S7(a), line 165, says ordinary messages must not be blocked without qualifying which chat/recipient or layer.
+Observed: HTTP, analytics and Kafka progress for A3 while A2 retries. Independent-pair notifications progress. Same-pair A3 notification delivery waits for terminal A2. An unrestricted interpretation of S7 ordinary notification non-blocking is not met.
+
+Comparison with existing docs/task-10-evidence/S7.txt:
+The old run uses 3 offline recipients, 3 retry attempts (about 1s then 2s pauses), checks final event/notification key sets and sent-job order, and explicitly asserts independentJobs.completedAt < failures[0].completedAt (line 191).
+Its order check only includes jobs whose status is sent. It does not assert A3 notification appearance while A2 is still pending. Its final PASS therefore proves independent-chat progress and final reconciliation, not unrestricted same-pair notification progress.
+
+Proposed decision (not implemented): preserve strict business order for each chat/recipient. Define S7 non-blocking explicitly for independent pairs, HTTP, analytics and Kafka consumption; later same-pair notifications may wait until the predecessor succeeds or becomes terminal. State the maximum wait and prohibit automatic redrive of an older terminal job after later delivery without a separate product policy.
+If ordinary notifications of the SAME pair must also proceed during retry, strict delivery order must be relaxed explicitly: later successes can precede a retried earlier notification. Alternatively stop retrying/terminally quarantine the predecessor before unblocking, which changes the retry requirement. A separate retry queue alone cannot satisfy both strict delivery order and same-pair bypass.
+No production code, TASK, ADR, existing evidence or Git refs changed. No commit or push. Diagnostic data retained; child roles stopped; no Docker cleanup or volume deletion.
