@@ -1,0 +1,544 @@
+Read-only investigation. UTC 2026-11-26T13:37:29.055761+00:00
+Exact original S10 image ID: sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618
+No pull/build/tag/remove/container run commands performed.
+$ docker version
+Client:
+ Version:           27.4.0
+ API version:       1.47
+ Go version:        go1.22.10
+ Git commit:        bde2b89
+ Built:             Sat Dec  7 10:35:43 2024
+ OS/Arch:           darwin/arm64
+ Context:           desktop-linux
+
+Server: Docker Desktop 4.37.2 (179585)
+ Engine:
+  Version:          27.4.0
+  API version:      1.47 (minimum version 1.24)
+  Go version:       go1.22.10
+  Git commit:       92a8393
+  Built:            Sat Dec  7 10:38:33 2024
+  OS/Arch:          linux/arm64
+  Experimental:     false
+ containerd:
+  Version:          1.7.21
+  GitCommit:        472731909fa34bd7bc9c087e4c27943f9835f111
+ runc:
+  Version:          1.1.13
+  GitCommit:        v1.1.13-0-g58aa920
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+EXIT 0
+$ docker info --format '{{json .DriverStatus}}'
+[["driver-type","io.containerd.snapshotter.v1"]]
+EXIT 0
+$ docker image ls --no-trunc --filter reference=task10-accept-final:runtime --format '{{json .}}'
+{"Containers":"N/A","CreatedAt":"2026-11-09 12:31:08 +0300 MSK","CreatedSince":"2 weeks ago","Digest":"\u003cnone\u003e","ID":"sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618","Repository":"task10-accept-final","SharedSize":"N/A","Size":"474MB","Tag":"runtime","UniqueSize":"N/A","VirtualSize":"474.4MB"}
+EXIT 0
+$ docker image inspect sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618
+[
+    {
+        "Id": "sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+        "RepoTags": [
+            "task10-accept-final:runtime"
+        ],
+        "RepoDigests": [
+            "task10-accept-final@sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618"
+        ],
+        "Parent": "",
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-11-09T09:31:08.618987879Z",
+        "DockerVersion": "27.4.0",
+        "Author": "",
+        "Config": {
+            "Hostname": "",
+            "Domainname": "",
+            "User": "node",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NODE_VERSION=22.22.0",
+                "YARN_VERSION=1.22.22",
+                "NODE_ENV=production"
+            ],
+            "Cmd": [
+                "node",
+                "dist/src/http/server.js"
+            ],
+            "ArgsEscaped": true,
+            "Image": "",
+            "Volumes": null,
+            "WorkingDir": "/app",
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "OnBuild": null,
+            "Labels": {
+                "com.docker.compose.project": "task10-accept-final",
+                "com.docker.compose.service": "api",
+                "com.docker.compose.version": "2.31.0"
+            }
+        },
+        "Architecture": "arm64",
+        "Variant": "v8",
+        "Os": "linux",
+        "Size": 110213973,
+        "GraphDriver": {
+            "Data": null,
+            "Name": "overlayfs"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:100031c9cce7b091dd637c1afa21331c3448979cc0953828264b5868ec3f225e",
+                "sha256:80d37d5ec554fbc22fde0e12ae2a9d065750e743ba5007fd2bc653bd6dab41f1",
+                "sha256:3c6d70eb622327a1b441dd21f3762dbe4388412255eee9d2dd74bf16fcc3ed26",
+                "sha256:930cc8727b94d48f3327cabad848b11a8cd3ca316f8737de36ef2f5ab6df6883",
+                "sha256:f56835ec8b751d778a328e7c8c6d530ee18c38014640eb8a658010937cdcf218",
+                "sha256:1a62000c238b43df167ef81bf14ce58ecbab810e6dcc99edfa388e9f6ca8d262",
+                "sha256:befd5219a3f4e352a9ccfcfdaa3dfa10a5c17e10c1d84faf442266fa8ee3a291",
+                "sha256:ef6f800a9d3f3744fb180642e4f8d9a2ab0daa48f3da252b8c26c4e9e8d73cfb",
+                "sha256:9da4f73a1d321343534cd6c1302e91350e881beb8989b2647d45e6187ebee745",
+                "sha256:548ea5bd777be37d15dd519ca09a67eefe12bf1f1a9483ec9314f8214ff6a4a8"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-11-09T09:31:08.685583004Z"
+        }
+    }
+]
+EXIT 0
+$ docker history --no-trunc --format '{{json .}}' sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T12:31:08+03:00","CreatedBy":"CMD [\"node\" \"dist/src/http/server.js\"]","CreatedSince":"2 weeks ago","ID":"sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T12:31:08+03:00","CreatedBy":"USER node","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T12:31:08+03:00","CreatedBy":"COPY package.json ./ # buildkit","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"12.3kB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T12:31:08+03:00","CreatedBy":"COPY /app/dist ./dist # buildkit","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"295kB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T00:39:41+03:00","CreatedBy":"COPY /app/node_modules ./node_modules # buildkit","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"97.3MB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T00:36:37+03:00","CreatedBy":"RUN /bin/sh -c install -d -o node -g node /var/lib/messenger-publisher # buildkit","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"16.4kB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T00:36:37+03:00","CreatedBy":"ENV NODE_ENV=production","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-11-09T00:35:10+03:00","CreatedBy":"WORKDIR /app","CreatedSince":"2 weeks ago","ID":"\u003cmissing\u003e","Size":"8.19kB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:28+03:00","CreatedBy":"CMD [\"node\"]","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:28+03:00","CreatedBy":"ENTRYPOINT [\"docker-entrypoint.sh\"]","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:28+03:00","CreatedBy":"COPY docker-entrypoint.sh /usr/local/bin/ # buildkit","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"20.5kB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:28+03:00","CreatedBy":"RUN /bin/sh -c set -ex   \u0026\u0026 savedAptMark=\"$(apt-mark showmanual)\"   \u0026\u0026 apt-get update \u0026\u0026 apt-get install -y ca-certificates curl wget gnupg dirmngr --no-install-recommends   \u0026\u0026 rm -rf /var/lib/apt/lists/*   \u0026\u0026 export GNUPGHOME=\"$(mktemp -d)\"   \u0026\u0026 for key in     6A010C5166006599AA17F08146C2130DFD2497F5   ; do     { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ||     { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ;   done   \u0026\u0026 curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz\"   \u0026\u0026 curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz.asc\"   \u0026\u0026 gpg --batch --verify yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   \u0026\u0026 gpgconf --kill all   \u0026\u0026 rm -rf \"$GNUPGHOME\"   \u0026\u0026 mkdir -p /opt   \u0026\u0026 tar -xzf yarn-v$YARN_VERSION.tar.gz -C /opt/   \u0026\u0026 ln -s /opt/yarn-v$YARN_VERSION/bin/yarn /usr/local/bin/yarn   \u0026\u0026 ln -s /opt/yarn-v$YARN_VERSION/bin/yarnpkg /usr/local/bin/yarnpkg   \u0026\u0026 rm yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   \u0026\u0026 apt-mark auto '.*' \u003e /dev/null   \u0026\u0026 { [ -z \"$savedAptMark\" ] || apt-mark manual $savedAptMark \u003e /dev/null; }   \u0026\u0026 find /usr/local -type f -executable -exec ldd '{}' ';'     | awk '/=\u003e/ { so = $(NF-1); if (index(so, \"/usr/local/\") == 1) { next }; gsub(\"^/(usr/)?\", \"\", so); print so }'     | sort -u     | xargs -r dpkg-query --search     | cut -d: -f1     | sort -u     | xargs -r apt-mark manual   \u0026\u0026 apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false   \u0026\u0026 yarn --version   \u0026\u0026 rm -rf /tmp/* # buildkit","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"7.32MB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:16+03:00","CreatedBy":"ENV YARN_VERSION=1.22.22","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:16+03:00","CreatedBy":"RUN /bin/sh -c ARCH= OPENSSL_ARCH= \u0026\u0026 dpkgArch=\"$(dpkg --print-architecture)\"     \u0026\u0026 case \"${dpkgArch##*-}\" in       amd64) ARCH='x64' OPENSSL_ARCH='linux-x86_64';;       ppc64el) ARCH='ppc64le' OPENSSL_ARCH='linux-ppc64le';;       s390x) ARCH='s390x' OPENSSL_ARCH='linux*-s390x';;       arm64) ARCH='arm64' OPENSSL_ARCH='linux-aarch64';;       armhf) ARCH='armv7l' OPENSSL_ARCH='linux-armv4';;       i386) ARCH='x86' OPENSSL_ARCH='linux-elf';;       *) echo \"unsupported architecture\"; exit 1 ;;     esac     \u0026\u0026 set -ex     \u0026\u0026 apt-get update \u0026\u0026 apt-get install -y ca-certificates curl wget gnupg dirmngr xz-utils libatomic1 --no-install-recommends     \u0026\u0026 rm -rf /var/lib/apt/lists/*     \u0026\u0026 export GNUPGHOME=\"$(mktemp -d)\"     \u0026\u0026 for key in       5BE8A3F6C8A5C01D106C0AD820B1A390B168D356       DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7       CC68F5A3106FF448322E48ED27F5E38D5B0A215F       8FCCA13FEF1D0C2E91008E09770F7A9A5AE15600       890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4       C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C       108F52B48DB57BB0CC439B2997B01419BD92F80A       A363A499291CBBC940DD62E41F10027AF002F8B0     ; do       { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ||       { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ;     done     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$ARCH.tar.xz\"     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc\"     \u0026\u0026 gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc     \u0026\u0026 gpgconf --kill all     \u0026\u0026 rm -rf \"$GNUPGHOME\"     \u0026\u0026 grep \" node-v$NODE_VERSION-linux-$ARCH.tar.xz\\$\" SHASUMS256.txt | sha256sum -c -     \u0026\u0026 tar -xJf \"node-v$NODE_VERSION-linux-$ARCH.tar.xz\" -C /usr/local --strip-components=1 --no-same-owner     \u0026\u0026 rm \"node-v$NODE_VERSION-linux-$ARCH.tar.xz\" SHASUMS256.txt.asc SHASUMS256.txt     \u0026\u0026 find /usr/local/include/node/openssl/archs -mindepth 1 -maxdepth 1 ! -name \"$OPENSSL_ARCH\" -exec rm -rf {} \\;     \u0026\u0026 apt-mark auto '.*' \u003e /dev/null     \u0026\u0026 find /usr/local -type f -executable -exec ldd '{}' ';'       | awk '/=\u003e/ { so = $(NF-1); if (index(so, \"/usr/local/\") == 1) { next }; gsub(\"^/(usr/)?\", \"\", so); print so }'       | sort -u       | xargs -r dpkg-query --search       | cut -d: -f1       | sort -u       | xargs -r apt-mark manual     \u0026\u0026 apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false     \u0026\u0026 ln -s /usr/local/bin/node /usr/local/bin/nodejs     \u0026\u0026 node --version     \u0026\u0026 npm --version     \u0026\u0026 rm -rf /tmp/* # buildkit","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"151MB"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:32:16+03:00","CreatedBy":"ENV NODE_VERSION=22.22.0","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"0B"}
+{"Comment":"buildkit.dockerfile.v0","CreatedAt":"2026-02-24T22:31:56+03:00","CreatedBy":"RUN /bin/sh -c groupadd --gid 1000 node   \u0026\u0026 useradd --uid 1000 --gid node --shell /bin/bash --create-home node # buildkit","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"69.6kB"}
+{"Comment":"debuerreotype 0.17","CreatedAt":"2026-02-23T03:00:00+03:00","CreatedBy":"# debian.sh --arch 'arm64' out/ 'bookworm' '@1771804800'","CreatedSince":"9 months ago","ID":"\u003cmissing\u003e","Size":"108MB"}
+EXIT 0
+$ GET Docker Engine API /images/sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618/history via current Docker context socket (read-only)
+[
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794216668,
+    "CreatedBy": "CMD [\"node\" \"dist/src/http/server.js\"]",
+    "Id": "sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+    "Size": 0,
+    "Tags": [
+      "task10-accept-final:runtime"
+    ]
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794216668,
+    "CreatedBy": "USER node",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794216668,
+    "CreatedBy": "COPY package.json ./ # buildkit",
+    "Id": "<missing>",
+    "Size": 12288,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794216668,
+    "CreatedBy": "COPY /app/dist ./dist # buildkit",
+    "Id": "<missing>",
+    "Size": 294912,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794173981,
+    "CreatedBy": "COPY /app/node_modules ./node_modules # buildkit",
+    "Id": "<missing>",
+    "Size": 97251328,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794173797,
+    "CreatedBy": "RUN /bin/sh -c install -d -o node -g node /var/lib/messenger-publisher # buildkit",
+    "Id": "<missing>",
+    "Size": 16384,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794173797,
+    "CreatedBy": "ENV NODE_ENV=production",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1794173710,
+    "CreatedBy": "WORKDIR /app",
+    "Id": "<missing>",
+    "Size": 8192,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961548,
+    "CreatedBy": "CMD [\"node\"]",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961548,
+    "CreatedBy": "ENTRYPOINT [\"docker-entrypoint.sh\"]",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961548,
+    "CreatedBy": "COPY docker-entrypoint.sh /usr/local/bin/ # buildkit",
+    "Id": "<missing>",
+    "Size": 20480,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961548,
+    "CreatedBy": "RUN /bin/sh -c set -ex   && savedAptMark=\"$(apt-mark showmanual)\"   && apt-get update && apt-get install -y ca-certificates curl wget gnupg dirmngr --no-install-recommends   && rm -rf /var/lib/apt/lists/*   && export GNUPGHOME=\"$(mktemp -d)\"   && for key in     6A010C5166006599AA17F08146C2130DFD2497F5   ; do     { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" && gpg --batch --fingerprint \"$key\"; } ||     { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" && gpg --batch --fingerprint \"$key\"; } ;   done   && curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz\"   && curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz.asc\"   && gpg --batch --verify yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   && gpgconf --kill all   && rm -rf \"$GNUPGHOME\"   && mkdir -p /opt   && tar -xzf yarn-v$YARN_VERSION.tar.gz -C /opt/   && ln -s /opt/yarn-v$YARN_VERSION/bin/yarn /usr/local/bin/yarn   && ln -s /opt/yarn-v$YARN_VERSION/bin/yarnpkg /usr/local/bin/yarnpkg   && rm yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   && apt-mark auto '.*' > /dev/null   && { [ -z \"$savedAptMark\" ] || apt-mark manual $savedAptMark > /dev/null; }   && find /usr/local -type f -executable -exec ldd '{}' ';'     | awk '/=>/ { so = $(NF-1); if (index(so, \"/usr/local/\") == 1) { next }; gsub(\"^/(usr/)?\", \"\", so); print so }'     | sort -u     | xargs -r dpkg-query --search     | cut -d: -f1     | sort -u     | xargs -r apt-mark manual   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false   && yarn --version   && rm -rf /tmp/* # buildkit",
+    "Id": "<missing>",
+    "Size": 7319552,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961536,
+    "CreatedBy": "ENV YARN_VERSION=1.22.22",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961536,
+    "CreatedBy": "RUN /bin/sh -c ARCH= OPENSSL_ARCH= && dpkgArch=\"$(dpkg --print-architecture)\"     && case \"${dpkgArch##*-}\" in       amd64) ARCH='x64' OPENSSL_ARCH='linux-x86_64';;       ppc64el) ARCH='ppc64le' OPENSSL_ARCH='linux-ppc64le';;       s390x) ARCH='s390x' OPENSSL_ARCH='linux*-s390x';;       arm64) ARCH='arm64' OPENSSL_ARCH='linux-aarch64';;       armhf) ARCH='armv7l' OPENSSL_ARCH='linux-armv4';;       i386) ARCH='x86' OPENSSL_ARCH='linux-elf';;       *) echo \"unsupported architecture\"; exit 1 ;;     esac     && set -ex     && apt-get update && apt-get install -y ca-certificates curl wget gnupg dirmngr xz-utils libatomic1 --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && export GNUPGHOME=\"$(mktemp -d)\"     && for key in       5BE8A3F6C8A5C01D106C0AD820B1A390B168D356       DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7       CC68F5A3106FF448322E48ED27F5E38D5B0A215F       8FCCA13FEF1D0C2E91008E09770F7A9A5AE15600       890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4       C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C       108F52B48DB57BB0CC439B2997B01419BD92F80A       A363A499291CBBC940DD62E41F10027AF002F8B0     ; do       { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" && gpg --batch --fingerprint \"$key\"; } ||       { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" && gpg --batch --fingerprint \"$key\"; } ;     done     && curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$ARCH.tar.xz\"     && curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc\"     && gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc     && gpgconf --kill all     && rm -rf \"$GNUPGHOME\"     && grep \" node-v$NODE_VERSION-linux-$ARCH.tar.xz\\$\" SHASUMS256.txt | sha256sum -c -     && tar -xJf \"node-v$NODE_VERSION-linux-$ARCH.tar.xz\" -C /usr/local --strip-components=1 --no-same-owner     && rm \"node-v$NODE_VERSION-linux-$ARCH.tar.xz\" SHASUMS256.txt.asc SHASUMS256.txt     && find /usr/local/include/node/openssl/archs -mindepth 1 -maxdepth 1 ! -name \"$OPENSSL_ARCH\" -exec rm -rf {} \\;     && apt-mark auto '.*' > /dev/null     && find /usr/local -type f -executable -exec ldd '{}' ';'       | awk '/=>/ { so = $(NF-1); if (index(so, \"/usr/local/\") == 1) { next }; gsub(\"^/(usr/)?\", \"\", so); print so }'       | sort -u       | xargs -r dpkg-query --search       | cut -d: -f1       | sort -u       | xargs -r apt-mark manual     && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false     && ln -s /usr/local/bin/node /usr/local/bin/nodejs     && node --version     && npm --version     && rm -rf /tmp/* # buildkit",
+    "Id": "<missing>",
+    "Size": 151478272,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961536,
+    "CreatedBy": "ENV NODE_VERSION=22.22.0",
+    "Id": "<missing>",
+    "Size": 0,
+    "Tags": null
+  },
+  {
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": 1771961516,
+    "CreatedBy": "RUN /bin/sh -c groupadd --gid 1000 node   && useradd --uid 1000 --gid node --shell /bin/bash --create-home node # buildkit",
+    "Id": "<missing>",
+    "Size": 69632,
+    "Tags": null
+  },
+  {
+    "Comment": "debuerreotype 0.17",
+    "Created": 1771804800,
+    "CreatedBy": "# debian.sh --arch 'arm64' out/ 'bookworm' '@1771804800'",
+    "Id": "<missing>",
+    "Size": 107741184,
+    "Tags": null
+  }
+]
+$ GET Docker Engine API /images/json?all=1 via current Docker context socket (read-only)
+[
+  {
+    "Containers": -1,
+    "Created": 1794216668,
+    "Id": "sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+    "Labels": {
+      "com.docker.compose.project": "task10-accept-final",
+      "com.docker.compose.service": "api",
+      "com.docker.compose.version": "2.31.0"
+    },
+    "ParentId": "",
+    "RepoDigests": [
+      "task10-accept-final@sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618"
+    ],
+    "RepoTags": [
+      "task10-accept-final:runtime"
+    ],
+    "SharedSize": -1,
+    "Size": 474427373
+  }
+]
+Exact-byte comparison: {"imageId": "sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618", "inspectSizeBytes": 110213973, "historyLayerSumBytes": 364212224, "imageListApiSizeBytes": 474427373, "inspectPlusHistoryBytes": 474426197, "listEqualsInspectPlusHistory": false}
+$ docker image save sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618 | Python tarfile streaming metadata inspection (no archive file retained)
+Tar members (sizes and gzip headers only): [
+  {
+    "name": "blobs/sha256/09fa190cd77844f8086d654c688f1e25498f1dd43c14ed7ddd9882be1d5d6035",
+    "bytes": 29185,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/24c00b700caca8ca4802abc3e1fc2ba1083f26bf28721b36aa8442c7fc68f7d5",
+    "bytes": 3314,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/4ac530ffe334c7e79adeeb151cc0d7e172a5fd64faf61c2a1615fcf93f43c995",
+    "bytes": 93,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/64e79bcfc03570c5a853813dd217fe8dd4ee9b9452afbfdf45e2a856c0aff744",
+    "bytes": 1117,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/65614da1506aaac2ab7e3f898c006e029e2e84d1e9e265aa8a8691999c811abd",
+    "bytes": 1712584,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/73e410c07fd760b63acb329a9f8c42c5fc693463bf13b0880c1df9966f7fc08f",
+    "bytes": 1299,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/7f6adffcd885ef8702e444cc371dc6d215e69e0d90c84c1c6ca005e407fe2532",
+    "bytes": 30728332,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+    "bytes": 856,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/a02768a0a1c1e18ab948265c4b65b9a5eef99e346eee02661684ef666d4e15c3",
+    "bytes": 158,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/acfbb7d24b24e6efdbe6ab08ff5c081c6c1c4399f5e3dde4b7798514b75d235d",
+    "bytes": 167,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/b093ddac5adac094ff418d460714b6cf339351539d6f78b6092e961069a201e0",
+    "bytes": 566,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/b4db8be85fbc9fc99e8f569dc8b9b481ef647c0f1a42dde043c026fe75844a4b",
+    "bytes": 8601,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/c5491356fc5efa6354743577e97da5670d969ce1e1676f1489484e2e57fcad28",
+    "bytes": 448,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88",
+    "bytes": 2191,
+    "gzip": false
+  },
+  {
+    "name": "blobs/sha256/e0efe4312ea5f2c4a62515aaae9d4b5e534498ac14d69896dce3becdbe7aa71a",
+    "bytes": 49611013,
+    "gzip": true
+  },
+  {
+    "name": "blobs/sha256/eb04ef52de3a23999fcda632f100324a4d1dbebd588b4df190c4a172bb88c603",
+    "bytes": 28116081,
+    "gzip": true
+  },
+  {
+    "name": "index.json",
+    "bytes": 237,
+    "gzip": false
+  },
+  {
+    "name": "manifest.json",
+    "bytes": 919,
+    "gzip": false
+  },
+  {
+    "name": "oci-layout",
+    "bytes": 30,
+    "gzip": false
+  }
+]
+Index/manifest descriptors (no config Env): [
+  {
+    "name": "blobs/sha256/8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+    "data": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "manifests": [
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88",
+          "size": 2191,
+          "platform": {
+            "architecture": "arm64",
+            "os": "linux"
+          }
+        },
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:b093ddac5adac094ff418d460714b6cf339351539d6f78b6092e961069a201e0",
+          "size": 566,
+          "annotations": {
+            "vnd.docker.reference.digest": "sha256:d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88",
+            "vnd.docker.reference.type": "attestation-manifest"
+          },
+          "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "blobs/sha256/b093ddac5adac094ff418d460714b6cf339351539d6f78b6092e961069a201e0",
+    "data": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "config": {
+        "mediaType": "application/vnd.oci.image.config.v1+json",
+        "digest": "sha256:acfbb7d24b24e6efdbe6ab08ff5c081c6c1c4399f5e3dde4b7798514b75d235d",
+        "size": 167
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.in-toto+json",
+          "digest": "sha256:73e410c07fd760b63acb329a9f8c42c5fc693463bf13b0880c1df9966f7fc08f",
+          "size": 1299,
+          "annotations": {
+            "in-toto.io/predicate-type": "https://slsa.dev/provenance/v0.2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "blobs/sha256/d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88",
+    "data": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "config": {
+        "mediaType": "application/vnd.oci.image.config.v1+json",
+        "digest": "sha256:b4db8be85fbc9fc99e8f569dc8b9b481ef647c0f1a42dde043c026fe75844a4b",
+        "size": 8601
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:eb04ef52de3a23999fcda632f100324a4d1dbebd588b4df190c4a172bb88c603",
+          "size": 28116081
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:24c00b700caca8ca4802abc3e1fc2ba1083f26bf28721b36aa8442c7fc68f7d5",
+          "size": 3314
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:e0efe4312ea5f2c4a62515aaae9d4b5e534498ac14d69896dce3becdbe7aa71a",
+          "size": 49611013
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:65614da1506aaac2ab7e3f898c006e029e2e84d1e9e265aa8a8691999c811abd",
+          "size": 1712584
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:c5491356fc5efa6354743577e97da5670d969ce1e1676f1489484e2e57fcad28",
+          "size": 448
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:4ac530ffe334c7e79adeeb151cc0d7e172a5fd64faf61c2a1615fcf93f43c995",
+          "size": 93
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:a02768a0a1c1e18ab948265c4b65b9a5eef99e346eee02661684ef666d4e15c3",
+          "size": 158
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:7f6adffcd885ef8702e444cc371dc6d215e69e0d90c84c1c6ca005e407fe2532",
+          "size": 30728332
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:09fa190cd77844f8086d654c688f1e25498f1dd43c14ed7ddd9882be1d5d6035",
+          "size": 29185
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:64e79bcfc03570c5a853813dd217fe8dd4ee9b9452afbfdf45e2a856c0aff744",
+          "size": 1117
+        }
+      ]
+    }
+  },
+  {
+    "name": "index.json",
+    "data": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "manifests": [
+        {
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "digest": "sha256:8f35efd9cd6989d54e58959cb175c965265cc01de041703e63e2986339019618",
+          "size": 856
+        }
+      ]
+    }
+  }
+]
+EXIT 0
+Manifest blobs/sha256/b093ddac5adac094ff418d460714b6cf339351539d6f78b6092e961069a201e0 compressed layer+config bytes=1466
+Manifest blobs/sha256/d5d4835342a2b71887096a144051ed9a1b8f5ba99dac82647f2af3397ded6d88 compressed layer+config bytes=110210926
+Findings: image ls and image inspect resolve the SAME original S10 image ID, not different rebuilds or tags. See exact-byte comparison and descriptor types above. The image ls number must not be replaced by the smaller inspect number as a proven full image footprint.
+
+Resolved accounting for THIS Docker Desktop 4.37.2 / Engine 27.4.0 containerd-backed store and exact original image ID:
+Runtime gzip layer blobs: 110202325 bytes; runtime config: 8601; runtime manifest: 2191; root OCI index: 856.
+inspect.Size = 110202325 + 8601 + 2191 + 856 = 110213973 bytes (about 110.214 MB). This matches selected runtime compressed content plus its metadata, not the full local image footprint.
+Attestation content (manifest/config/in-toto layer) = 2032 bytes.
+All exported child content blobs excluding root index = 110215149 bytes.
+Docker history exact layer-size sum = 364212224 bytes (about 364.212 MB).
+Image-list Engine API Size = history layer-size sum + child content blobs = 364212224 + 110215149 = 474427373 bytes (about 474.427 MB); CLI rounds this to 474MB.
+The initial naive sum inspect.Size + history differs by 1176 bytes. This is exactly attestation content 2032 minus root index 856; accounting for metadata resolves the discrepancy to the byte.
+Conclusion: the historical discrepancy is reproduced on the SAME image ID and explained by different accounting of compressed content/metadata versus local layer+content storage in this installation. It is not a measured shrink from 474MB to 110MB, and not merely MB versus MiB. The smaller inspect number is NOT a proven full image/disk footprint or a measured download size. No universal behavior for other Docker versions/stores is asserted.

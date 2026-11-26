@@ -1,0 +1,480 @@
+S1 clean checkout test. Commit 7451beee64bb72ff3f515ad2a73a92264ed614e5; branch task-10; project task10-s1-20261126132905-00dc15
+Evidence: S1-clean-20261126132905-00dc15.txt
+Clean copy is a temporary git archive of the exact commit, not the working directory. Temporary path omitted.
+$ git archive 7451beee64bb72ff3f515ad2a73a92264ed614e5 | tar -x -C <clean-copy>
+Confirmed: no .env, node_modules or generated Prisma client in clean copy. .env.example is tracked example only.
+Only Compose project and image names overridden; inherited Compose service settings removed. No credentials/configuration file copied.
+Environment: COMPOSE_PROJECT_NAME=task10-s1-20261126132905-00dc15 MESSENGER_RUNTIME_IMAGE=task10-s1-20261126132905-00dc15:runtime MESSENGER_MIGRATE_IMAGE=task10-s1-20261126132905-00dc15:migrate BUILDKIT_PROGRESS=plain
+Pre-test cleanup scoped to this unique project; third-party/shared images and Docker build cache are retained.
+$ docker compose down --volumes --remove-orphans
+ Volume task10-s1-20261126132905-00dc15_kafka_data  Removing
+ Volume task10-s1-20261126132905-00dc15_publisher_state  Removing
+ Volume task10-s1-20261126132905-00dc15_postgres_data  Removing
+ Volume task10-s1-20261126132905-00dc15_mongo_data  Removing
+ Volume task10-s1-20261126132905-00dc15_kafka_data  Removed
+ Volume task10-s1-20261126132905-00dc15_publisher_state  Removed
+ Volume task10-s1-20261126132905-00dc15_postgres_data  Removed
+ Volume task10-s1-20261126132905-00dc15_mongo_data  Removed
+EXIT 0
+$ docker ps -aq --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+$ docker volume ls -q --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+$ docker ps -q --filter label=com.docker.compose.project=node-nest
+eaeb1e82e99d
+caa3dc319cf8
+f1bbbe57250a
+628581aff235
+d8d46fe666c5
+dcc022b08fff
+aad13c0007eb
+d6551548d9ae
+EXIT 0
+Primary running container identities/images/volume mounts before stop: {"628581aff2352f69a6b4dde8991874fb629f670202a335c965391881007ef5ae": {"image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc", "mounts": [], "name": "/node-nest-analytics-1", "running": true}, "aad13c0007eb8bb8e2c7b1e8d8d1b2bc5cfa721ae132d71b38198109080f1ce9": {"image": "sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db", "mounts": [["volume", "node-nest_mongo_data", "/data/db"], ["volume", "7097c3ece0267841d7219a40089c183f070f8fd8218f17c2625518ff150663b1", "/data/configdb"]], "name": "/node-nest-mongo-1", "running": true}, "caa3dc319cf81332b1d5d9283dfe128594e6ded9fbdb060a813dc56bb61640c3": {"image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc", "mounts": [["volume", "node-nest_publisher_state", "/var/lib/messenger-publisher"]], "name": "/node-nest-publisher-1", "running": true}, "d6551548d9ae95539c8a9073a3290e7a11cb5e71d308bb6a33d62d0c1712ba66": {"image": "sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed", "mounts": [["volume", "40aaa92bc3763cb917fd8a7cb93e0a4906b6a4deb716afeedca1a4c53079d212", "/etc/kafka/secrets"], ["volume", "node-nest_kafka_data", "/var/lib/kafka/data"], ["volume", "c1aafca87751607a32a8c088ce20b247aa52a9e575c33465553e48d2a340b55d", "/mnt/shared/config"]], "name": "/node-nest-kafka-1", "running": true}, "d8d46fe666c56322c764448c0a0603fd0b92380947c8cde2ac3fc43fe69fd14d": {"image": "sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c", "mounts": [["volume", "node-nest_postgres_data", "/var/lib/postgresql/data"]], "name": "/node-nest-postgres-1", "running": true}, "dcc022b08fffa4c6aabe200e839b504c98b75a653a5f4198adc89ba59dcf9d84": {"image": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf", "mounts": [["volume", "186140d0ecf660215468243e43e881362a1b5bf09b38cc9cd6782cf75100d96b", "/data"]], "name": "/node-nest-redis-1", "running": true}, "eaeb1e82e99db090a36bc78da42e77d807034c1b8f2d3763df12aa818dd6cf24": {"image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc", "mounts": [], "name": "/node-nest-notifications-2", "running": true}, "f1bbbe57250aae3fa9f2268cc9a0112c2f6c080030051d3a796ff38357177846": {"image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc", "mounts": [], "name": "/node-nest-api-1", "running": true}}
+Primary HTTP before stop: 200 {"status":"ready"}
+$ docker exec node-nest-postgres-1 psql -U messenger -d messenger -At -c 'SELECT '"'"'Message'"'"', count(*) FROM "Message" UNION ALL SELECT '"'"'OutboxEvent'"'"', count(*) FROM "OutboxEvent";'
+Message|728
+OutboxEvent|728
+EXIT 0
+Default ports occupied by primary node-nest. Stopping without down/removal; preserving exact containers and all volume mounts, including anonymous Redis data.
+$ docker compose -p node-nest -f /Users/igormanin/WebstormProjects/node-nest/docker-compose.yml stop --timeout 30
+ Container node-nest-publisher-1  Stopping
+ Container node-nest-notifications-2  Stopping
+ Container node-nest-api-1  Stopping
+ Container node-nest-kafka-1  Stopping
+ Container node-nest-analytics-1  Stopping
+ Container node-nest-mongo-1  Stopping
+ Container node-nest-publisher-1  Stopped
+ Container node-nest-api-1  Stopped
+ Container node-nest-redis-1  Stopping
+ Container node-nest-mongo-1  Stopped
+ Container node-nest-analytics-1  Stopped
+ Container node-nest-notifications-2  Stopped
+ Container node-nest-migrate-1  Stopping
+ Container node-nest-migrate-1  Stopped
+ Container node-nest-postgres-1  Stopping
+ Container node-nest-redis-1  Stopped
+ Container node-nest-postgres-1  Stopped
+ Container node-nest-kafka-1  Stopped
+EXIT 0
+HTTP after primary stop (must not be 200): None URLError
+Starting S1: no manual migrate/generate/seed/topic setup; only docker compose up -d --build.
+$ docker compose up -d --build
+UP start UTC 2026-11-26T13:29:07.102093+00:00
+HTTP poll at 0.003 s: None URLError
+ Service migrate  Building
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [migrate internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.14kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 4.3s
+
+#3 [migrate internal] load .dockerignore
+#3 transferring context: 414B done
+#3 DONE 0.0s
+
+#4 [migrate base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#4 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#4 DONE 0.0s
+
+#5 [migrate internal] load build context
+#5 transferring context: 141.54kB 0.0s done
+#5 DONE 0.0s
+
+#6 [migrate build-deps 2/3] COPY package.json package-lock.json ./
+#6 CACHED
+
+#7 [migrate base 2/2] WORKDIR /app
+#7 CACHED
+
+#8 [migrate build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [migrate build-deps 3/3] RUN npm ci
+#9 CACHED
+
+#10 [migrate migrate 1/2] COPY prisma.config.ts ./
+#10 DONE 0.0s
+
+#11 [migrate migrate 2/2] COPY prisma ./prisma
+#11 DONE 0.0s
+
+#12 [migrate] exporting to image
+#12 exporting layers
+#12 exporting layers 16.1s done
+#12 exporting manifest sha256:db10f45d8f4b625544ad51453b6b15e2cbed183377dbf7e4835a7a71edc6cb62 done
+#12 exporting config sha256:e9f906a0252090961b3d4027f142c128bed6b49cee011d8cc9d5bfdf06358489 done
+#12 exporting attestation manifest sha256:99d997c3758100b068c842346685cb8817d71ac809a96c7bea0fd5052e12ae9a done
+#12 exporting manifest list sha256:f2b6aac53e7d04f3d27b860c9680b2d4e17c1b68e3d96c5f7431fcca1ae962fe done
+#12 naming to docker.io/library/task10-s1-20261126132905-00dc15:migrate done
+#12 unpacking to docker.io/library/task10-s1-20261126132905-00dc15:migrate
+#12 unpacking to docker.io/library/task10-s1-20261126132905-00dc15:migrate 2.9s done
+#12 DONE 19.0s
+
+#13 [migrate] resolving provenance for metadata file
+ Service migrate  Built
+ Service api  Building
+#13 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 transferring dockerfile: 1.14kB done
+#14 DONE 0.0s
+
+#2 [api internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 4.3s
+
+#15 [api internal] load .dockerignore
+#15 transferring context: 414B done
+#15 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 69.95kB done
+#16 DONE 0.0s
+
+#4 [api base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#4 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#4 DONE 0.0s
+
+#17 [api build-deps 3/3] RUN npm ci
+#17 CACHED
+
+#7 [api base 2/2] WORKDIR /app
+#7 CACHED
+
+#8 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#18 [api build-deps 2/3] COPY package.json package-lock.json ./
+#18 CACHED
+
+#19 [api build 1/6] COPY prisma.config.ts ./
+#19 CACHED
+
+#20 [api build 2/6] COPY prisma/schema.prisma ./prisma/schema.prisma
+#20 DONE 0.3s
+
+#21 [api build 3/6] RUN ./node_modules/.bin/prisma generate
+#21 0.755 Loaded Prisma config from prisma.config.ts.
+#21 0.755 
+#21 0.899 Prisma schema loaded from prisma/schema.prisma.
+#21 0.998 
+#21 0.998 ✔ Generated Prisma Client (7.8.0) to ./generated/prisma in 61ms
+#21 0.998 
+#21 DONE 1.0s
+
+#22 [api build 4/6] COPY tsconfig.json tsconfig.build.json ./
+#22 DONE 0.0s
+
+#23 [api build 5/6] COPY src ./src
+#23 DONE 0.0s
+
+#24 [api build 6/6] RUN npm run build
+#24 0.266 
+#24 0.266 > messenger@1.0.0 build
+#24 0.266 > tsc -p tsconfig.build.json
+#24 0.266 
+#24 4.233 npm notice
+#24 4.233 npm notice New major version of npm available! 10.9.4 -> 12.2.3
+#24 4.233 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#24 4.233 npm notice To update run: npm install -g npm@12.2.3
+#24 4.233 npm notice
+#24 DONE 4.2s
+
+#25 [api runtime 1/4] RUN install -d -o node -g node /var/lib/messenger-publisher
+#25 CACHED
+
+#26 [api production-deps 1/2] COPY package.json package-lock.json ./
+#26 CACHED
+
+#27 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#27 CACHED
+
+#28 [api runtime 2/4] COPY --from=production-deps /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [api runtime 3/4] COPY --from=build /app/dist ./dist
+#29 DONE 0.0s
+
+#30 [api runtime 4/4] COPY package.json ./
+#30 DONE 0.0s
+
+#31 [api] exporting to image
+#31 exporting layers 0.0s done
+#31 exporting manifest sha256:61116fda9ba6cb392a25618fb2668f358d48365639f77e4164b3896c30e529f3 done
+#31 exporting config sha256:c9c0855b6f8ed634cec0b900ffc37a30653e7679817e9dd5c280f985751720b7 done
+#31 exporting attestation manifest sha256:47413bbaa9d64c72c7c50c537c384c36e05587070ee3c9f2edfdcf356e9c4c0e done
+#31 exporting manifest list sha256:7863854e44b6047f3d6120e83eadb0808d1e5dee1573ef76e665227e8fad522e
+#31 exporting manifest list sha256:7863854e44b6047f3d6120e83eadb0808d1e5dee1573ef76e665227e8fad522e done
+#31 naming to docker.io/library/task10-s1-20261126132905-00dc15:runtime done
+#31 unpacking to docker.io/library/task10-s1-20261126132905-00dc15:runtime 0.0s done
+#31 DONE 0.1s
+
+#32 [api] resolving provenance for metadata file
+ Service api  Built
+#32 DONE 0.0s
+ Network task10-s1-20261126132905-00dc15_default  Creating
+ Network task10-s1-20261126132905-00dc15_default  Created
+ Volume "task10-s1-20261126132905-00dc15_publisher_state"  Creating
+ Volume "task10-s1-20261126132905-00dc15_publisher_state"  Created
+ Volume "task10-s1-20261126132905-00dc15_postgres_data"  Creating
+ Volume "task10-s1-20261126132905-00dc15_postgres_data"  Created
+ Volume "task10-s1-20261126132905-00dc15_kafka_data"  Creating
+ Volume "task10-s1-20261126132905-00dc15_kafka_data"  Created
+ Volume "task10-s1-20261126132905-00dc15_mongo_data"  Creating
+ Volume "task10-s1-20261126132905-00dc15_mongo_data"  Created
+ Container task10-s1-20261126132905-00dc15-redis-1  Creating
+ Container task10-s1-20261126132905-00dc15-kafka-1  Creating
+ Container task10-s1-20261126132905-00dc15-mongo-1  Creating
+ Container task10-s1-20261126132905-00dc15-postgres-1  Creating
+ Container task10-s1-20261126132905-00dc15-mongo-1  Created
+ Container task10-s1-20261126132905-00dc15-kafka-1  Created
+ Container task10-s1-20261126132905-00dc15-redis-1  Created
+ Container task10-s1-20261126132905-00dc15-postgres-1  Created
+ Container task10-s1-20261126132905-00dc15-migrate-1  Creating
+ Container task10-s1-20261126132905-00dc15-migrate-1  Created
+ Container task10-s1-20261126132905-00dc15-api-1  Creating
+ Container task10-s1-20261126132905-00dc15-publisher-1  Creating
+ Container task10-s1-20261126132905-00dc15-analytics-1  Creating
+ Container task10-s1-20261126132905-00dc15-notifications-1  Creating
+ Container task10-s1-20261126132905-00dc15-publisher-1  Created
+ Container task10-s1-20261126132905-00dc15-api-1  Created
+ Container task10-s1-20261126132905-00dc15-notifications-1  Created
+ Container task10-s1-20261126132905-00dc15-analytics-1  Created
+ Container task10-s1-20261126132905-00dc15-postgres-1  Starting
+ Container task10-s1-20261126132905-00dc15-kafka-1  Starting
+ Container task10-s1-20261126132905-00dc15-mongo-1  Starting
+ Container task10-s1-20261126132905-00dc15-redis-1  Starting
+ Container task10-s1-20261126132905-00dc15-kafka-1  Started
+ Container task10-s1-20261126132905-00dc15-redis-1  Started
+ Container task10-s1-20261126132905-00dc15-mongo-1  Started
+ Container task10-s1-20261126132905-00dc15-postgres-1  Started
+ Container task10-s1-20261126132905-00dc15-postgres-1  Waiting
+ Container task10-s1-20261126132905-00dc15-postgres-1  Healthy
+ Container task10-s1-20261126132905-00dc15-migrate-1  Starting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Started
+ Container task10-s1-20261126132905-00dc15-migrate-1  Waiting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Waiting
+ Container task10-s1-20261126132905-00dc15-redis-1  Waiting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Waiting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Waiting
+ Container task10-s1-20261126132905-00dc15-redis-1  Healthy
+ Container task10-s1-20261126132905-00dc15-migrate-1  Exited
+ Container task10-s1-20261126132905-00dc15-analytics-1  Starting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Exited
+ Container task10-s1-20261126132905-00dc15-api-1  Starting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Exited
+ Container task10-s1-20261126132905-00dc15-publisher-1  Starting
+ Container task10-s1-20261126132905-00dc15-migrate-1  Exited
+ Container task10-s1-20261126132905-00dc15-notifications-1  Starting
+ Container task10-s1-20261126132905-00dc15-notifications-1  Started
+ Container task10-s1-20261126132905-00dc15-analytics-1  Started
+ Container task10-s1-20261126132905-00dc15-publisher-1  Started
+ Container task10-s1-20261126132905-00dc15-api-1  Started
+FIRST GET /health -> 200: {"elapsedSeconds": 38.37, "atUTC": "2026-11-26T13:29:45.472253+00:00", "body": "{\"status\":\"ready\"}"}
+HTTP poll at 38.371 s: 200 {"status":"ready"}
+docker compose up exit=0; completion elapsedSeconds=38.372
+$ docker compose ps -a
+NAME                                              IMAGE                                                                                        COMMAND                  SERVICE         CREATED         STATUS                                     PORTS
+task10-s1-20261126132905-00dc15-analytics-1       task10-s1-20261126132905-00dc15:runtime                                                      "docker-entrypoint.s…"   analytics       8 seconds ago   Up Less than a second                      
+task10-s1-20261126132905-00dc15-api-1             task10-s1-20261126132905-00dc15:runtime                                                      "docker-entrypoint.s…"   api             8 seconds ago   Up Less than a second (health: starting)   127.0.0.1:3000->3000/tcp
+task10-s1-20261126132905-00dc15-kafka-1           apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed   "/__cacert_entrypoin…"   kafka           8 seconds ago   Up 7 seconds (healthy)                     127.0.0.1:9092->9092/tcp
+task10-s1-20261126132905-00dc15-migrate-1         task10-s1-20261126132905-00dc15:migrate                                                      "docker-entrypoint.s…"   migrate         8 seconds ago   Exited (0) Less than a second ago          
+task10-s1-20261126132905-00dc15-mongo-1           mongo:8@sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db              "docker-entrypoint.s…"   mongo           8 seconds ago   Up 7 seconds (healthy)                     127.0.0.1:27017->27017/tcp
+task10-s1-20261126132905-00dc15-notifications-1   task10-s1-20261126132905-00dc15:runtime                                                      "docker-entrypoint.s…"   notifications   8 seconds ago   Up Less than a second                      
+task10-s1-20261126132905-00dc15-postgres-1        postgres:16@sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c          "docker-entrypoint.s…"   postgres        8 seconds ago   Up 7 seconds (healthy)                     127.0.0.1:5432->5432/tcp
+task10-s1-20261126132905-00dc15-publisher-1       task10-s1-20261126132905-00dc15:runtime                                                      "docker-entrypoint.s…"   publisher       8 seconds ago   Up Less than a second                      
+task10-s1-20261126132905-00dc15-redis-1           redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf       "docker-entrypoint.s…"   redis           8 seconds ago   Up 7 seconds (healthy)                     127.0.0.1:6379->6379/tcp
+EXIT 0
+$ docker compose ps -a -q migrate
+75401016cc9d8470d7775b21e05b517349c44597b98a6c86037fd75da8b569a4
+EXIT 0
+$ docker inspect --format '{{json .State}}' 75401016cc9d8470d7775b21e05b517349c44597b98a6c86037fd75da8b569a4
+{"Status":"exited","Running":false,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":0,"ExitCode":0,"Error":"","StartedAt":"2026-11-26T13:29:43.703350215Z","FinishedAt":"2026-11-26T13:29:44.587721132Z"}
+EXIT 0
+$ docker compose logs --no-color migrate
+migrate-1  | Loaded Prisma config from prisma.config.ts.
+migrate-1  | 
+migrate-1  | Prisma schema loaded from prisma/schema.prisma.
+migrate-1  | Datasource "db": PostgreSQL database "messenger", schema "public" at "postgres:5432"
+migrate-1  | 
+migrate-1  | 11 migrations found in prisma/migrations
+migrate-1  | 
+migrate-1  | Applying migration `20260710131859_init_messenger_schema`
+migrate-1  | Applying migration `20260719115222_add_reactions_and_attachments`
+migrate-1  | Applying migration `20260723091142_add_message_indexes`
+migrate-1  | Applying migration `20260826122820_add_chat_member_last_read_at`
+migrate-1  | Applying migration `20260826140000_add_message_is_read`
+migrate-1  | Applying migration `20260826141000_task6_advanced_indexes`
+migrate-1  | Applying migration `20260828091800_task7_transaction_fields`
+migrate-1  | Applying migration `20261108000000_add_outbox_event`
+migrate-1  | Applying migration `20261108010000_chat_event_order`
+migrate-1  | Applying migration `20261124000000_outbox_replay_range`
+migrate-1  | Applying migration `20261124010000_outbox_source_created_at`
+migrate-1  | 
+migrate-1  | The following migration(s) have been applied:
+migrate-1  | 
+migrate-1  | migrations/
+migrate-1  |   └─ 20260710131859_init_messenger_schema/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260719115222_add_reactions_and_attachments/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260723091142_add_message_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826122820_add_chat_member_last_read_at/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826140000_add_message_is_read/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260826141000_task6_advanced_indexes/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20260828091800_task7_transaction_fields/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108000000_add_outbox_event/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261108010000_chat_event_order/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261124000000_outbox_replay_range/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261124010000_outbox_source_created_at/
+migrate-1  |     └─ migration.sql
+migrate-1  | 
+migrate-1  | All migrations have been successfully applied.
+EXIT 0
+$ docker compose exec -T postgres psql -U messenger -d messenger -At -c 'SELECT migration_name, finished_at IS NOT NULL AS finished, rolled_back_at IS NULL AS not_rolled_back FROM "_prisma_migrations" ORDER BY migration_name;'
+20260710131859_init_messenger_schema|t|t
+20260719115222_add_reactions_and_attachments|t|t
+20260723091142_add_message_indexes|t|t
+20260826122820_add_chat_member_last_read_at|t|t
+20260826140000_add_message_is_read|t|t
+20260826141000_task6_advanced_indexes|t|t
+20260828091800_task7_transaction_fields|t|t
+20261108000000_add_outbox_event|t|t
+20261108010000_chat_event_order|t|t
+20261124000000_outbox_replay_range|t|t
+20261124010000_outbox_source_created_at|t|t
+EXIT 0
+Applied migrations match all 11 migration directories in the tested commit; no manual migration command executed.
+$ docker compose logs --no-color --tail 45 api publisher analytics notifications
+notifications-1  | {"level":"INFO","timestamp":"2026-11-26T13:29:45.174Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"messenger-notifications"}
+analytics-1      | {"level":"INFO","timestamp":"2026-11-26T13:29:45.139Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"messenger-analytics"}
+analytics-1      | {"level":"ERROR","timestamp":"2026-11-26T13:29:45.144Z","logger":"kafkajs","message":"[Connection] Response GroupCoordinator(key: 10, version: 2)","broker":"kafka:29092","clientId":"messenger-outbox","error":"The group coordinator is not available","correlationId":2,"size":55}
+analytics-1      | {"level":"ERROR","timestamp":"2026-11-26T13:29:45.145Z","logger":"kafkajs","message":"[Consumer] Crash: KafkaJSGroupCoordinatorNotFound: Failed to find group coordinator","groupId":"messenger-analytics","stack":"KafkaJSGroupCoordinatorNotFound: Failed to find group coordinator\n    at Cluster.findGroupCoordinatorMetadata (/app/node_modules/kafkajs/src/cluster/index.js:420:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async /app/node_modules/kafkajs/src/cluster/index.js:346:33\n    at async [private:ConsumerGroup:join] (/app/node_modules/kafkajs/src/consumer/consumerGroup.js:167:24)\n    at async /app/node_modules/kafkajs/src/consumer/consumerGroup.js:335:9\n    at async Runner.start (/app/node_modules/kafkajs/src/consumer/runner.js:84:7)\n    at async start (/app/node_modules/kafkajs/src/consumer/index.js:243:7)\n    at async Object.run (/app/node_modules/kafkajs/src/consumer/index.js:304:5)\n    at async consumeMessageSent (file:///app/dist/src/kafka/consume-message-sent.js:50:13)\n    at async file:///app/dist/src/kafka/run-consumer.js:18:5"}
+analytics-1      | {"level":"INFO","timestamp":"2026-11-26T13:29:45.145Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"messenger-analytics"}
+analytics-1      | Kafka consumer crashed messenger-analytics KafkaJSGroupCoordinatorNotFound: Failed to find group coordinator
+analytics-1      |     at Cluster.findGroupCoordinatorMetadata (/app/node_modules/kafkajs/src/cluster/index.js:420:11)
+analytics-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+analytics-1      |     at async /app/node_modules/kafkajs/src/cluster/index.js:346:33
+analytics-1      |     at async [private:ConsumerGroup:join] (/app/node_modules/kafkajs/src/consumer/consumerGroup.js:167:24)
+analytics-1      |     at async /app/node_modules/kafkajs/src/consumer/consumerGroup.js:335:9
+analytics-1      |     at async Runner.start (/app/node_modules/kafkajs/src/consumer/runner.js:84:7)
+analytics-1      |     at async start (/app/node_modules/kafkajs/src/consumer/index.js:243:7)
+analytics-1      |     at async Object.run (/app/node_modules/kafkajs/src/consumer/index.js:304:5)
+analytics-1      |     at async consumeMessageSent (file:///app/dist/src/kafka/consume-message-sent.js:50:13)
+analytics-1      |     at async file:///app/dist/src/kafka/run-consumer.js:18:5 {
+analytics-1      |   retriable: false,
+analytics-1      |   helpUrl: undefined,
+analytics-1      |   [cause]: undefined
+analytics-1      | }
+analytics-1      | {"level":"INFO","timestamp":"2026-11-26T13:29:45.146Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"messenger-analytics"}
+api-1            | HTTP listening on port 3000
+EXIT 0
+S1 PASS: clean committed source, no .env, one-command startup, HTTP 200 after 38.37 seconds (includes image build; shared cached layers/base images retained), migrate exit 0, all migrations applied.
+Post-test cleanup: only this test project containers/volumes and its two named application image tags.
+$ docker compose down --volumes --remove-orphans
+ Container task10-s1-20261126132905-00dc15-mongo-1  Stopping
+ Container task10-s1-20261126132905-00dc15-publisher-1  Stopping
+ Container task10-s1-20261126132905-00dc15-api-1  Stopping
+ Container task10-s1-20261126132905-00dc15-analytics-1  Stopping
+ Container task10-s1-20261126132905-00dc15-notifications-1  Stopping
+ Container task10-s1-20261126132905-00dc15-kafka-1  Stopping
+ Container task10-s1-20261126132905-00dc15-publisher-1  Stopped
+ Container task10-s1-20261126132905-00dc15-publisher-1  Removing
+ Container task10-s1-20261126132905-00dc15-api-1  Stopped
+ Container task10-s1-20261126132905-00dc15-api-1  Removing
+ Container task10-s1-20261126132905-00dc15-publisher-1  Removed
+ Container task10-s1-20261126132905-00dc15-api-1  Removed
+ Container task10-s1-20261126132905-00dc15-redis-1  Stopping
+ Container task10-s1-20261126132905-00dc15-mongo-1  Stopped
+ Container task10-s1-20261126132905-00dc15-mongo-1  Removing
+ Container task10-s1-20261126132905-00dc15-mongo-1  Removed
+ Container task10-s1-20261126132905-00dc15-redis-1  Stopped
+ Container task10-s1-20261126132905-00dc15-redis-1  Removing
+ Container task10-s1-20261126132905-00dc15-redis-1  Removed
+ Container task10-s1-20261126132905-00dc15-analytics-1  Stopped
+ Container task10-s1-20261126132905-00dc15-analytics-1  Removing
+ Container task10-s1-20261126132905-00dc15-analytics-1  Removed
+ Container task10-s1-20261126132905-00dc15-kafka-1  Stopped
+ Container task10-s1-20261126132905-00dc15-kafka-1  Removing
+ Container task10-s1-20261126132905-00dc15-kafka-1  Removed
+ Container task10-s1-20261126132905-00dc15-notifications-1  Stopped
+ Container task10-s1-20261126132905-00dc15-notifications-1  Removing
+ Container task10-s1-20261126132905-00dc15-notifications-1  Removed
+ Container task10-s1-20261126132905-00dc15-migrate-1  Stopping
+ Container task10-s1-20261126132905-00dc15-migrate-1  Stopped
+ Container task10-s1-20261126132905-00dc15-migrate-1  Removing
+ Container task10-s1-20261126132905-00dc15-migrate-1  Removed
+ Container task10-s1-20261126132905-00dc15-postgres-1  Stopping
+ Container task10-s1-20261126132905-00dc15-postgres-1  Stopped
+ Container task10-s1-20261126132905-00dc15-postgres-1  Removing
+ Container task10-s1-20261126132905-00dc15-postgres-1  Removed
+ Volume task10-s1-20261126132905-00dc15_mongo_data  Removing
+ Volume task10-s1-20261126132905-00dc15_publisher_state  Removing
+ Volume task10-s1-20261126132905-00dc15_postgres_data  Removing
+ Volume task10-s1-20261126132905-00dc15_kafka_data  Removing
+ Network task10-s1-20261126132905-00dc15_default  Removing
+ Volume task10-s1-20261126132905-00dc15_mongo_data  Removed
+ Volume task10-s1-20261126132905-00dc15_postgres_data  Removed
+ Volume task10-s1-20261126132905-00dc15_publisher_state  Removed
+ Volume task10-s1-20261126132905-00dc15_kafka_data  Removed
+ Network task10-s1-20261126132905-00dc15_default  Removed
+EXIT 0
+$ docker image rm task10-s1-20261126132905-00dc15:runtime
+Untagged: task10-s1-20261126132905-00dc15:runtime
+Deleted: sha256:7863854e44b6047f3d6120e83eadb0808d1e5dee1573ef76e665227e8fad522e
+EXIT 0
+$ docker image rm task10-s1-20261126132905-00dc15:migrate
+Untagged: task10-s1-20261126132905-00dc15:migrate
+Deleted: sha256:f2b6aac53e7d04f3d27b860c9680b2d4e17c1b68e3d96c5f7431fcca1ae962fe
+EXIT 0
+$ docker ps -aq --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+$ docker volume ls -q --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+Restoring exact primary container IDs via docker start; no recreation, migration or image build.
+$ docker start eaeb1e82e99d caa3dc319cf8 f1bbbe57250a 628581aff235 d8d46fe666c5 dcc022b08fff aad13c0007eb d6551548d9ae
+eaeb1e82e99d
+caa3dc319cf8
+f1bbbe57250a
+628581aff235
+d8d46fe666c5
+dcc022b08fff
+aad13c0007eb
+d6551548d9ae
+EXIT 0
+Post-restore verification note: the first comparison raised AssertionError because Docker reordered Kafka Mounts array entries. No container/image/volume identity changed. Comparing mount sets instead of array order below. S1 startup/migration checks were already successful; no startup rerun or manual setup performed.
+Primary restore verified (order-independent mounts): [{"health": null, "id": "628581aff2352f69a6b4dde8991874fb629f670202a335c965391881007ef5ae", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-analytics-1", "restartCount": 0, "status": "running"}, {"health": "healthy", "id": "aad13c0007eb8bb8e2c7b1e8d8d1b2bc5cfa721ae132d71b38198109080f1ce9", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-mongo-1", "restartCount": 0, "status": "running"}, {"health": null, "id": "caa3dc319cf81332b1d5d9283dfe128594e6ded9fbdb060a813dc56bb61640c3", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-publisher-1", "restartCount": 0, "status": "running"}, {"health": "healthy", "id": "d6551548d9ae95539c8a9073a3290e7a11cb5e71d308bb6a33d62d0c1712ba66", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-kafka-1", "restartCount": 0, "status": "running"}, {"health": "healthy", "id": "d8d46fe666c56322c764448c0a0603fd0b92380947c8cde2ac3fc43fe69fd14d", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-postgres-1", "restartCount": 0, "status": "running"}, {"health": "healthy", "id": "dcc022b08fffa4c6aabe200e839b504c98b75a653a5f4198adc89ba59dcf9d84", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-redis-1", "restartCount": 0, "status": "running"}, {"health": null, "id": "eaeb1e82e99db090a36bc78da42e77d807034c1b8f2d3763df12aa818dd6cf24", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-notifications-2", "restartCount": 0, "status": "running"}, {"health": "healthy", "id": "f1bbbe57250aae3fa9f2268cc9a0112c2f6c080030051d3a796ff38357177846", "imageUnchanged": true, "mountsUnchanged": true, "name": "/node-nest-api-1", "restartCount": 0, "status": "running"}]
+$ docker exec node-nest-postgres-1 psql -U messenger -d messenger -At -c 'SELECT '"'"'Message'"'"', count(*) FROM "Message" UNION ALL SELECT '"'"'OutboxEvent'"'"', count(*) FROM "OutboxEvent";'
+Message|728
+OutboxEvent|728
+EXIT 0
+$ docker ps --filter label=com.docker.compose.project=node-nest --format '{{.Names}} {{.Status}}'
+node-nest-notifications-2 Up 47 seconds
+node-nest-publisher-1 Up 47 seconds
+node-nest-api-1 Up 47 seconds (healthy)
+node-nest-analytics-1 Up 47 seconds
+node-nest-postgres-1 Up 47 seconds (healthy)
+node-nest-redis-1 Up 47 seconds (healthy)
+node-nest-mongo-1 Up 47 seconds (healthy)
+node-nest-kafka-1 Up 46 seconds (healthy)
+EXIT 0
+GET http://127.0.0.1:3000/health -> 200 {"status":"ready"}
+$ docker ps -aq --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+$ docker volume ls -q --filter label=com.docker.compose.project=task10-s1-20261126132905-00dc15
+EXIT 0
+Verified test image tag absent: task10-s1-20261126132905-00dc15:runtime
+Verified test image tag absent: task10-s1-20261126132905-00dc15:migrate
+Verified byte-for-byte: all previously tracked evidence, including S1.txt, unchanged.
+Removed temporary clean copy. Final result: S1 PASS; main stack restored; no test containers, volumes or image tags remain; no commit/push.
