@@ -1,0 +1,43 @@
+Task10: ready index and limited load measurements — 2026-11-26
+Measured implementation: HEAD689b377a468395ad9167ff85092c9dc3c8ba0de6 plus one-line ready index change.
+New index: {status:1,nextAttemptAt:1,_id:1,leaseUntil:1}; normal initializer retains old index, creates new named status_1_nextAttemptAt_1__id_1_leaseUntil_1. No predecessor/lease/write/sent algorithm change.
+
+Commands actually used (diagnostic scripts/logs are LOCAL ONLY, intentionally omitted from delivery; these are historical commands, not runnable instructions for a clean clone):
+npm run build
+JOB_DIAGNOSTIC_SCRIPT=notification-jobs-index-check.mjs python3 scripts/task-10/profile-notification-jobs.py
+python3 scripts/task-10/profile-notification-jobs.py
+python3 scripts/task-10/task10-load-index.py
+NOTIFICATION_REPLICAS=2 python3 scripts/task-10/task10-notification-replicas.py
+NOTIFICATION_REPLICAS=4 python3 scripts/task-10/task10-notification-replicas.py
+Harness commands: docker compose -f docker-compose.yml -f load-limits.json up -d --build [--scale notifications=N]; node generator/probe; docker compose ... down -v --rmi local for its unique test project only.
+
+Setup: own clean project copy without .env, unique Compose name/network/volumes/images, own ports13000/15432/16379/17017/19092. Primary stack and volumes unchanged. Test resources removed after each run.
+All runtime services, generator and probe share cpuset0-3, no individual CPU quotas; main stack also running, CPU not exclusive. Assigned memory caps1/2/4 replicas:6.75/7/7.75GiB; startup migrate separate. Guards420s work,120s drain,2GiB disk growth,20GiB host free,3.5GiB monitored RAM. Polling is not a hard cap between samples.
+Offered load:500 requests/s for30s,15000 planned,20 chats,2 offline recipients,40 pairs,256-byte text,max2048 inflight. Replica1 random chat keys;2/4 deterministic identical keys. Not a controlled identical-key1vs2vs4 capacity benchmark.
+
+Observed HTTP results:
+replicas | planned | sent | skipped | HTTP201 | HTTP500 | network errors | actual201/s | p95ms | p99ms
+1 |15000|15000|0|15000|0|0|499.724|2484.88|2590.92
+2 |15000|15000|0|11732|3268|0|367.487|4116.32|4501.72
+4 |15000|14885|115|11159|3726|0|346.277|5243.61|5627.20
+Actual201/s includes HTTP completion time; not exactly the30s issue window. 4 replicas hit2048 inflight: INDETERMINATE FOR SERVICE LIMIT.
+
+Flow samples: jobs created/completed per second are delta counts over sampled interval inside feed, not isolated worker throughput. Backlog is observed maximum pending jobs. Drain measured after generator completion through key reconciliation/offset catch-up.
+replicas | sample seconds | created jobs/s | completed jobs/s | max pending jobs | drain seconds | final sent jobs | lease collisions/attempts
+1 |29.015|346.924|218.335|13576|41.782|30000|not instrumented
+2 |29.967|600.661|215.237|14903|31.546|23464|295/23759 (1.24%)
+4 |29.020|564.369|222.640|12983|27.648|22318|842/23160 (3.64%)
+Lease collision = conditional claim returned null; lostLease0 in2/4. Test-only observer returned original driver results. Topic3 partitions means at most3 partition readers with4 group members; all4 run durable-job loops.
+
+Validation: full accepted messageId sets match PostgreSQL Message/Outbox and Mongo events; notification keys/counts match2 recipients each. All accepted jobs sent, duplicates0. 2/4: all40 pair sequences contiguous, completion order violations0. Retry/order regression ordinary->!fail->ordinary plus independent chat passed; same pair waits for predecessor terminal failure, independent chat completes earlier. Eight duplicate event deliveries leave events/jobs/notifications unchanged. Existing S7 literal ambiguity remains.
+Index upgrade on reconstructed30000-job backlog: entire BSON count/hash unchanged before/after; repeated initializer safe; old ready index retained. New explain uses compound index without blocking SORT (101 examined vs29999 old-path documents). Not an experiment on the removed original load DB.
+2/4 actual API error: Prisma P2028, Transaction API error: Unable to start a transaction in the given time. Different accepted volumes preclude ranking by drain alone; neither configuration is recommended under shared4CPU budget.
+
+Conclusion: one Notifications by default. About500 HTTP201/s confirmed ONLY in30-second one-replica run; notifications accumulated and caught up afterwards. Full15-minute500HTTP201/s and sustained1000 notifications/s NOT confirmed. No15-minute peak run. No new load performed for packaging.
+
+Source provenance: following originals preserved locally, not shipped; paths relative to docs/task-10-evidence. Hashes allow local verification; clean clone intentionally lacks diagnostic scripts and raw traces.
+notification-jobs-index-check-20261126T153300Z.txt | bytes=28995 | sha256=ef3e05d91258a4cbc031d67c16fd669d58e20667898e7c0684e468cb77347210
+notification-jobs-profile-20261126T151958Z.txt | bytes=476987 | sha256=6bbc5b23ca0fce604dd440609b5a43c28790868bfdc5783971bdd101713d34a3
+load-index-4cpu30s-20261126T153500Z.txt | bytes=9044270 | sha256=3cea18c924098b92b875c132322eee8df8b01eb5a4a7cb9678c4dca08c0c08b0
+notification-replicas2-4cpu30s-20261126T155006Z.txt | bytes=691252 | sha256=476466952c537312251bfe9f0d2c28c3d8138ef94ea458136860de91acf80cd6
+notification-replicas4-4cpu30s-20261126T155240Z.txt | bytes=730133 | sha256=3eb85ef9cdfa42214f20148391c3f743ec6e0950e8dee5c5e3439084625534da

@@ -65,7 +65,7 @@ export async function notificationJobs() {
   });
   indexes ??= Promise.all([
     jobs.createIndex({ messageId: 1, userId: 1 }, { unique: true }),
-    jobs.createIndex({ status: 1, nextAttemptAt: 1, leaseUntil: 1 }),
+    jobs.createIndex({ status: 1, nextAttemptAt: 1, _id: 1, leaseUntil: 1 }),
     jobs.createIndex({ chatId: 1, userId: 1, status: 1, sequence: 1, _id: 1 }),
   ])
     .then(() => undefined)
