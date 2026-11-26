@@ -368,6 +368,7 @@ if __name__=="__main__":
     labels=subprocess.check_output(COMPOSE+["ps","-aq"],text=True,env=ENV).split()
     if not labels:
         raise SystemExit("Dedicated acceptance project must already be initialized")
+    had_failures = False
     for number in map(int,sys.argv[1:]):
         SEEN.clear()
         with (DIRECTORY/f"S{number}.txt").open("w") as LOG:
@@ -377,7 +378,9 @@ if __name__=="__main__":
                 say("PASS")
                 print(f"S{number} PASS",flush=True)
             except Exception as error:
+                had_failures = True
                 import traceback
                 say(traceback.format_exc())
                 say("FAIL:",repr(error))
                 print(f"S{number} FAIL: {error!r}",flush=True)
+    raise SystemExit(1 if had_failures else 0)
