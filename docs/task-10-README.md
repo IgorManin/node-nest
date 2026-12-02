@@ -1210,3 +1210,9 @@ SQL, concurrent checkout, Publisher и Replay.
 Анализаторы принимают исходный JSONL и локальные gzip-трассы; `*-review.json`
 служит читаемым Git-протоколом, не заменяет входной raw-файл анализатора. Для
 повторного анализа нужны сохранённые локальные raw либо новый прогон.
+
+## Бонус — InfraAgents
+
+В шаблоне Dockerfile я оставил TypeScript и Prisma CLI на этапе сборки, а в готовом образе сохранил Prisma Client для запросов к базе данных. API запускается от пользователя `node` с обычными правами, и Docker-тест подтверждает, что `/health` отвечает успешно и Prisma выполняет SQL-запрос.
+
+[Изменение шаблона и Docker-тест](https://github.com/IgorManin/InfraAgents/commit/e78a0c27f2a1a35afe884bfb888918e712bb035b)
