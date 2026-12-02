@@ -1,0 +1,456 @@
+{
+  "run": "load-15min-20261202T132605Z",
+  "baseline": "122105Z",
+  "evidence": "/Users/igormanin/WebstormProjects/node-nest/docs/task-10-evidence/load-15min-20261202T132605Z.txt",
+  "fullWindows": 179,
+  "interval": [
+    "2026-12-02T13:26:42.358Z",
+    "2026-12-02T13:41:37.454Z"
+  ],
+  "seconds": 895.096,
+  "counters": {
+    "handled": 198789,
+    "handleMs": 631694.9334019873,
+    "commits": 198789,
+    "commitMs": 241317.19829498508,
+    "retries": 0
+  },
+  "eventsPerSecond": 222.0867929250047,
+  "baselineEventsPerSecond": 238.582128,
+  "speedChangePercent": -6.913902232859337,
+  "handleMsPerHandled": 3.1777157357901458,
+  "batch": {
+    "reads": 6275,
+    "events": 198792,
+    "uniqueIds": 198792,
+    "prepareCalls": 6275,
+    "prepareMs": 11177.216491998202,
+    "failures": 0
+  },
+  "eventsPerRead": 31.68,
+  "prepareMsPerHandled": 0.056226534124112514,
+  "handlePlusPrepareMsPerHandled": 3.2339422699142584,
+  "operations": {
+    "planFind": {
+      "calls": 0,
+      "sumMs": 0,
+      "msPerCall": null,
+      "msPerHandled": 0.0
+    },
+    "planBatchFind": {
+      "calls": 6275,
+      "sumMs": 11052.22358700031,
+      "msPerCall": 1.761310531792878,
+      "msPerHandled": 0.05559776238625029
+    },
+    "presence": {
+      "calls": 198789,
+      "sumMs": 104871.12722097085,
+      "msPerCall": 0.5275499510585135,
+      "msPerHandled": 0.5275499510585135
+    },
+    "planUpsert": {
+      "calls": 198790,
+      "sumMs": 228165.15288799032,
+      "msPerCall": 1.1477697715578767,
+      "msPerHandled": 1.1477755453671497
+    },
+    "enqueue": {
+      "calls": 198789,
+      "sumMs": 293388.9891000123,
+      "msPerCall": 1.4758814074220017,
+      "msPerHandled": 1.4758814074220017
+    }
+  },
+  "http": {
+    "planned": 450000,
+    "dispatched": 450000,
+    "skipped": 0,
+    "accepted": 450000,
+    "acceptedWithinWindow": 449935,
+    "statuses": {
+      "201": 450000
+    },
+    "wallBegan": "2026-12-02T13:26:38.976Z",
+    "seconds": 900
+  },
+  "httpErrorCount": 0,
+  "lagAtLastFeedSample": {
+    "at": "2026-12-02T13:41:38.509054+00:00",
+    "secondsBeforeFeedEnd": 0.466946,
+    "lag": 250527
+  },
+  "baselineLagAtLastFeedSample": {
+    "at": "2026-12-02T12:36:35.977756+00:00",
+    "secondsBeforeFeedEnd": 0.489244,
+    "lag": 232004
+  },
+  "drainSeconds": 682.657,
+  "baselineDrainSeconds": 663.477,
+  "reconciliation": {
+    "messages": {
+      "count": 450000,
+      "unique": 450000,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "outbox": {
+      "count": 450000,
+      "unique": 450000,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "events": {
+      "count": 450000,
+      "unique": 450000,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "notifications": {
+      "count": 900000,
+      "unique": 900000,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "jobPairs": {
+      "count": 900000,
+      "unique": 900000,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "pendingOutbox": 0,
+    "jobs": [
+      {
+        "_id": "sent",
+        "count": 900000
+      }
+    ],
+    "acceptedMessagesPresent": true,
+    "unconfirmedCommittedMessages": 0,
+    "unconfirmed": [],
+    "ok": true
+  },
+  "summary": {
+    "at": "2026-12-02T13:53:26.766090+00:00",
+    "elapsed_seconds": 1641.393,
+    "kind": "summary",
+    "failures": [],
+    "publisher_check_only": false,
+    "stage_count": 1,
+    "offered_profile_passed": true,
+    "peak_requirement_passed": true,
+    "peak_test_memory_bytes": 2616660588,
+    "peak_volume_allocated_bytes": 4036587520,
+    "peak_host_free_drop_bytes": 3006783488,
+    "primary_unchanged": true,
+    "retained_volumes_project": "task10-15min-fa5ec7cf22",
+    "service_limit_result": "No generator skips; bounded profile only, not maximum service capacity",
+    "evidence": "docs/task-10-evidence/load-15min-20261202T132605Z.txt",
+    "limitations": "Offered500RPS for900s only; server cpuset0-3, generator cpuset4, flowprobe cpuset5, no per-role CPU quotas, max2048 inflight; peak criterion remains500RPS/900s, lower profiles cannot satisfy it. Flow sampled about1s by separate probe; resources about5-10s, no continuous peak guarantee; no strict byte cap between polls."
+  },
+  "notificationsCaughtUpAfterFeedSeconds": 659.91,
+  "notificationsLagZeroSnapshot": {
+    "at": "2026-12-02T13:52:38.888318+00:00",
+    "observedAt": "2026-12-02T13:52:38.886Z",
+    "lag": 0,
+    "published": 450000,
+    "pendingOutbox": false,
+    "pendingJobs": false
+  },
+  "fullReconciliationAfterFeedSeconds": 694.803559,
+  "restoration": {
+    "at": "2026-12-02T13:53:29.333709+00:00",
+    "who": "controller",
+    "restored": true,
+    "dockerCpus": 10,
+    "load_started": true,
+    "child_returncode": 0,
+    "final": [
+      {
+        "id": "eaeb1e82e99db090a36bc78da42e77d807034c1b8f2d3763df12aa818dd6cf24",
+        "name": "/node-nest-notifications-2",
+        "cpuset": "0-9",
+        "pid": 30167,
+        "started": "2026-11-26T13:29:50.179609843Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "caa3dc319cf81332b1d5d9283dfe128594e6ded9fbdb060a813dc56bb61640c3",
+        "name": "/node-nest-publisher-1",
+        "cpuset": "0-9",
+        "pid": 30232,
+        "started": "2026-11-26T13:29:50.345810094Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "f1bbbe57250aae3fa9f2268cc9a0112c2f6c080030051d3a796ff38357177846",
+        "name": "/node-nest-api-1",
+        "cpuset": "0-9",
+        "pid": 30310,
+        "started": "2026-11-26T13:29:50.456749677Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "628581aff2352f69a6b4dde8991874fb629f670202a335c965391881007ef5ae",
+        "name": "/node-nest-analytics-1",
+        "cpuset": "0-9",
+        "pid": 30380,
+        "started": "2026-11-26T13:29:50.578197594Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "08788dfb0235ff650e809e08640d4e1db778ebbdcdb0bd58196c6e1629270355",
+        "name": "/node-nest-migrate-1",
+        "cpuset": "",
+        "pid": 0,
+        "started": "2026-11-24T16:13:30.740833845Z",
+        "restarts": 0,
+        "running": false
+      },
+      {
+        "id": "d8d46fe666c56322c764448c0a0603fd0b92380947c8cde2ac3fc43fe69fd14d",
+        "name": "/node-nest-postgres-1",
+        "cpuset": "0-9",
+        "pid": 48312,
+        "started": "2026-11-30T11:30:49.6579975Z",
+        "restarts": 1,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "dcc022b08fffa4c6aabe200e839b504c98b75a653a5f4198adc89ba59dcf9d84",
+        "name": "/node-nest-redis-1",
+        "cpuset": "0-9",
+        "pid": 30552,
+        "started": "2026-11-26T13:29:50.80771551Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "aad13c0007eb8bb8e2c7b1e8d8d1b2bc5cfa721ae132d71b38198109080f1ce9",
+        "name": "/node-nest-mongo-1",
+        "cpuset": "0-9",
+        "pid": 30627,
+        "started": "2026-11-26T13:29:50.914110302Z",
+        "restarts": 0,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      },
+      {
+        "id": "d6551548d9ae95539c8a9073a3290e7a11cb5e71d308bb6a33d62d0c1712ba66",
+        "name": "/node-nest-kafka-1",
+        "cpuset": "0-9",
+        "pid": 99772,
+        "started": "2026-11-30T11:39:45.739666221Z",
+        "restarts": 3,
+        "running": true,
+        "effectiveCpuAllowed": "0-9"
+      }
+    ],
+    "migrateUnchanged": true,
+    "identitiesPidsRestartsUnchanged": true
+  },
+  "independentRestoration": {
+    "dockerCpus": 10,
+    "containers": [
+      {
+        "name": "/node-nest-notifications-2",
+        "cpuset": "0-9",
+        "pid": 30167,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-publisher-1",
+        "cpuset": "0-9",
+        "pid": 30232,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-api-1",
+        "cpuset": "0-9",
+        "pid": 30310,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-analytics-1",
+        "cpuset": "0-9",
+        "pid": 30380,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-migrate-1",
+        "cpuset": "",
+        "pid": 0,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-postgres-1",
+        "cpuset": "0-9",
+        "pid": 48312,
+        "restarts": 1
+      },
+      {
+        "name": "/node-nest-redis-1",
+        "cpuset": "0-9",
+        "pid": 30552,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-mongo-1",
+        "cpuset": "0-9",
+        "pid": 30627,
+        "restarts": 0
+      },
+      {
+        "name": "/node-nest-kafka-1",
+        "cpuset": "0-9",
+        "pid": 99772,
+        "restarts": 3
+      }
+    ]
+  },
+  "sourceUnchangedDuringRun": {
+    "checked": 85,
+    "changed": []
+  },
+  "controller": {
+    "work": "/var/folders/w1/g3272tws0vjcq6yljxh68d2w0000gn/T/task10-apicpu900-load-_bmi60s2",
+    "restored": true,
+    "returncode": 0,
+    "load_runs": 1
+  },
+  "placement": {
+    "at": "2026-12-02T13:26:38.080146+00:00",
+    "elapsed_seconds": 32.706,
+    "kind": "budget-verification",
+    "containers": [
+      {
+        "name": "/task10-15min-fa5ec7cf22-flowprobe",
+        "cpuset": "5",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 268435456
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-publisher-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 268435456
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-analytics-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 402653184
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-notifications-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 536870912
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-api-1",
+        "cpuset": "0",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 805306368
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-migrate-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 536870912
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-postgres-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 1073741824
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-redis-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 134217728
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-kafka-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 1610612736
+      },
+      {
+        "name": "/task10-15min-fa5ec7cf22-mongo-1",
+        "cpuset": "1-3",
+        "quota": 0,
+        "nano_cpus": 0,
+        "memory": 1610612736
+      }
+    ],
+    "future_generator_cpuset": "4",
+    "future_generator_memory": 805306368,
+    "aggregate_memory_with_generator": 7516192768,
+    "note": "Server union cpuset0-3 (API 0, others 1-3); generator cpuset4; flowprobe cpuset5. Primary placement is managed and verified by the external restoration guard."
+  },
+  "volumeIsolation": {
+    "at": "2026-12-02T13:26:38.080043+00:00",
+    "elapsed_seconds": 32.706,
+    "kind": "actual-volume-isolation",
+    "test_volumes": [
+      "1b05bf64fba4f56b9be7e16ca02b63a45640d2a0a6b050f64fe8a71e59021beb",
+      "73b240ad91cf7b256357361d9e284567813b080ac9d7128d4d4b4c649a67aa6e",
+      "837c8d8a32bb6c3788d90c514b2621fdfd55b390307a4a5d4e96924683f8284a",
+      "d2560c25d82c6e1839f92620368c69b84d05f4103b405e755c87a00b1dc879fe",
+      "task10-15min-fa5ec7cf22_kafka_data",
+      "task10-15min-fa5ec7cf22_mongo_data",
+      "task10-15min-fa5ec7cf22_postgres_data",
+      "task10-15min-fa5ec7cf22_publisher_state"
+    ],
+    "primary_overlap": []
+  },
+  "change": "Only API CPU0 / other server CPU1-3; application unchanged vs122105Z",
+  "preparationFailure": "132454Z stopped before load (stage_count0), restoration verified; corrected preflight label, only132605Z fed requests.",
+  "replayAssessment": {
+    "freeHostGiB": 109.08479690551758,
+    "eventsAt50PerSecond14Days": 60480000,
+    "historicalOutboxBytesPerRow": 1471.06,
+    "historicalMessageBytesPerRow": 1016.02,
+    "estimatedMessageAndOutboxGiB": 140.0882363319397,
+    "excludes": [
+      "MongoDB",
+      "WAL",
+      "Kafka",
+      "backups",
+      "staging"
+    ],
+    "recommendedNext": "Separate bounded copy of 450000 events with timestamps across14days; dry-run/apply/repeat and exact verification. This tests mechanism, not full60.48million volume or actual14day durability.",
+    "fullVolumeRequires": "Additional disk/resources; do not delete retained evidence or primary data."
+  }
+}

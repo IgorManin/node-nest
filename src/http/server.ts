@@ -1,8 +1,14 @@
 import { onShutdown } from "../shutdown.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { prisma } from "../db/prisma.ts";
+import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
+import { messagePhase, type MessageTrace } from "../services/message-trace.ts";
+import { prisma, databasePool, configureApiDatabasePool } from "../db/prisma.ts";
 import { redis, redisPublisher, redisSubscriber } from "../redis/client.ts";
+import { AdmissionError, AdmissionGate } from "./admission.ts";
 import { sendMessage } from "../services/message.ts";
+
+configureApiDatabasePool();
 
 const maxTextBytes = 4 * 1024;
 // Leave room for JSON escapes and identifiers while bounding request memory.
@@ -86,9 +92,14 @@ async function ready() {
   return database.status === "fulfilled" && cache.status === "fulfilled" && cache.value;
 }
 
+const admissionLimit = Number(process.env.API_ADMISSION_LIMIT ?? "10");
+if (!Number.isSafeInteger(admissionLimit) || admissionLimit < 1) {
+  throw new Error("API_ADMISSION_LIMIT must be a positive safe integer");
+}
+const admission = new AdmissionGate(admissionLimit);
 let shuttingDown = false;
 
-async function handle(request: IncomingMessage, response: ServerResponse) {
+async function handle(request: IncomingMessage, response: ServerResponse, trace: MessageTrace) {
   if (request.method === "GET" && request.url === "/health") {
     const healthy = !shuttingDown && (await ready()) && !shuttingDown;
     respond(response, healthy ? 200 : 503, { status: healthy ? "ready" : "unavailable" });
@@ -109,8 +120,19 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
       respond(response, 503, { error: "Service unavailable" });
       return;
     }
-    const message = await sendMessage(input.chatId, input.senderId, input.text);
-    respond(response, 201, { id: message.id });
+    messagePhase(trace, "api.admission");
+    const abort = new AbortController();
+    const disconnected = () => abort.abort();
+    response.once("close", disconnected);
+    let release: (() => void) | undefined;
+    try {
+      release = await admission.acquire(abort.signal);
+      const message = await sendMessage(input.chatId, input.senderId, input.text, trace);
+      respond(response, 201, { id: message.id });
+    } finally {
+      release?.();
+      response.removeListener("close", disconnected);
+    }
     return;
   }
   request.resume();
@@ -118,15 +140,86 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
 }
 
 const pending = new Set<Promise<void>>();
+const diagnostics = process.env.TASK10_DIAGNOSTICS === "true";
+const poolMonitor = diagnostics
+  ? setInterval(
+      () =>
+        console.log(
+          JSON.stringify({
+            kind: "api-pool",
+            at: new Date(),
+            total: databasePool.totalCount,
+            idle: databasePool.idleCount,
+            waiting: databasePool.waitingCount,
+            pendingHttp: pending.size,
+            admission: admission.stats(),
+          }),
+        ),
+      1000,
+    ).unref()
+  : undefined;
 const server = createServer((request, response) => {
-  const task = handle(request, response)
+  const header = request.headers["x-request-id"];
+  const requestId =
+    typeof header === "string" && /^[a-zA-Z0-9_.:-]{1,128}$/.test(header) ? header : randomUUID();
+  const now = performance.now();
+  const trace: MessageTrace = {
+    requestId,
+    phase: "http.read",
+    started: now,
+    phaseStarted: now,
+    timings: {},
+  };
+  let failure: { name?: string; code?: string; message?: string } | undefined;
+  response.setHeader("X-Request-Id", requestId);
+  const task = handle(request, response, trace)
     .catch((error: unknown) => {
-      console.error("HTTP request failed", error);
-      if (!response.headersSent && !response.destroyed) {
-        respond(response, 500, { error: "Internal server error" });
-      }
+      const e = error as { name?: string; code?: string; message?: string };
+      failure = { name: e.name, code: e.code, message: e.message };
+      if (!diagnostics)
+        console.error(
+          "HTTP request failed",
+          JSON.stringify({
+            requestId,
+            ...failure,
+            phase: trace.phase,
+            messageId: trace.messageId,
+            commitConfirmed: trace.commitConfirmed,
+          }),
+        );
+      if (!response.headersSent && !response.destroyed)
+        respond(response, error instanceof AdmissionError ? 503 : 500, {
+          ...(trace.commitConfirmed
+            ? { error: "Post-commit processing failed", id: trace.messageId, commitConfirmed: true }
+            : {
+                error:
+                  error instanceof AdmissionError ? "Service unavailable" : "Internal server error",
+              }),
+        });
     })
-    .finally(() => pending.delete(task));
+    .finally(() => {
+      const failedPhase = trace.phase;
+      messagePhase(trace, "complete");
+      if (diagnostics && request.method === "POST")
+        console.log(
+          JSON.stringify({
+            kind: "http-trace",
+            at: new Date(),
+            requestId,
+            messageId: trace.messageId,
+            phase: failedPhase,
+            commitConfirmed: trace.commitConfirmed ?? false,
+            commitConfirmedAt: trace.commitConfirmedAt,
+            status: response.statusCode,
+            responseDestroyed: response.destroyed,
+            writableFinished: response.writableFinished,
+            elapsedMs: performance.now() - trace.started,
+            timings: trace.timings,
+            error: failure,
+          }),
+        );
+      pending.delete(task);
+    });
   pending.add(task);
 });
 
@@ -139,6 +232,7 @@ function disconnectRedis() {
 async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
+  clearInterval(poolMonitor);
   const deadline = setTimeout(() => {
     server.closeAllConnections();
     disconnectRedis();

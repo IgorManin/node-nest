@@ -1,0 +1,433 @@
+{"project": "task10-replay-58b3e1912f", "config": {"services": {"postgres": {"image": "postgres:16@sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c", "environment": {"POSTGRES_USER": "messenger", "POSTGRES_PASSWORD": "messenger", "POSTGRES_DB": "task10_replay_boundary"}, "ports": ["127.0.0.1:25432:5432"], "volumes": ["postgres_data:/var/lib/postgresql/data"], "mem_limit": "512m", "cpuset": "0-3", "healthcheck": {"test": ["CMD", "pg_isready", "-U", "messenger", "-d", "task10_replay_boundary"], "interval": "2s", "timeout": "2s", "retries": 30}}, "mongo": {"image": "mongo:8@sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db", "ports": ["127.0.0.1:27018:27017"], "volumes": ["mongo_data:/data/db"], "mem_limit": "768m", "cpuset": "0-3", "healthcheck": {"test": ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok===1?0:1)"], "interval": "2s", "timeout": "3s", "retries": 30}}}, "volumes": {"postgres_data": {}, "mongo_data": {}}}, "environment": {"DATABASE_URL": "postgresql://messenger:messenger@127.0.0.1:25432/task10_replay_boundary?schema=public", "MONGODB_URL": "mongodb://127.0.0.1:27018", "MONGODB_DB": "task10_replay_boundary", "KAFKA_BROKERS": "127.0.0.1:1"}, "host_free": 52180832256}
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json up -d --wait
+ Network task10-replay-58b3e1912f_default  Creating
+ Network task10-replay-58b3e1912f_default  Created
+ Volume "task10-replay-58b3e1912f_mongo_data"  Creating
+ Volume "task10-replay-58b3e1912f_mongo_data"  Created
+ Volume "task10-replay-58b3e1912f_postgres_data"  Creating
+ Volume "task10-replay-58b3e1912f_postgres_data"  Created
+ Container task10-replay-58b3e1912f-mongo-1  Creating
+ Container task10-replay-58b3e1912f-postgres-1  Creating
+ Container task10-replay-58b3e1912f-mongo-1  Created
+ Container task10-replay-58b3e1912f-postgres-1  Created
+ Container task10-replay-58b3e1912f-postgres-1  Starting
+ Container task10-replay-58b3e1912f-mongo-1  Starting
+ Container task10-replay-58b3e1912f-postgres-1  Started
+ Container task10-replay-58b3e1912f-mongo-1  Started
+ Container task10-replay-58b3e1912f-mongo-1  Waiting
+ Container task10-replay-58b3e1912f-postgres-1  Waiting
+ Container task10-replay-58b3e1912f-mongo-1  Healthy
+ Container task10-replay-58b3e1912f-postgres-1  Healthy
+
+EXIT 0
+$ npx prisma migrate deploy
+Datasource "db": PostgreSQL database "task10_replay_boundary", schema "public" at "127.0.0.1:25432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20260710131859_init_messenger_schema`
+Applying migration `20260719115222_add_reactions_and_attachments`
+Applying migration `20260723091142_add_message_indexes`
+Applying migration `20260826122820_add_chat_member_last_read_at`
+Applying migration `20260826140000_add_message_is_read`
+Applying migration `20260826141000_task6_advanced_indexes`
+Applying migration `20260828091800_task7_transaction_fields`
+Applying migration `20261108000000_add_outbox_event`
+Applying migration `20261108010000_chat_event_order`
+Applying migration `20261124000000_outbox_replay_range`
+Applying migration `20261124010000_outbox_source_created_at`
+Applying migration `20261129155000_outbox_pending_legacy_index`
+Applying migration `20261129155800_outbox_pending_heads_index`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260710131859_init_messenger_schema/
+    └─ migration.sql
+  └─ 20260719115222_add_reactions_and_attachments/
+    └─ migration.sql
+  └─ 20260723091142_add_message_indexes/
+    └─ migration.sql
+  └─ 20260826122820_add_chat_member_last_read_at/
+    └─ migration.sql
+  └─ 20260826140000_add_message_is_read/
+    └─ migration.sql
+  └─ 20260826141000_task6_advanced_indexes/
+    └─ migration.sql
+  └─ 20260828091800_task7_transaction_fields/
+    └─ migration.sql
+  └─ 20261108000000_add_outbox_event/
+    └─ migration.sql
+  └─ 20261108010000_chat_event_order/
+    └─ migration.sql
+  └─ 20261124000000_outbox_replay_range/
+    └─ migration.sql
+  └─ 20261124010000_outbox_source_created_at/
+    └─ migration.sql
+  └─ 20261129155000_outbox_pending_legacy_index/
+    └─ migration.sql
+  └─ 20261129155800_outbox_pending_heads_index/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-indexes.ts --apply
+{
+  "database": "task10_replay_boundary",
+  "applied": true,
+  "before": [],
+  "after": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    }
+  ],
+  "missing": []
+}
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-boundary.ts
+{
+  asOf: 2026-11-30T08:09:28.256Z,
+  first: {
+    from: 2026-11-16T08:09:28.256Z,
+    to: 2026-11-16T08:09:28.257Z,
+    asOf: 2026-11-30T08:09:28.256Z
+  },
+  second: {
+    from: 2026-11-16T08:09:28.257Z,
+    to: 2026-11-16T08:09:29.256Z,
+    asOf: 2026-11-30T08:09:28.256Z
+  },
+  source: [
+    {
+      id: 'a635876a-6a73-4028-ba73-b74cdc897952',
+      type: 'message.sent',
+      aggregateId: 'd2074977-80d2-4186-b060-9a88eae15cb1',
+      chatId: '00347f6b-72f7-4441-b3c1-8c082c3c3ea0',
+      chatSequence: 1n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-30T08:09:29.859Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-16T08:09:28.255Z
+    },
+    {
+      id: 'd876e58b-c8bf-469e-95d7-2962f5acd819',
+      type: 'message.sent',
+      aggregateId: '62227c98-8dd9-4f73-abc5-d8808fe520a1',
+      chatId: '00347f6b-72f7-4441-b3c1-8c082c3c3ea0',
+      chatSequence: 4n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-30T08:09:29.931Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-16T08:09:29.256Z
+    },
+    {
+      id: 'fcc8eff8-6be0-4fa7-afdb-cd708fbd4be6',
+      type: 'message.sent',
+      aggregateId: '563ae5d2-99c5-4b19-8305-adf59d7e344e',
+      chatId: '00347f6b-72f7-4441-b3c1-8c082c3c3ea0',
+      chatSequence: 3n,
+      payload: [Object],
+      status: 'PENDING',
+      createdAt: 2026-11-30T08:09:29.903Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-16T08:09:28.257Z
+    },
+    {
+      id: 'fea6fdc3-0f69-44ba-bf73-92b2f8d5e609',
+      type: 'message.sent',
+      aggregateId: '1635d617-6adc-4ef4-b3dd-c6dec130222e',
+      chatId: '00347f6b-72f7-4441-b3c1-8c082c3c3ea0',
+      chatSequence: 2n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-30T08:09:29.886Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-16T08:09:28.256Z
+    }
+  ]
+}
+
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-16T08:09:28.256Z 2026-11-16T08:09:28.257Z --apply --as-of=2026-11-30T08:09:28.256Z
+
+{
+  source: 'outbox',
+  asOf: '2026-11-30T08:09:28.256Z',
+  from: '2026-11-16T08:09:28.256Z',
+  to: '2026-11-16T08:09:28.257Z',
+  records: 1,
+  skipped: 0,
+  verified: 1,
+  applied: true
+}
+
+PASS: fixed asOf: edge-1ms rejected, edge included, edge+1ms next window, upper bound excluded; PENDING included; repeat idempotent; default moving edge rejects stale start; limit fails before apply; all source columns unchanged after Message edit; staging removed; notifications/jobs untouched.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-indexes.ts
+{
+  "database": "task10_replay_boundary",
+  "applied": false,
+  "before": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "messageId": 1
+      },
+      "name": "message_sent_unique",
+      "unique": true,
+      "partialFilterExpression": {
+        "type": "message.sent"
+      }
+    }
+  ],
+  "after": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "messageId": 1
+      },
+      "name": "message_sent_unique",
+      "unique": true,
+      "partialFilterExpression": {
+        "type": "message.sent"
+      }
+    }
+  ],
+  "missing": []
+}
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-publisher-heads.ts
+PASS: 40 candidate chats split 25+15 between concurrent Publishers without overlap; schema rejects NULL-chat sequenced row; earlier other-type row still blocks successor.
+PASS: 20 chats x 3 sequences; ACK error rolls back all 60; concurrent Publisher cannot skip locked heads; each chat publishes 1,2,3; empty batch; legacy barrier and unordered path preserved.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-http-boundaries.ts
+PASS real HTTP admission: queued abort and503 have no Message; active requests still201.
+HTTP listening on port 14301
+{"kind":"http-trace","at":"2026-11-30T08:09:37.019Z","requestId":"boundary500","messageId":"a5dfb908-e0fd-43d5-bbd5-9f4ea031144e","phase":"redis.unread","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.001Z","status":500,"responseDestroyed":false,"writableFinished":true,"elapsedMs":234.719292,"timings":{"http.read":1.25,"api.admission":0.17312499999997044,"postgres.acquire-and-create":148.556625,"postgres.chat":22.5,"postgres.unread":19.928416999999968,"postgres.outbox":16.82233300000007,"postgres.commit-result":7.090041999999926,"postgres.members-after-commit":17.337417000000073,"redis.unread":0.9675409999999829},"error":{"name":"Error","message":"injected after-commit unread failure"}}
+{"kind":"http-trace","at":"2026-11-30T08:09:37.116Z","requestId":"boundaryretry","messageId":"f1dd56f7-50d7-402e-bb66-0ce1a49e9325","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.102Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":56.44916699999999,"timings":{"http.read":0.3875000000000455,"api.admission":0.033249999999952706,"postgres.acquire-and-create":12.94379200000003,"postgres.chat":7.90949999999998,"postgres.unread":7.152458000000024,"postgres.outbox":8.703792000000021,"postgres.commit-result":5.148249999999962,"postgres.members-after-commit":9.983124999999973,"redis.unread":0.022000000000048203,"redis.recent":0.20820800000001327,"redis.invalidate":0.06479200000001129,"redis.publish":2.6882079999999178,"http.respond":1.0747089999999844}}
+{"kind":"api-pool","at":"2026-11-30T08:09:37.731Z","total":1,"idle":1,"waiting":0,"pendingHttp":1,"admission":{"active":1,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:38.147Z","requestId":"boundarytimeout","messageId":"3bed3165-d549-4271-9ff6-438cedab50db","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.143Z","status":201,"responseDestroyed":true,"writableFinished":true,"elapsedMs":1020.7835,"timings":{"http.read":0.2728339999999889,"api.admission":0.0251660000000129,"postgres.acquire-and-create":2.919583999999986,"postgres.chat":1.7405410000000074,"postgres.unread":1.988833999999997,"postgres.outbox":2.03774999999996,"postgres.commit-result":8.254999999999995,"postgres.members-after-commit":1.8709160000000793,"redis.unread":0.007749999999987267,"redis.recent":0.0040840000000343935,"redis.invalidate":0.0013329999999314168,"redis.publish":1001.3407080000001,"http.respond":0.3058340000000044}}
+{"kind":"api-pool","at":"2026-11-30T08:09:38.731Z","total":10,"idle":0,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:39.382Z","requestId":"queuedabort","phase":"api.admission","commitConfirmed":false,"status":200,"responseDestroyed":true,"writableFinished":false,"elapsedMs":99.55224999999973,"timings":{"http.read":0.166374999999789,"api.admission":99.37566700000025},"error":{"name":"Error","code":"API_BUSY","message":"Client disconnected before admission"}}
+{"kind":"api-pool","at":"2026-11-30T08:09:39.732Z","total":10,"idle":10,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:39.812Z","requestId":"hold-0","messageId":"6743caa8-32d3-45dc-8d30-aec3c4162033","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:38.797Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1161.2743340000002,"timings":{"http.read":1.989958999999999,"api.admission":0.44095800000013696,"postgres.acquire-and-create":34.68074999999999,"postgres.chat":16.751124999999774,"postgres.unread":29.165250000000015,"postgres.outbox":31.34354200000007,"postgres.commit-result":31.021416000000045,"postgres.members-after-commit":14.60550000000012,"redis.unread":0.009000000000014552,"redis.recent":0.013374999999996362,"redis.invalidate":0.0016249999998763087,"redis.publish":1000.7922089999997,"http.respond":0.44604100000015023}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.036Z","requestId":"hold-4","messageId":"da244f2b-60e4-4335-b6d2-712e9fa8e376","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.019Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1366.3451250000003,"timings":{"http.read":0.10712499999999636,"api.admission":0.009750000000167347,"postgres.acquire-and-create":237.4904160000001,"postgres.chat":31.020458999999846,"postgres.unread":10.99416599999995,"postgres.outbox":53.20895900000005,"postgres.commit-result":16.974791000000096,"postgres.members-after-commit":14.956124999999702,"redis.unread":0.0126669999999649,"redis.recent":0.007500000000163709,"redis.invalidate":0.0017920000000231084,"redis.publish":1000.8385830000002,"http.respond":0.6942079999998896}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.092Z","requestId":"hold-3","messageId":"8033cda1-4fba-40c7-8b0e-4f48a7a4f4e2","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.085Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1423.672709,"timings":{"http.read":0.21070899999995163,"api.admission":0.16941599999972823,"postgres.acquire-and-create":248.0545000000002,"postgres.chat":101.16474999999991,"postgres.unread":19.701042000000143,"postgres.outbox":28.354917000000114,"postgres.commit-result":18.782207999999628,"postgres.members-after-commit":5.805499999999938,"redis.unread":0.012875000000349246,"redis.recent":0.004249999999956344,"redis.invalidate":0.0016669999999976426,"redis.publish":1001.0607909999999,"http.respond":0.3358339999999771}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.111Z","requestId":"hold-1","messageId":"f725ce24-5e6b-4315-8363-e2d4e5e17c42","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.106Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1450.414166,"timings":{"http.read":0.30504100000007384,"api.admission":0.029166999999688414,"postgres.acquire-and-create":248.83249999999998,"postgres.chat":174.34604200000012,"postgres.unread":6.11483300000009,"postgres.outbox":7.809792000000016,"postgres.commit-result":8.735499999999774,"postgres.members-after-commit":3.206250000000182,"redis.unread":0.007957999999689491,"redis.recent":0.0034580000001369626,"redis.invalidate":0.0019170000000485743,"redis.publish":1000.8034579999999,"http.respond":0.20562500000005457}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.121Z","requestId":"hold-9","messageId":"da7ec35b-64fb-4517-a968-afaa9cb6490b","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.118Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1444.871208,"timings":{"http.read":0.1928330000000642,"api.admission":0.02124999999978172,"postgres.acquire-and-create":242.17929200000026,"postgres.chat":188.04104099999995,"postgres.unread":1.9659999999998945,"postgres.outbox":6.361625000000004,"postgres.commit-result":2.9527499999999236,"postgres.members-after-commit":2.614791999999852,"redis.unread":0.011083000000326138,"redis.recent":0.005208999999922526,"redis.invalidate":0.20283299999982773,"redis.publish":1000.0372080000002,"http.respond":0.2672499999998763}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.134Z","requestId":"hold-6","messageId":"11761be3-f071-4288-8da8-c6cf2ea8a1c6","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.127Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1462.2379999999998,"timings":{"http.read":1.0214169999999285,"api.admission":0.031124999999974534,"postgres.acquire-and-create":259.16433300000017,"postgres.chat":185.67616699999962,"postgres.unread":2.2567080000003443,"postgres.outbox":3.793749999999818,"postgres.commit-result":3.7170000000000982,"postgres.members-after-commit":4.908957999999984,"redis.unread":0.011042000000088592,"redis.recent":0.027916999999888503,"redis.invalidate":0.0019999999999527063,"redis.publish":1001.4278330000002,"http.respond":0.17854199999965203}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.186Z","requestId":"hold-8","messageId":"7f421a75-43eb-4125-8d81-d53e3f78bcee","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.178Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1511.616208,"timings":{"http.read":0.07395799999994779,"api.admission":0.008874999999989086,"postgres.acquire-and-create":276.49966700000004,"postgres.chat":175.14254100000016,"postgres.unread":3.6871249999999236,"postgres.outbox":9.367792000000009,"postgres.commit-result":39.03141699999969,"postgres.members-after-commit":6.659750000000258,"redis.unread":0.02937500000007276,"redis.recent":0.019166000000041095,"redis.invalidate":0.008916999999655673,"redis.publish":1000.706083,"http.respond":0.3702920000000631}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.226Z","requestId":"hold-7","messageId":"573ce537-7b95-482e-a830-99496158dcaf","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.219Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1552.388958,"timings":{"http.read":0.2384580000002643,"api.admission":0.012791999999990367,"postgres.acquire-and-create":225.64712499999996,"postgres.chat":277.82258299999967,"postgres.unread":9.62479200000007,"postgres.outbox":21.201250000000073,"postgres.commit-result":10.809166000000005,"postgres.members-after-commit":6.658500000000004,"redis.unread":0.005000000000109139,"redis.recent":0.003541999999924883,"redis.invalidate":0.0025000000000545697,"redis.publish":1000.029583,"http.respond":0.32762499999989814}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.260Z","requestId":"hold-2","messageId":"198eaf5a-6e2f-4cdd-acb9-f15c536b11ba","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.254Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1597.745167,"timings":{"http.read":0.13579200000003766,"api.admission":0.015666000000237545,"postgres.acquire-and-create":267.0447919999997,"postgres.chat":288.40650000000005,"postgres.unread":8.911125000000084,"postgres.outbox":8.84783299999981,"postgres.commit-result":18.010541999999987,"postgres.members-after-commit":5.00137500000028,"redis.unread":0.005250000000160071,"redis.recent":0.003707999999733147,"redis.invalidate":0.0025000000000545697,"redis.publish":1000.726709,"http.respond":0.6254159999998592}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.272Z","requestId":"hold-5","messageId":"69879bed-e64b-49e8-98db-0e722bcbccfc","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.269Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1602.4757919999997,"timings":{"http.read":0.19333299999971132,"api.admission":0.009833999999955267,"postgres.acquire-and-create":274.1339160000002,"postgres.chat":310.6962920000001,"postgres.unread":3.3923329999997804,"postgres.outbox":6.761917000000267,"postgres.commit-result":3.4539999999997235,"postgres.members-after-commit":2.2940419999999904,"redis.unread":0.006041000000095664,"redis.recent":0.004209000000173546,"redis.invalidate":0.0035410000000410946,"redis.publish":1001.3227499999998,"http.respond":0.19845900000018446}}
+{"kind":"api-pool","at":"2026-11-30T08:09:40.733Z","total":10,"idle":10,"waiting":0,"pendingHttp":11,"admission":{"active":10,"queued":1,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"api-pool","at":"2026-11-30T08:09:41.734Z","total":10,"idle":10,"waiting":0,"pendingHttp":11,"admission":{"active":10,"queued":1,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:42.537Z","requestId":"admission503","phase":"api.admission","commitConfirmed":false,"status":503,"responseDestroyed":false,"writableFinished":true,"elapsedMs":2006.4845000000005,"timings":{"http.read":0.761583000000428,"api.admission":2005.4554170000001},"error":{"name":"Error","code":"API_BUSY","message":"API admission deadline exceeded"}}
+{"kind":"api-pool","at":"2026-11-30T08:09:42.735Z","total":10,"idle":10,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.371Z","requestId":"long-4","messageId":"8b98ab56-801c-4513-aec6-771721ce32d8","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.360Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3082.051958,"timings":{"http.read":0.13083300000016607,"api.admission":0.015208999999686057,"postgres.acquire-and-create":36.10904100000016,"postgres.chat":10.660624999999982,"postgres.unread":9.865124999999807,"postgres.outbox":8.929917000000387,"postgres.commit-result":5.656332999999904,"postgres.members-after-commit":7.544208999999682,"redis.unread":0.007083000000420725,"redis.recent":0.006291999999575637,"redis.invalidate":0.01462500000025102,"redis.publish":3001.614708,"http.respond":1.4643329999998969}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.391Z","requestId":"long-5","messageId":"7caa2b39-14bb-4b69-90fe-b94db9e93609","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.381Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3101.822458,"timings":{"http.read":0.06412499999987631,"api.admission":0.009125000000040018,"postgres.acquire-and-create":43.4010830000002,"postgres.chat":27.980332999999973,"postgres.unread":6.297833999999966,"postgres.outbox":4.371082999999999,"postgres.commit-result":9.803667000000132,"postgres.members-after-commit":7.270915999999943,"redis.unread":0.005124999999679858,"redis.recent":0.011625000000094587,"redis.invalidate":0.007500000000163709,"redis.publish":3001.883,"http.respond":0.7072500000003856}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.419Z","requestId":"long-9","messageId":"df10c8df-9bad-4dd3-8267-9f128394154e","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.415Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3128.94925,"timings":{"http.read":0.05291699999997945,"api.admission":0.020040999999764608,"postgres.acquire-and-create":39.280917000000045,"postgres.chat":48.845124999999825,"postgres.unread":9.477958000000399,"postgres.outbox":19.72387499999968,"postgres.commit-result":8.229458999999679,"postgres.members-after-commit":1.6433750000005602,"redis.unread":0.005290999999488122,"redis.recent":0.0037500000007639755,"redis.invalidate":0.002375000000029104,"redis.publish":3001.0056669999994,"http.respond":0.6488749999998618}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.430Z","requestId":"long-8","messageId":"998fb1b1-3551-4895-9886-3018f354d7e4","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.424Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3140.7854999999995,"timings":{"http.read":0.054416999999830296,"api.admission":0.015041999999994005,"postgres.acquire-and-create":57.88370799999984,"postgres.chat":66.04591699999992,"postgres.unread":3.55475000000024,"postgres.outbox":3.69262499999968,"postgres.commit-result":3.46875,"postgres.members-after-commit":4.399750000000495,"redis.unread":0.014290999999502674,"redis.recent":0.007375000000138243,"redis.invalidate":0.0281249999998181,"redis.publish":3000.9428340000004,"http.respond":0.6670409999996991}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.458Z","requestId":"long-7","messageId":"0d195460-e8d0-4be8-9127-859bd42045b1","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.445Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3168.422083,"timings":{"http.read":0.05024999999977808,"api.admission":0.00687500000003638,"postgres.acquire-and-create":58.93220800000017,"postgres.chat":75.56412499999988,"postgres.unread":10.526208000000224,"postgres.outbox":5.094959000000017,"postgres.commit-result":5.931290999999874,"postgres.members-after-commit":10.683708999999908,"redis.unread":0.012040999999953783,"redis.recent":0.003749999999854481,"redis.invalidate":0.0021669999996447586,"redis.publish":3001.270292,"http.respond":0.33250000000043656}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.474Z","requestId":"long-6","messageId":"9e73563e-37bf-4e92-b89a-970b7df904fe","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.469Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3185.2999170000003,"timings":{"http.read":0.062084000000140804,"api.admission":0.0077079999996385595,"postgres.acquire-and-create":41.87320799999998,"postgres.chat":112.63133400000015,"postgres.unread":8.775166000000354,"postgres.outbox":6.000999999999294,"postgres.commit-result":10.356959000000643,"postgres.members-after-commit":3.858749999999418,"redis.unread":0.021749999999883585,"redis.recent":0.008541000000150234,"redis.invalidate":0.004042000000481494,"redis.publish":3001.372125,"http.respond":0.317417000000205}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.493Z","requestId":"long-3","messageId":"10743a76-56cd-48d0-955c-023042ae48c2","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.486Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3204.6564160000003,"timings":{"http.read":0.19612499999993815,"api.admission":0.0086660000001757,"postgres.acquire-and-create":52.71162499999991,"postgres.chat":125.82466700000032,"postgres.unread":4.206416999999419,"postgres.outbox":3.7889580000000933,"postgres.commit-result":11.237500000000182,"postgres.members-after-commit":5.830292000000554,"redis.unread":0.01716599999963364,"redis.recent":0.004208999999718799,"redis.invalidate":0.002290999999786436,"redis.publish":3000.4920420000008,"http.respond":0.3179999999993015}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.506Z","requestId":"long-2","messageId":"05bed438-7908-4868-b8ca-d5bcb66de845","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.501Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3218.3915829999996,"timings":{"http.read":0.11041599999998652,"api.admission":0.016000000000076398,"postgres.acquire-and-create":60.885084000000006,"postgres.chat":136.12662500000033,"postgres.unread":3.074957999999242,"postgres.outbox":4.62920800000029,"postgres.commit-result":8.551167000000532,"postgres.members-after-commit":2.9082919999991645,"redis.unread":0.00483299999996234,"redis.recent":0.0035420000003796304,"redis.invalidate":0.001833000000260654,"redis.publish":3001.58475,"http.respond":0.483791999999994}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.511Z","requestId":"long-1","messageId":"224063a5-93ae-4ffd-9619-772cebca9c0a","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.508Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3224.3044170000003,"timings":{"http.read":0.3063750000001164,"api.admission":0.014333999999962543,"postgres.acquire-and-create":65.08495799999992,"postgres.chat":148.0157079999999,"postgres.unread":2.6911250000002838,"postgres.outbox":3.1169169999993755,"postgres.commit-result":1.769708000000719,"postgres.members-after-commit":1.9344590000000608,"redis.unread":0.010290999999597261,"redis.recent":0.006709000000228116,"redis.invalidate":0.004957999999533058,"redis.publish":3000.889833,"http.respond":0.40616700000009587}}
+
+{"result":"PASS","postCommit500":{"phase":"redis.unread","id":"a5dfb908-e0fd-43d5-bbd5-9f4ea031144e","clientStatus":500,"clientIdAbsent":true},"repeatCreatesDifferentMessage":"f1dd56f7-50d7-402e-bb66-0ce1a49e9325","timeout":{"id":"3bed3165-d549-4271-9ff6-438cedab50db","client":"TimeoutError","serverTrace":{"kind":"http-trace","at":"2026-11-30T08:09:38.147Z","requestId":"boundarytimeout","messageId":"3bed3165-d549-4271-9ff6-438cedab50db","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.143Z","status":201,"responseDestroyed":true,"writableFinished":true,"elapsedMs":1020.7835,"timings":{"http.read":0.2728339999999889,"api.admission":0.0251660000000129,"postgres.acquire-and-create":2.919583999999986,"postgres.chat":1.7405410000000074,"postgres.unread":1.988833999999997,"postgres.outbox":2.03774999999996,"postgres.commit-result":8.254999999999995,"postgres.members-after-commit":1.8709160000000793,"redis.unread":0.007749999999987267,"redis.recent":0.0040840000000343935,"redis.invalidate":0.0013329999999314168,"redis.publish":1001.3407080000001,"http.respond":0.3058340000000044}}},"scope":"Controlled fault reproduction; does NOT identify the unknown old337 error boundaries."}
+HTTP listening on port 14301
+{"kind":"http-trace","at":"2026-11-30T08:09:37.019Z","requestId":"boundary500","messageId":"a5dfb908-e0fd-43d5-bbd5-9f4ea031144e","phase":"redis.unread","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.001Z","status":500,"responseDestroyed":false,"writableFinished":true,"elapsedMs":234.719292,"timings":{"http.read":1.25,"api.admission":0.17312499999997044,"postgres.acquire-and-create":148.556625,"postgres.chat":22.5,"postgres.unread":19.928416999999968,"postgres.outbox":16.82233300000007,"postgres.commit-result":7.090041999999926,"postgres.members-after-commit":17.337417000000073,"redis.unread":0.9675409999999829},"error":{"name":"Error","message":"injected after-commit unread failure"}}
+{"kind":"http-trace","at":"2026-11-30T08:09:37.116Z","requestId":"boundaryretry","messageId":"f1dd56f7-50d7-402e-bb66-0ce1a49e9325","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.102Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":56.44916699999999,"timings":{"http.read":0.3875000000000455,"api.admission":0.033249999999952706,"postgres.acquire-and-create":12.94379200000003,"postgres.chat":7.90949999999998,"postgres.unread":7.152458000000024,"postgres.outbox":8.703792000000021,"postgres.commit-result":5.148249999999962,"postgres.members-after-commit":9.983124999999973,"redis.unread":0.022000000000048203,"redis.recent":0.20820800000001327,"redis.invalidate":0.06479200000001129,"redis.publish":2.6882079999999178,"http.respond":1.0747089999999844}}
+{"kind":"api-pool","at":"2026-11-30T08:09:37.731Z","total":1,"idle":1,"waiting":0,"pendingHttp":1,"admission":{"active":1,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:38.147Z","requestId":"boundarytimeout","messageId":"3bed3165-d549-4271-9ff6-438cedab50db","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:37.143Z","status":201,"responseDestroyed":true,"writableFinished":true,"elapsedMs":1020.7835,"timings":{"http.read":0.2728339999999889,"api.admission":0.0251660000000129,"postgres.acquire-and-create":2.919583999999986,"postgres.chat":1.7405410000000074,"postgres.unread":1.988833999999997,"postgres.outbox":2.03774999999996,"postgres.commit-result":8.254999999999995,"postgres.members-after-commit":1.8709160000000793,"redis.unread":0.007749999999987267,"redis.recent":0.0040840000000343935,"redis.invalidate":0.0013329999999314168,"redis.publish":1001.3407080000001,"http.respond":0.3058340000000044}}
+{"kind":"api-pool","at":"2026-11-30T08:09:38.731Z","total":10,"idle":0,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:39.382Z","requestId":"queuedabort","phase":"api.admission","commitConfirmed":false,"status":200,"responseDestroyed":true,"writableFinished":false,"elapsedMs":99.55224999999973,"timings":{"http.read":0.166374999999789,"api.admission":99.37566700000025},"error":{"name":"Error","code":"API_BUSY","message":"Client disconnected before admission"}}
+{"kind":"api-pool","at":"2026-11-30T08:09:39.732Z","total":10,"idle":10,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:39.812Z","requestId":"hold-0","messageId":"6743caa8-32d3-45dc-8d30-aec3c4162033","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:38.797Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1161.2743340000002,"timings":{"http.read":1.989958999999999,"api.admission":0.44095800000013696,"postgres.acquire-and-create":34.68074999999999,"postgres.chat":16.751124999999774,"postgres.unread":29.165250000000015,"postgres.outbox":31.34354200000007,"postgres.commit-result":31.021416000000045,"postgres.members-after-commit":14.60550000000012,"redis.unread":0.009000000000014552,"redis.recent":0.013374999999996362,"redis.invalidate":0.0016249999998763087,"redis.publish":1000.7922089999997,"http.respond":0.44604100000015023}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.036Z","requestId":"hold-4","messageId":"da244f2b-60e4-4335-b6d2-712e9fa8e376","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.019Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1366.3451250000003,"timings":{"http.read":0.10712499999999636,"api.admission":0.009750000000167347,"postgres.acquire-and-create":237.4904160000001,"postgres.chat":31.020458999999846,"postgres.unread":10.99416599999995,"postgres.outbox":53.20895900000005,"postgres.commit-result":16.974791000000096,"postgres.members-after-commit":14.956124999999702,"redis.unread":0.0126669999999649,"redis.recent":0.007500000000163709,"redis.invalidate":0.0017920000000231084,"redis.publish":1000.8385830000002,"http.respond":0.6942079999998896}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.092Z","requestId":"hold-3","messageId":"8033cda1-4fba-40c7-8b0e-4f48a7a4f4e2","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.085Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1423.672709,"timings":{"http.read":0.21070899999995163,"api.admission":0.16941599999972823,"postgres.acquire-and-create":248.0545000000002,"postgres.chat":101.16474999999991,"postgres.unread":19.701042000000143,"postgres.outbox":28.354917000000114,"postgres.commit-result":18.782207999999628,"postgres.members-after-commit":5.805499999999938,"redis.unread":0.012875000000349246,"redis.recent":0.004249999999956344,"redis.invalidate":0.0016669999999976426,"redis.publish":1001.0607909999999,"http.respond":0.3358339999999771}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.111Z","requestId":"hold-1","messageId":"f725ce24-5e6b-4315-8363-e2d4e5e17c42","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.106Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1450.414166,"timings":{"http.read":0.30504100000007384,"api.admission":0.029166999999688414,"postgres.acquire-and-create":248.83249999999998,"postgres.chat":174.34604200000012,"postgres.unread":6.11483300000009,"postgres.outbox":7.809792000000016,"postgres.commit-result":8.735499999999774,"postgres.members-after-commit":3.206250000000182,"redis.unread":0.007957999999689491,"redis.recent":0.0034580000001369626,"redis.invalidate":0.0019170000000485743,"redis.publish":1000.8034579999999,"http.respond":0.20562500000005457}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.121Z","requestId":"hold-9","messageId":"da7ec35b-64fb-4517-a968-afaa9cb6490b","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.118Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1444.871208,"timings":{"http.read":0.1928330000000642,"api.admission":0.02124999999978172,"postgres.acquire-and-create":242.17929200000026,"postgres.chat":188.04104099999995,"postgres.unread":1.9659999999998945,"postgres.outbox":6.361625000000004,"postgres.commit-result":2.9527499999999236,"postgres.members-after-commit":2.614791999999852,"redis.unread":0.011083000000326138,"redis.recent":0.005208999999922526,"redis.invalidate":0.20283299999982773,"redis.publish":1000.0372080000002,"http.respond":0.2672499999998763}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.134Z","requestId":"hold-6","messageId":"11761be3-f071-4288-8da8-c6cf2ea8a1c6","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.127Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1462.2379999999998,"timings":{"http.read":1.0214169999999285,"api.admission":0.031124999999974534,"postgres.acquire-and-create":259.16433300000017,"postgres.chat":185.67616699999962,"postgres.unread":2.2567080000003443,"postgres.outbox":3.793749999999818,"postgres.commit-result":3.7170000000000982,"postgres.members-after-commit":4.908957999999984,"redis.unread":0.011042000000088592,"redis.recent":0.027916999999888503,"redis.invalidate":0.0019999999999527063,"redis.publish":1001.4278330000002,"http.respond":0.17854199999965203}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.186Z","requestId":"hold-8","messageId":"7f421a75-43eb-4125-8d81-d53e3f78bcee","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.178Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1511.616208,"timings":{"http.read":0.07395799999994779,"api.admission":0.008874999999989086,"postgres.acquire-and-create":276.49966700000004,"postgres.chat":175.14254100000016,"postgres.unread":3.6871249999999236,"postgres.outbox":9.367792000000009,"postgres.commit-result":39.03141699999969,"postgres.members-after-commit":6.659750000000258,"redis.unread":0.02937500000007276,"redis.recent":0.019166000000041095,"redis.invalidate":0.008916999999655673,"redis.publish":1000.706083,"http.respond":0.3702920000000631}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.226Z","requestId":"hold-7","messageId":"573ce537-7b95-482e-a830-99496158dcaf","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.219Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1552.388958,"timings":{"http.read":0.2384580000002643,"api.admission":0.012791999999990367,"postgres.acquire-and-create":225.64712499999996,"postgres.chat":277.82258299999967,"postgres.unread":9.62479200000007,"postgres.outbox":21.201250000000073,"postgres.commit-result":10.809166000000005,"postgres.members-after-commit":6.658500000000004,"redis.unread":0.005000000000109139,"redis.recent":0.003541999999924883,"redis.invalidate":0.0025000000000545697,"redis.publish":1000.029583,"http.respond":0.32762499999989814}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.260Z","requestId":"hold-2","messageId":"198eaf5a-6e2f-4cdd-acb9-f15c536b11ba","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.254Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1597.745167,"timings":{"http.read":0.13579200000003766,"api.admission":0.015666000000237545,"postgres.acquire-and-create":267.0447919999997,"postgres.chat":288.40650000000005,"postgres.unread":8.911125000000084,"postgres.outbox":8.84783299999981,"postgres.commit-result":18.010541999999987,"postgres.members-after-commit":5.00137500000028,"redis.unread":0.005250000000160071,"redis.recent":0.003707999999733147,"redis.invalidate":0.0025000000000545697,"redis.publish":1000.726709,"http.respond":0.6254159999998592}}
+{"kind":"http-trace","at":"2026-11-30T08:09:40.272Z","requestId":"hold-5","messageId":"69879bed-e64b-49e8-98db-0e722bcbccfc","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:39.269Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":1602.4757919999997,"timings":{"http.read":0.19333299999971132,"api.admission":0.009833999999955267,"postgres.acquire-and-create":274.1339160000002,"postgres.chat":310.6962920000001,"postgres.unread":3.3923329999997804,"postgres.outbox":6.761917000000267,"postgres.commit-result":3.4539999999997235,"postgres.members-after-commit":2.2940419999999904,"redis.unread":0.006041000000095664,"redis.recent":0.004209000000173546,"redis.invalidate":0.0035410000000410946,"redis.publish":1001.3227499999998,"http.respond":0.19845900000018446}}
+{"kind":"api-pool","at":"2026-11-30T08:09:40.733Z","total":10,"idle":10,"waiting":0,"pendingHttp":11,"admission":{"active":10,"queued":1,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"api-pool","at":"2026-11-30T08:09:41.734Z","total":10,"idle":10,"waiting":0,"pendingHttp":11,"admission":{"active":10,"queued":1,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:42.537Z","requestId":"admission503","phase":"api.admission","commitConfirmed":false,"status":503,"responseDestroyed":false,"writableFinished":true,"elapsedMs":2006.4845000000005,"timings":{"http.read":0.761583000000428,"api.admission":2005.4554170000001},"error":{"name":"Error","code":"API_BUSY","message":"API admission deadline exceeded"}}
+{"kind":"api-pool","at":"2026-11-30T08:09:42.735Z","total":10,"idle":10,"waiting":0,"pendingHttp":10,"admission":{"active":10,"queued":0,"limit":10,"maxQueued":1024,"waitMs":2000}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.371Z","requestId":"long-4","messageId":"8b98ab56-801c-4513-aec6-771721ce32d8","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.360Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3082.051958,"timings":{"http.read":0.13083300000016607,"api.admission":0.015208999999686057,"postgres.acquire-and-create":36.10904100000016,"postgres.chat":10.660624999999982,"postgres.unread":9.865124999999807,"postgres.outbox":8.929917000000387,"postgres.commit-result":5.656332999999904,"postgres.members-after-commit":7.544208999999682,"redis.unread":0.007083000000420725,"redis.recent":0.006291999999575637,"redis.invalidate":0.01462500000025102,"redis.publish":3001.614708,"http.respond":1.4643329999998969}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.391Z","requestId":"long-5","messageId":"7caa2b39-14bb-4b69-90fe-b94db9e93609","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.381Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3101.822458,"timings":{"http.read":0.06412499999987631,"api.admission":0.009125000000040018,"postgres.acquire-and-create":43.4010830000002,"postgres.chat":27.980332999999973,"postgres.unread":6.297833999999966,"postgres.outbox":4.371082999999999,"postgres.commit-result":9.803667000000132,"postgres.members-after-commit":7.270915999999943,"redis.unread":0.005124999999679858,"redis.recent":0.011625000000094587,"redis.invalidate":0.007500000000163709,"redis.publish":3001.883,"http.respond":0.7072500000003856}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.419Z","requestId":"long-9","messageId":"df10c8df-9bad-4dd3-8267-9f128394154e","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.415Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3128.94925,"timings":{"http.read":0.05291699999997945,"api.admission":0.020040999999764608,"postgres.acquire-and-create":39.280917000000045,"postgres.chat":48.845124999999825,"postgres.unread":9.477958000000399,"postgres.outbox":19.72387499999968,"postgres.commit-result":8.229458999999679,"postgres.members-after-commit":1.6433750000005602,"redis.unread":0.005290999999488122,"redis.recent":0.0037500000007639755,"redis.invalidate":0.002375000000029104,"redis.publish":3001.0056669999994,"http.respond":0.6488749999998618}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.430Z","requestId":"long-8","messageId":"998fb1b1-3551-4895-9886-3018f354d7e4","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.424Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3140.7854999999995,"timings":{"http.read":0.054416999999830296,"api.admission":0.015041999999994005,"postgres.acquire-and-create":57.88370799999984,"postgres.chat":66.04591699999992,"postgres.unread":3.55475000000024,"postgres.outbox":3.69262499999968,"postgres.commit-result":3.46875,"postgres.members-after-commit":4.399750000000495,"redis.unread":0.014290999999502674,"redis.recent":0.007375000000138243,"redis.invalidate":0.0281249999998181,"redis.publish":3000.9428340000004,"http.respond":0.6670409999996991}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.458Z","requestId":"long-7","messageId":"0d195460-e8d0-4be8-9127-859bd42045b1","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.445Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3168.422083,"timings":{"http.read":0.05024999999977808,"api.admission":0.00687500000003638,"postgres.acquire-and-create":58.93220800000017,"postgres.chat":75.56412499999988,"postgres.unread":10.526208000000224,"postgres.outbox":5.094959000000017,"postgres.commit-result":5.931290999999874,"postgres.members-after-commit":10.683708999999908,"redis.unread":0.012040999999953783,"redis.recent":0.003749999999854481,"redis.invalidate":0.0021669999996447586,"redis.publish":3001.270292,"http.respond":0.33250000000043656}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.474Z","requestId":"long-6","messageId":"9e73563e-37bf-4e92-b89a-970b7df904fe","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.469Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3185.2999170000003,"timings":{"http.read":0.062084000000140804,"api.admission":0.0077079999996385595,"postgres.acquire-and-create":41.87320799999998,"postgres.chat":112.63133400000015,"postgres.unread":8.775166000000354,"postgres.outbox":6.000999999999294,"postgres.commit-result":10.356959000000643,"postgres.members-after-commit":3.858749999999418,"redis.unread":0.021749999999883585,"redis.recent":0.008541000000150234,"redis.invalidate":0.004042000000481494,"redis.publish":3001.372125,"http.respond":0.317417000000205}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.493Z","requestId":"long-3","messageId":"10743a76-56cd-48d0-955c-023042ae48c2","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.486Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3204.6564160000003,"timings":{"http.read":0.19612499999993815,"api.admission":0.0086660000001757,"postgres.acquire-and-create":52.71162499999991,"postgres.chat":125.82466700000032,"postgres.unread":4.206416999999419,"postgres.outbox":3.7889580000000933,"postgres.commit-result":11.237500000000182,"postgres.members-after-commit":5.830292000000554,"redis.unread":0.01716599999963364,"redis.recent":0.004208999999718799,"redis.invalidate":0.002290999999786436,"redis.publish":3000.4920420000008,"http.respond":0.3179999999993015}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.506Z","requestId":"long-2","messageId":"05bed438-7908-4868-b8ca-d5bcb66de845","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.501Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3218.3915829999996,"timings":{"http.read":0.11041599999998652,"api.admission":0.016000000000076398,"postgres.acquire-and-create":60.885084000000006,"postgres.chat":136.12662500000033,"postgres.unread":3.074957999999242,"postgres.outbox":4.62920800000029,"postgres.commit-result":8.551167000000532,"postgres.members-after-commit":2.9082919999991645,"redis.unread":0.00483299999996234,"redis.recent":0.0035420000003796304,"redis.invalidate":0.001833000000260654,"redis.publish":3001.58475,"http.respond":0.483791999999994}}
+{"kind":"http-trace","at":"2026-11-30T08:09:43.511Z","requestId":"long-1","messageId":"224063a5-93ae-4ffd-9619-772cebca9c0a","phase":"http.respond","commitConfirmed":true,"commitConfirmedAt":"2026-11-30T08:09:40.508Z","status":201,"responseDestroyed":false,"writableFinished":true,"elapsedMs":3224.3044170000003,"timings":{"http.read":0.3063750000001164,"api.admission":0.014333999999962543,"postgres.acquire-and-create":65.08495799999992,"postgres.chat":148.0157079999999,"postgres.unread":2.6911250000002838,"postgres.outbox":3.1169169999993755,"postgres.commit-result":1.769708000000719,"postgres.members-after-commit":1.9344590000000608,"redis.unread":0.010290999999597261,"redis.recent":0.006709000000228116,"redis.invalidate":0.004957999999533058,"redis.publish":3000.889833,"http.respond":0.40616700000009587}}
+
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-pool-timeout.ts
+{"safe":false,"callbackCalled":false,"stateAfterDiscardedStart":"idle in transaction","autocommitInsertVisible":0,"explicitRollbackVisible":0,"poolMax":1,"maxWait":50,"connectionTimeoutMillis":5000}
+{"safe":true,"callbackCalled":false,"stateAfterDiscardedStart":"idle","autocommitInsertVisible":1,"explicitRollbackVisible":0,"poolMax":1,"maxWait":50,"connectionTimeoutMillis":5000}
+PASS reproduced dirty pooled transaction with original7.8 adapter; missing SQL rollback fixed; no pool/timeouts increase.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-admission.ts
+PASS bounded FIFO, full rejection, abort, timeout and idempotent release; rejected work never admitted.
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json exec -T postgres psql -U messenger -d task10_replay_boundary -Atqc SELECT md5(string_agg(row_to_json(o)::text, chr(10) ORDER BY id)) FROM "OutboxEvent" o;
+9fa208e8ca4967d772eafa40bf09b36d
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json restart
+ Container task10-replay-58b3e1912f-mongo-1  Restarting
+ Container task10-replay-58b3e1912f-postgres-1  Restarting
+ Container task10-replay-58b3e1912f-postgres-1  Started
+ Container task10-replay-58b3e1912f-mongo-1  Started
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json up -d --wait
+ Container task10-replay-58b3e1912f-postgres-1  Running
+ Container task10-replay-58b3e1912f-mongo-1  Running
+ Container task10-replay-58b3e1912f-postgres-1  Waiting
+ Container task10-replay-58b3e1912f-mongo-1  Waiting
+ Container task10-replay-58b3e1912f-postgres-1  Healthy
+ Container task10-replay-58b3e1912f-mongo-1  Healthy
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json exec -T postgres psql -U messenger -d task10_replay_boundary -Atqc SELECT md5(string_agg(row_to_json(o)::text, chr(10) ORDER BY id)) FROM "OutboxEvent" o;
+9fa208e8ca4967d772eafa40bf09b36d
+
+EXIT 0
+PASS all source fields hash unchanged across PostgreSQL/MongoDB restart: 9fa208e8ca4967d772eafa40bf09b36d
+$ node --import tsx scripts/task-10/task10-history-audit.ts
+{
+  "result": {
+    "integrity": [
+      {
+        "asOf": "2026-11-30T08:09:52.252Z",
+        "oldestMessage": "2026-11-16T08:09:28.255Z",
+        "oldestSource": "2026-11-16T08:09:28.255Z",
+        "messages14d": "23",
+        "missingSource": "0",
+        "duplicateSource": "0",
+        "invalidEnvelopeOrMissingMetadata": "0",
+        "unselectableSource": "0",
+        "outboxBytesWithIndexes": "450560",
+        "databaseBytes": "8657943"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-11-30T00:00:00.000Z",
+        "messages": "23"
+      }
+    ],
+    "sizing": [
+      {
+        "sampleRows": "27",
+        "meanPayloadBytes": "402.1481481481481481"
+      }
+    ]
+  },
+  "limitation": "Checks retained Messages against retained Outbox only. Does not detect joint deletion, historical payload edits, pre-Outbox traffic or prove 14 days of real traffic/backups/disk capacity."
+}
+
+EXIT 0
+Synthetic boundary/source persistence only. No proof of real 14-day history or target VPS capacity. Volumes retained for inspection: task10-replay-58b3e1912f
+$ docker compose --env-file /dev/null -p task10-replay-58b3e1912f -f <TEST_WORKDIR>/compose.json down
+ Container task10-replay-58b3e1912f-postgres-1  Stopping
+ Container task10-replay-58b3e1912f-mongo-1  Stopping
+ Container task10-replay-58b3e1912f-postgres-1  Stopped
+ Container task10-replay-58b3e1912f-postgres-1  Removing
+ Container task10-replay-58b3e1912f-mongo-1  Stopped
+ Container task10-replay-58b3e1912f-mongo-1  Removing
+ Container task10-replay-58b3e1912f-postgres-1  Removed
+ Container task10-replay-58b3e1912f-mongo-1  Removed
+ Network task10-replay-58b3e1912f_default  Removing
+ Network task10-replay-58b3e1912f_default  Removed
+
+EXIT 0

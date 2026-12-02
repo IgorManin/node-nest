@@ -1,0 +1,98 @@
+{
+  "feed_marker": "2026-11-29T15:27:59.636637+00:00",
+  "http_complete": "2026-11-29T15:43:04.384693+00:00",
+  "max_pending_outbox_observed": 203212,
+  "max_pending_jobs_observed": 88178,
+  "max_lag_observed": {
+    "messenger-analytics": 1367,
+    "messenger-notifications": 44953
+  },
+  "unknown_lag_samples": 5,
+  "max_memory_bytes_observed": 2465028107,
+  "max_volume_bytes_observed": 2108280832,
+  "min_host_free_bytes_observed": 63322128384,
+  "budget_verification": [
+    {
+      "at": "2026-11-29T15:27:59.057562+00:00",
+      "elapsed_seconds": 32.029,
+      "kind": "budget-verification",
+      "containers": [
+        {
+          "name": "/task10-15min-88b6f090c5-flowprobe",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 268435456
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-api-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 805306368
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-analytics-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 402653184
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-notifications-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 536870912
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-publisher-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 268435456
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-migrate-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 536870912
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-postgres-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1073741824
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-redis-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 134217728
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-kafka-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1610612736
+        },
+        {
+          "name": "/task10-15min-88b6f090c5-mongo-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1610612736
+        }
+      ],
+      "future_generator_cpuset": "0-3",
+      "future_generator_memory": 805306368,
+      "aggregate_memory_with_generator": 7516192768,
+      "note": "All test runtimes share the SAME four logical CPUs; not 4 CPUs per service. Main stack may contend on those CPUs and is unchanged."
+    }
+  ],
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

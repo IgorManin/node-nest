@@ -1,0 +1,3004 @@
+{
+  "review_schema": 1,
+  "source_local": "load-15min-20261130T081305Z.txt",
+  "source_sha256": "d1801aae6d6752122b0de754147c74cd10ec89722e49200276afa52c1debf14c",
+  "source_bytes": 593270,
+  "runtime_scope": "historical runtime before failed-SQL-ROLLBACK fix;not current load acceptance",
+  "retention": "Full original stays local. All result/interval/final-reconciliation records retained; one sample/minute plus first/last and resource/queue extrema. Repeated commands deduplicated; bulk command stdout omitted. Full client arrays/service logs local-only; hashes retained in originals/archive index. Both group lag maxima sampled from the complete raw flow are retained explicitly.",
+  "source_kind_counts": {
+    "harness": 1,
+    "setup": 1,
+    "command": 70,
+    "output": 69,
+    "preflight": 1,
+    "source-state": 1,
+    "test-config": 1,
+    "reconcile-source": 1,
+    "resources-prestart": 4,
+    "resources": 4,
+    "global-memory": 4,
+    "vm-disk": 1,
+    "api-trace-stream": 1,
+    "budget-verification": 1,
+    "flow-sample": 17,
+    "publisher-replicas": 1,
+    "publisher-check-progress": 3,
+    "publisher-check-result": 1,
+    "summary": 1
+  },
+  "commands": [
+    {
+      "first_at": "2026-11-30T08:13:06.590748+00:00",
+      "last_at": "2026-11-30T08:13:06.590748+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:06.590748+00:00",
+        "elapsed_seconds": 1.194,
+        "kind": "command",
+        "argv": ["docker", "info", "--format", "{{.NCPU}} CPUs {{.MemTotal}} bytes"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:07.041457+00:00",
+      "last_at": "2026-11-30T08:13:56.091753+00:00",
+      "occurrences": 5,
+      "command": {
+        "at": "2026-11-30T08:13:07.041457+00:00",
+        "elapsed_seconds": 1.644,
+        "kind": "command",
+        "argv": ["docker", "stats", "--no-stream", "--format", "{{json .}}"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:09.790655+00:00",
+      "last_at": "2026-11-30T08:13:09.790655+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:09.790655+00:00",
+        "elapsed_seconds": 4.394,
+        "kind": "command",
+        "argv": ["git", "status", "--short"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:09.809957+00:00",
+      "last_at": "2026-11-30T08:13:09.809957+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:09.809957+00:00",
+        "elapsed_seconds": 4.413,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "up",
+          "-d",
+          "--build"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:09.810022+00:00",
+      "last_at": "2026-11-30T08:13:55.941066+00:00",
+      "occurrences": 8,
+      "command": {
+        "at": "2026-11-30T08:13:09.810022+00:00",
+        "elapsed_seconds": 4.413,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "ps",
+          "--format",
+          "{{.ID}} {{.Names}}",
+          "--filter",
+          "label=com.docker.compose.project=task10-15min-47738e09dd"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:33.347565+00:00",
+      "last_at": "2026-11-30T08:13:58.820961+00:00",
+      "occurrences": 4,
+      "command": {
+        "at": "2026-11-30T08:13:33.347565+00:00",
+        "elapsed_seconds": 27.951,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "exec",
+          "task10-15min-47738e09dd-postgres-1",
+          "df",
+          "-Pk",
+          "/var/lib/postgresql/data"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:33.399252+00:00",
+      "last_at": "2026-11-30T08:13:58.884665+00:00",
+      "occurrences": 4,
+      "command": {
+        "at": "2026-11-30T08:13:33.399252+00:00",
+        "elapsed_seconds": 28.002,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "exec",
+          "task10-15min-47738e09dd-postgres-1",
+          "du",
+          "-sk",
+          "/var/lib/postgresql/data"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:33.452178+00:00",
+      "last_at": "2026-11-30T08:13:58.951776+00:00",
+      "occurrences": 4,
+      "command": {
+        "at": "2026-11-30T08:13:33.452178+00:00",
+        "elapsed_seconds": 28.055,
+        "kind": "command",
+        "argv": ["docker", "exec", "task10-15min-47738e09dd-mongo-1", "du", "-sk", "/data/db"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:33.505403+00:00",
+      "last_at": "2026-11-30T08:13:58.996268+00:00",
+      "occurrences": 4,
+      "command": {
+        "at": "2026-11-30T08:13:33.505403+00:00",
+        "elapsed_seconds": 28.108,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "exec",
+          "task10-15min-47738e09dd-kafka-1",
+          "du",
+          "-sk",
+          "/var/lib/kafka/data"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:33.575151+00:00",
+      "last_at": "2026-11-30T08:13:59.112804+00:00",
+      "occurrences": 4,
+      "command": {
+        "at": "2026-11-30T08:13:33.575151+00:00",
+        "elapsed_seconds": 28.178,
+        "kind": "command",
+        "argv": ["docker", "info", "--format", "{{.MemTotal}}"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:36.313480+00:00",
+      "last_at": "2026-11-30T08:13:41.508188+00:00",
+      "occurrences": 5,
+      "command": {
+        "at": "2026-11-30T08:13:36.313480+00:00",
+        "elapsed_seconds": 30.916,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "--input-type=module",
+          "-"
+        ],
+        "stdin": "import {createKafka,messageSentTopic} from './dist/src/kafka/client.js';\nconst a=createKafka().admin();try{await a.connect();await a.fetchTopicOffsets(messageSentTopic);const d=await a.describeGroups(['messenger-analytics','messenger-notifications']);const health=await fetch('http://127.0.0.1:3000/health');console.log('RESULT '+JSON.stringify({...d,ready:health.ok}));}catch(e){console.log('RESULT '+JSON.stringify({groups:[],ready:false,error:e.message}));}finally{await a.disconnect().catch(()=>{});}"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:41.766137+00:00",
+      "last_at": "2026-11-30T08:13:41.766137+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:41.766137+00:00",
+        "elapsed_seconds": 36.369,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "postgres",
+          "df",
+          "-k",
+          "/var/lib/postgresql/data"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:41.897633+00:00",
+      "last_at": "2026-11-30T08:13:41.897633+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:41.897633+00:00",
+        "elapsed_seconds": 36.501,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "postgres",
+          "psql",
+          "-U",
+          "messenger",
+          "-d",
+          "messenger",
+          "-c",
+          "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:42.006971+00:00",
+      "last_at": "2026-11-30T08:13:59.049960+00:00",
+      "occurrences": 3,
+      "command": {
+        "at": "2026-11-30T08:13:42.006971+00:00",
+        "elapsed_seconds": 36.61,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "exec",
+          "task10-15min-47738e09dd-publisher-1",
+          "du",
+          "-sk",
+          "/var/lib/messenger-publisher"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:42.052931+00:00",
+      "last_at": "2026-11-30T08:13:42.052931+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:42.052931+00:00",
+        "elapsed_seconds": 36.656,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "run",
+          "--rm",
+          "-i",
+          "--name",
+          "task10-15min-47738e09dd-flowprobe",
+          "--label",
+          "com.docker.compose.project=task10-15min-47738e09dd",
+          "--label",
+          "com.docker.compose.service=flowprobe",
+          "--network",
+          "task10-15min-47738e09dd_default",
+          "--cpuset-cpus",
+          "0-3",
+          "--memory",
+          "256m",
+          "--log-driver",
+          "json-file",
+          "--log-opt",
+          "max-size=5m",
+          "--log-opt",
+          "max-file=2",
+          "--env",
+          "DATABASE_URL=postgresql://messenger:messenger@postgres:5432/messenger?schema=public",
+          "--env",
+          "MONGODB_URL=mongodb://mongo:27017",
+          "--env",
+          "MONGODB_DB=messenger",
+          "--env",
+          "KAFKA_BROKERS=kafka:29092",
+          "--entrypoint",
+          "node",
+          "task10-15min-47738e09dd:runtime",
+          "--input-type=module",
+          "-"
+        ],
+        "stdin": "\nimport { prisma } from './dist/src/db/prisma.js';\nimport { connectMongo, closeMongo } from './dist/src/mongo/client.js';\nconst db=await connectMongo();\n\nimport {createKafka,messageSentTopic} from './dist/src/kafka/client.js';\nconst admin=createKafka().admin();let stopping=false;\nprocess.on('SIGTERM',()=>{stopping=true;});\ntry {\n await admin.connect();\n while(!stopping){\n  const began=Date.now();\n  try {\n   const high=await admin.fetchTopicOffsets(messageSentTopic);\n   const groups=[];for(const groupId of ['messenger-analytics','messenger-notifications'])groups.push({groupId,offsets:await admin.fetchOffsets({groupId,topics:[messageSentTopic]})});\n   const [pending,messages,events,notifications,jobCounts]=await Promise.all([\n    prisma.outboxEvent.count({where:{status:'PENDING'}}),prisma.message.count(),\n    db.collection('events').countDocuments({type:'message.sent'}),db.collection('notifications').countDocuments(),\n    db.collection('notification_jobs').aggregate([{$group:{_id:'$status',count:{$sum:1}}}]).toArray()]);\n   const pgActivity=await prisma.$queryRawUnsafe(`SELECT application_name,state,wait_event_type,wait_event,count(*)::int AS n,count(*) FILTER(WHERE cardinality(pg_blocking_pids(pid))>0)::int AS blocked FROM pg_stat_activity WHERE datname=current_database() GROUP BY 1,2,3,4`);\n   const mongoStatus=await db.command({serverStatus:1});\n   const mongoOps=mongoStatus.opLatencies;\n   const statements=await prisma.$queryRawUnsafe(`SELECT left(query,220) AS query,calls::text,total_exec_time,mean_exec_time,max_exec_time,rows::text,shared_blks_hit::text,shared_blks_read::text FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 8`);\n   console.log('FLOW '+JSON.stringify({pgActivity,statements,mongoOps,beganAt:new Date(began),observedAt:new Date(),pending,messages,events,notifications,jobCounts,high,groups}));\n  } catch(e){console.log('FLOW_ERROR '+JSON.stringify({error:e.message}));}\n  await new Promise(r=>setTimeout(r,Math.max(0,1000-(Date.now()-began))));\n }\n} finally {await admin.disconnect();}\nawait Promise.all([prisma.$disconnect(),closeMongo()]);"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:42.562171+00:00",
+      "last_at": "2026-11-30T08:13:42.562171+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:42.562171+00:00",
+        "elapsed_seconds": 37.165,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "ps",
+          "-aq",
+          "--filter",
+          "label=com.docker.compose.project=task10-15min-47738e09dd"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:42.697373+00:00",
+      "last_at": "2026-11-30T08:13:42.697373+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:42.697373+00:00",
+        "elapsed_seconds": 37.3,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "inspect",
+          "f1f2b183c71e",
+          "103e0777ba7d",
+          "0a8ce20713d8",
+          "80c6906fa457",
+          "c445dfd27694",
+          "720cc14a6123",
+          "7ff9c6c3e7e1",
+          "bf3223cb8ec3",
+          "164c9df8aeeb",
+          "ba3302814c36"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:42.735414+00:00",
+      "last_at": "2026-11-30T08:13:42.735414+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:42.735414+00:00",
+        "elapsed_seconds": 37.338,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "stop",
+          "publisher"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:43.049621+00:00",
+      "last_at": "2026-11-30T08:13:43.049621+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:43.049621+00:00",
+        "elapsed_seconds": 37.653,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "postgres",
+          "psql",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-U",
+          "messenger",
+          "-d",
+          "messenger"
+        ],
+        "stdin": "CREATE SEQUENCE task10_ack_gap;\nCREATE FUNCTION task10_ack_gap() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN\n IF OLD.status='PENDING' AND NEW.status='PUBLISHED' AND nextval('task10_ack_gap')=1\n THEN RAISE EXCEPTION 'task10 forced DB failure after Kafka ACK'; END IF;\n RETURN NEW; END $$;\nCREATE TRIGGER task10_ack_gap BEFORE UPDATE ON \"OutboxEvent\" FOR EACH ROW EXECUTE FUNCTION task10_ack_gap();"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:43.189050+00:00",
+      "last_at": "2026-11-30T08:13:43.189050+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:43.189050+00:00",
+        "elapsed_seconds": 37.792,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "--input-type=module",
+          "-"
+        ],
+        "stdin": "\nimport { prisma } from './dist/src/db/prisma.js';\nimport { connectMongo, closeMongo } from './dist/src/mongo/client.js';\nconst db=await connectMongo();\nimport {randomUUID} from 'node:crypto';\nconst users=[randomUUID(),randomUUID(),randomUUID()],chats=Array.from({length:40},randomUUID);\nawait prisma.user.createMany({data:users.map(id=>({id,username:id,email:id+'@example.invalid'}))});\nfor(const id of chats)await prisma.chat.create({data:{id,type:'GROUP',members:{create:users.map(userId=>({userId}))}}});\nconst accepted=[];let n=0;\nawait Promise.all(Array.from({length:10},async()=>{for(;;){const i=n++;if(i>=300)return;\n const r=await fetch('http://127.0.0.1:3000/messages',{method:'POST',headers:{'Content-Type':'application/json','X-Request-Id':'publisher-check-'+i},body:JSON.stringify({chatId:chats[i%chats.length],senderId:users[0],text:'publisher-check-'+i})});\n if(r.status!==201)throw new Error('Publisher fixture HTTP '+r.status);accepted.push((await r.json()).id);\n}}));console.log('RESULT '+JSON.stringify({users,chats,accepted}));await Promise.all([prisma.$disconnect(),closeMongo()]);"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:44.581823+00:00",
+      "last_at": "2026-11-30T08:13:44.581823+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:44.581823+00:00",
+        "elapsed_seconds": 39.185,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "--input-type=module",
+          "-"
+        ],
+        "stdin": "import {writeFileSync} from 'node:fs';writeFileSync('/tmp/load-accepted-ids.json',JSON.stringify([\"1c1efe60-97ba-411f-98b3-9cc6f959bac9\", \"fb8913f1-1b76-454a-9890-692aa208b7ab\", \"a9d9219f-ef0f-4c1a-adf7-f38f4cdf03b9\", \"4e96dbf9-919b-42a9-878d-0b9db52a630a\", \"e7c7b816-7b28-482b-9566-05d927fbbdce\", \"314b831e-2bb0-4065-b2ce-315bfe415de6\", \"b8266f73-67ad-4466-be25-a7d615329ad0\", \"a296aa7c-afaf-4931-a2a3-e1f9f7acd4ef\", \"3b7a370a-dd42-452c-b5cc-d92aa90443fc\", \"d97216bb-25c8-4af7-b72e-45706f1ca7a0\", \"cdc10fad-5c32-4ac5-992d-2cfdd2bc7e6b\", \"b9b7b57d-93e0-457d-aa0b-574470d5cc76\", \"a4552f26-424c-4214-9f9c-92b41bb54dda\", \"deb2269d-1280-4b0c-8d3d-19a0f2ee9376\", \"352a2665-df18-4ac5-b2a3-c68836646fe4\", \"deb6dbad-ed0f-4868-8aad-353820213ce5\", \"dedf4779-d3ee-4c8d-9fbf-6d0bc963018d\", \"0d8ca6b4-5b7b-44e9-bc61-7869d7e1d4fb\", \"bea0ca63-d2ff-46ed-9915-0f8e408135b0\", \"c3143e4a-2e8c-42b9-b0ae-4e26df4dae3d\", \"efbb9227-fa37-4c82-8d85-d6b77571efd4\", \"45926d0e-9ceb-477f-a839-4509693c205c\", \"0c95f5b8-46b7-4b74-9114-56443dd04f98\", \"ff2864b1-7f09-4fce-8789-2f1cdff37f97\", \"cc83f839-acc3-49a2-90df-adb1c88d2c3b\", \"95afc3ea-c944-44c4-a030-a05316061bcb\", \"854281a9-4b91-48cc-847f-d63be427e595\", \"67eb2575-8092-4094-91df-b056c53a631e\", \"54edff39-0c6e-4b89-947d-f0c8f0abf106\", \"4ee2a091-7c8e-4336-950a-89b8b5bd208b\", \"5cb8fa89-0f2c-48b2-8a19-74ec245f78e7\", \"eacc81cf-b53f-4077-b321-a748ed8a1a2f\", \"07842bf9-5684-4143-8a2b-0e1f7e535729\", \"0343f838-83cf-4151-a792-2969f0ee6692\", \"483dd819-06de-4f7b-b4d2-f1b798d22e49\", \"3693c1b3-325d-4afe-b92b-bae5b88e85fb\", \"7e5e588b-af0b-476a-a071-8215f2bead0a\", \"fd0ce5f9-7285-4e3c-952a-0bd9c084c782\", \"3c9f724f-edc3-4389-b350-4430e45ce951\", \"9964e537-c3a3-41bb-93b8-1ffc4799d531\", \"cbcfd352-704a-4f61-a73f-bb1428ea4685\", \"472252a2-845a-44d1-a846-8418a4c91f7f\", \"67f95ce5-f775-47a1-95a0-2d77a5efdb14\", \"1fed629e-7e3d-420e-bd1c-b34425ca34f6\", \"02bf5b28-1cde-4c86-9a0b-27faab535b85\", \"aa7b28c4-6aae-43c2-97f8-32ecad87cf26\", \"cc4c78d7-9cb4-431e-827e-872b69b1e4dd\", \"0a2e9dfb-dc85-481c-a6b9-69d86b4ac6bf\", \"d9008f48-b9ff-4b13-86fc-d2909831fccf\", \"f4ee714e-cd81-4c60-b3e2-cbcb37cce98c\", \"5ece57ec-4aea-4307-ab1a-073a81e77b0b\", \"852543b8-093e-4dbf-a566-29f545538970\", \"ed77c4d4-d03d-4c7a-b57f-614e95de7042\", \"f2403b62-1d92-4eb1-a9ba-cdf74a226591\", \"25f0a804-1678-482e-926c-5167d6067c6a\", \"37d4b533-8c06-4369-bb26-a441f7070e18\", \"05e063ab-a224-471d-93e3-f134875c2388\", \"4b3b782e-2970-4fab-a486-0798c3ccc407\", \"22c8b9f1-376e-402d-be3e-ba146840bda9\", \"70a3428e-303e-47f5-81ec-38ce151d77a0\", \"e8769312-f663-45ec-9df4-74cc035da6c3\", \"34f8a740-b844-44ec-bae0-e3631505e8e0\", \"4b2a54e2-17be-4818-b0e7-503f0bd56683\", \"68a322e3-1c2a-430b-8fc1-6029fbeb484a\", \"de5f055e-5fc0-4faf-a06f-c26fc6cbac33\", \"2578b25c-51d2-404f-b50e-b0e26f2b8085\", \"eee6de16-186a-4c48-b365-3f54534893a4\", \"4edf8208-7c8a-4e16-b445-ee0147da1641\", \"303e59ee-73a8-4c2b-a576-7bdb808b4c76\", \"c6e88d4f-ecec-4c43-8a61-90720b25593d\", \"d31da22b-8288-45dd-9e8c-e9f908385000\", \"d806ed7f-c7bc-404c-908b-44b521d4bcdd\", \"e617bb26-1a3c-454f-9126-7a685e7b7956\", \"b9a65c95-2e62-4099-9f6e-160c406639ff\", \"5c3ce600-6829-4724-ba38-c22124bc6b7d\", \"bd68245b-a972-48e2-9ed1-b19998db35e5\", \"54b6b6df-3bf3-428c-8dd1-87041ab96c3a\", \"6622c412-8719-495d-b0ca-e41bd2a618eb\", \"e9ab1fe6-4650-4073-9be4-d68e4dc18df5\", \"b259e35e-ade2-4124-97c8-54891554b860\", \"ef65aa77-bceb-4e41-a77b-db0eae30213e\", \"b74dfa7b-17c6-477c-9812-abc9a4b2e1ad\", \"d6a63dec-a3c3-49e0-a805-8638a223fe0a\", \"7789e90e-3a70-4293-922a-a5ce18f395a6\", \"d273c22d-5fbf-44ef-9e6e-79583c8f5dc4\", \"dbc98b87-fb16-486d-8e80-e7d4403f1668\", \"567ccd48-d4f9-4512-8a06-192ee0434559\", \"6ff2cc93-32ba-4c8a-b77e-e8488ec79cfb\", \"fa8d4009-169a-49e9-a9c2-cfceddf6bc06\", \"092d21c4-8081-4fd9-8161-62e30d0ebc69\", \"73a32af2-e725-4a68-b39b-38eae512b4c0\", \"dac912dc-865b-4997-bf70-1866c6b3e366\", \"1ba659e2-f816-4c13-a77d-9920aa15ccdc\", \"c0fe155e-8d22-4d4d-82cd-2435b4aa4094\", \"118f66fc-df6e-43a2-ae9b-00c410c66bf9\", \"52c9250a-4f6e-4580-87ab-b01a4bf030cd\", \"99e4e317-0d09-475d-aaca-c2f1f26aaf85\", \"954f478e-b7d6-41f1-908f-74ed7175cc46\", \"0fc419cc-0dd3-4856-9ab6-87b2dda01c5c\", \"9cb53dee-766e-45c0-b36f-07fa584d1ae2\", \"3e79bd7b-e67c-4f4d-aea6-462bdb47d180\", \"19da066a-6b14-41e8-a197-a0d487ef925b\", \"635c04d0-a2f0-483f-bcb9-5a3a51bf98dc\", \"50048bcc-bf3a-4b92-9044-47ce1d60267f\", \"630a6c9f-4f90-42f2-be62-4b49d9cdd529\", \"e72b2966-be7c-4c18-9253-4454efd2f844\", \"b5881e17-3d42-4ae8-8c95-003a28077f54\", \"ebd0da56-6805-402c-a92d-f1a434719064\", \"99fc5e11-2a79-4587-8705-84e20716419c\", \"baeeb849-248d-4a48-880b-16758eee0dd1\", \"8d825e27-42af-4273-b5b7-f67b70cf1f9f\", \"29686524-fb6c-49fc-b1cf-b2e89b113d96\", \"6a73035c-3598-44ec-ae10-547a79a19a99\", \"bcd54eba-950b-430c-9cc6-e7408bb995a1\", \"022dbfa3-8567-48d4-b30f-8888784bfd43\", \"a59eb92f-d383-4a56-ab7f-06a1c7837445\", \"99122446-e161-49b3-bc15-bd6ad2bba3ec\", \"573bc867-1893-4650-98cd-4db8fd6af218\", \"cd36c4ad-32e9-4721-8e46-36af83402319\", \"1ed1bf05-7cc8-445e-9600-45aa0adb9cf6\", \"9cd165c1-94e2-4330-a033-8da5bc61e4d4\", \"a76738c8-6b31-451b-8ffd-72f2b16c1763\", \"1e24ff43-1ee8-458e-ac10-5719584d70a8\", \"1bb72886-01c5-48d6-a9c8-8f2a532780ac\", \"1c581287-55df-4fc0-9715-7a167d316147\", \"e182dd30-2dde-49a8-b79b-9f0074950878\", \"80bc2236-14eb-4f34-964e-6b415ef8eee3\", \"e7674538-e2cc-4483-bb0b-21d3abdf464a\", \"4511165c-54f4-45df-8965-646fe607aaba\", \"7bda6c3c-bbfd-45a0-ac2e-995324f7cf78\", \"8a895b48-34e2-4ad5-aca7-b3ce8fdb47e3\", \"d2555b4b-c19f-4eba-93e9-0f78b4d27241\", \"33e4955d-f931-4595-b91e-fe493990e726\", \"e9efb3f1-72ad-4444-8463-1bcacebe1c65\", \"4624b042-e631-4e3a-9ca7-54366f8478bc\", \"b42a7dbf-99cd-4815-bfdc-dd20da12d523\", \"b8ac5fb5-133d-4727-b471-d1c3ee6fb1be\", \"3c2d0f1b-4b4c-4ff6-ba29-1e81c16efd37\", \"a3b06046-69ae-4f50-9428-ddceba987e39\", \"1fc93120-a6b5-47ce-9262-4747f4a5a696\", \"73f5e5a7-4adf-4ac8-9736-cd0ba90b0b58\", \"6c18a94c-1931-4213-aa8c-14c3d4e4ae75\", \"e28f19f7-dfd0-41fa-b101-0ef71ae0a498\", \"f5872b91-d10d-4a15-80dc-52d6431d80f4\", \"b72332c9-7e2b-4817-8169-e2c026d225c7\", \"8de32068-3a50-48b0-a2b4-1086cce6cae4\", \"ce1628fa-3749-4a5b-a26f-7b1563191b0a\", \"edf7082a-ea40-4d8d-b202-a1521637dadf\", \"50e162b6-7057-4bac-9498-e44427933fdb\", \"9fb831de-2fd1-4920-b429-8f5cfa19c817\", \"16512cb6-fe9a-41d3-9bbf-a9a394574700\", \"9623e1ce-515a-43a9-9852-12e3ba2e5ee6\", \"390c6a4c-fdb6-4698-a321-bb9d00b8224f\", \"5388b4de-ea5e-4093-8bcf-7f639894147b\", \"43a50560-0761-46e1-b0cf-bc1a6faadc07\", \"d90f3a50-e4cf-441c-9b4b-375daaf2dde7\", \"b7b4cfcb-a9e7-4c29-8370-c0b0d1092040\", \"3e58dcf2-840e-4671-9d26-2f5b9c58b37d\", \"b2dfac9e-e7a4-4bdf-bbd6-2bcf8f80b0d0\", \"421554fa-9665-4259-9d80-7002c864df6e\", \"7f237e4f-ccad-49dd-8f19-fe8bdc79816e\", \"288b09bc-86c8-40eb-a44f-27e2e1b7f5b0\", \"540037e7-a4ac-470e-ba93-5346992bc9ec\", \"60fa4866-4734-42ab-a980-a4b143e0366a\", \"2999f099-bcfc-4f3e-ad35-62b1a2ebcde4\", \"9a3f531d-7028-4683-8ee5-dcacf6d1d30a\", \"3d8f0b46-b413-44ca-b6dc-7d81859da5f9\", \"7f6abaff-75db-4ed6-81c9-7aa543656da8\", \"0935541f-1b77-414c-9d47-ee2932b66d7c\", \"36d2e161-0cf4-4f8d-ad6b-1d0057240f30\", \"fc298049-f21c-4848-b8df-1ed54fe02b35\", \"44e90203-4e5c-4be3-ab74-cc5c1ad5df18\", \"82c9a23e-b36e-483b-8c63-f63d3fcd30a5\", \"c3102249-3b0a-4d74-aa16-3f2ebf9280f9\", \"88818223-1cf0-49d7-b72a-2242527aec24\", \"23c3c9f6-4ac2-463c-9838-c45a31fe99c6\", \"33dc0512-5a09-4ada-84e6-33c3b3e2347a\", \"65c1cd7e-09c3-4755-8008-ab0e3fac7d5f\", \"8a0be7cd-0c04-494b-a9c5-14f2e829eeaf\", \"fa23db3b-3547-42b5-8347-cfbebb1975af\", \"070d6588-161c-448b-b3a7-da358f06a8bc\", \"aac54dea-0a1e-4cd8-88af-758bc29cc392\", \"3452855c-1906-4fea-9e6f-9bb6c895efea\", \"864f7ac1-7e9b-445b-abf5-7354c17919ca\", \"6be7336a-ee60-453f-aafe-599bcff187ae\", \"27d83535-aea9-4a3c-bd30-713f10f30e23\", \"5af21b72-c573-459d-93f8-2a0d1de69fc5\", \"4535a686-5dd3-434a-96f0-4f7afd921ced\", \"e710e955-e7dd-4f34-ac89-7ee8e4c4b879\", \"3c2e5a6a-b598-4415-8747-41e65de9a732\", \"83e0a714-9eb9-4563-a8d7-a92ae2dfe5c7\", \"cd9fa4c7-669e-495a-a05d-27119a6e8343\", \"7ba2299d-432d-49cc-935d-03226f726994\", \"5c155c5a-f505-4b38-84ee-3a7eea9ea43e\", \"4620ea58-a113-419a-a829-d4baf0787247\", \"98d522cb-6b98-4301-b56d-89f470b6d82a\", \"6fbbca02-e034-4777-a336-b5808c1eb0d2\", \"4047fe43-9a91-47a0-9f4f-56a0c974e4eb\", \"83352e7d-c0a7-4fda-a552-9a9dd8bb33ea\", \"0ed23fcf-6986-4313-bb81-7b7cce2343e0\", \"db81cc03-5e85-4d9b-95f9-94d0a46fa1f7\", \"d7bfd3bd-918f-4624-99f3-083415120371\", \"1f0904ae-0498-4793-ab61-0996c588b94d\", \"014f724e-e290-4587-9c79-429d7927ceef\", \"f7071f68-694f-4a34-9134-7a1d338942a1\", \"53fc6836-c79f-4e2c-ae27-40c26f93cfa4\", \"1ff2ed24-86e9-4103-bfc6-671f61b57b46\", \"10db63c0-2006-417d-83b6-e4b48fb31506\", \"ce25c82d-64c2-430e-9f35-ea5e85f28e1d\", \"21e9fe5e-c756-4126-877f-6bb85294453e\", \"695d5e54-df04-4803-b30d-b08f9f1baecc\", \"711ec4c7-bc42-4c51-bb11-375e13ffd827\", \"0a5a7c61-dc4d-4c42-9053-089d2bb32e08\", \"e3d317d7-3ab3-4fc1-bf7c-c11be127e1ae\", \"50f47f57-51b0-4b76-8e63-5f55bd546a1a\", \"dac98846-e269-411f-92da-1ed381b9a19f\", \"b7e2e8d6-43eb-4978-8425-46cefa68b5a9\", \"adfe29e7-dc8f-4bca-bddf-a8950fce6ee4\", \"14299b99-8278-456a-b614-736d10f271bf\", \"e3576909-d344-4bb6-bd56-9dacfb754047\", \"fb31ff01-8ced-4ab4-aa0b-f3181d800602\", \"7cce83ae-5236-4cdd-adea-0d15c833a6db\", \"9361aa01-0c39-4f27-a5a6-5a8ac52c1432\", \"ab17f6d5-f208-46a5-bb3b-12d90f9219d0\", \"04564362-5a39-46ce-808c-81b3690c38a0\", \"b1f5b945-49bb-4377-82a0-b71baa8f9dd3\", \"b1283eba-c8e1-440b-a014-59ee48db0115\", \"41d916a3-bd7f-4107-bd1f-05a7f4b184dc\", \"1a8292cf-a74e-4e5b-9885-205ad8ebc35c\", \"71d42a31-d0b2-4451-a036-72795f394654\", \"fe48365f-4205-4a63-9218-35fea5bae0ec\", \"876bfdf5-cb29-4ace-b13f-099ba993e0a7\", \"f6b774f2-0623-4add-9fc6-ff56f3fee3ef\", \"ea2e7a3a-891f-49ba-b59f-515c75f1751c\", \"49ade97a-e2fe-4f90-9be6-f122b6379605\", \"47e5f197-21ca-407a-82f1-6b7e2d64a370\", \"0be640c8-52e4-4658-b2f7-e0c61c3c95d1\", \"bfc1c1f2-8b93-4bf3-b3f1-a583b96020e2\", \"e655331f-8ca1-4f8d-88d0-97f52ff41c42\", \"35321f46-8ca1-4c05-92f6-9062802c7702\", \"d9b3aecf-ce81-4197-b290-8b3bc74b0b5d\", \"a568aac7-b4b7-462d-9ab3-86b1decdbadc\", \"c6d69072-bb71-4208-b5ff-2c58a882c4f6\", \"b4a2eba8-3437-4a72-ad9b-b49636824f6e\", \"9e13c6f2-d133-4cfc-87a8-62de2882e134\", \"76bde5c6-0f09-4a92-b20f-604b60dd2e4f\", \"397452d6-7239-41b3-8fa3-769c200f21b4\", \"f4045869-09a3-411f-8f7d-eec765612e9d\", \"b371da1a-f17e-42ab-8dd8-973bf7334a73\", \"3cb5d084-157a-44b1-822b-76dbbc51ea51\", \"3f0e8b9d-03c5-4deb-bab5-67c84aeb263a\", \"0b9de311-ff51-45e9-aa77-096d7b5c384c\", \"5244db1d-88e7-41c1-a011-c3811d17ba89\", \"77a95d23-58e1-4bec-a055-7b819f66a77e\", \"4a17193f-7517-4949-9c4d-5cf1cdf6b679\", \"ef6f6fbc-bc7a-4d05-9643-0612f624f488\", \"28d927af-f530-43d9-8d64-4d1f7eda3be7\", \"9251b6dc-ab4f-42c6-b198-08f405ae2de0\", \"c71868bb-e39f-496e-9663-6b995d21a842\", \"9c7a3ffc-5f6e-49f7-8d63-a6813cf7750d\", \"81a84c04-99c0-4b3a-a2b1-11f2bbac1cfa\", \"048d904d-a9c1-44b4-bbec-082bbb0d75bb\", \"e42dde03-e8ed-4571-82db-7580fb8c56dc\", \"83371195-fe26-4e15-9fa6-b94729c57b4b\", \"d6f50982-3f06-4f6d-a4b1-c94421196055\", \"485cfb03-aa49-4233-8ac8-ea76c5770110\", \"9f82ec94-b7da-498d-be76-d95d19a5b1c0\", \"065b9a61-8589-40aa-bfdf-9cfebd1416b9\", \"d5a3978b-69e7-4af2-ab0a-77b3bed32766\", \"454f945e-19c8-400f-bf19-261dc9278e90\", \"6e4acd5c-8257-4861-bfcc-4713457fc118\", \"95be60a2-eb47-4aaf-8a60-49d616effa75\", \"f1422d5a-67f8-4a52-b10d-2f7a7c052cc6\", \"f2e7a365-adda-4db7-9b5b-dcfcd37a7b3b\", \"1a4b8544-a4b8-4b80-8d78-015dda2ce0c7\", \"4a86fe85-c3c8-4f99-9a86-e33e36e2df48\", \"4a30c415-756b-48e9-93a6-6f358f11cc62\", \"e89def98-3a8b-4e1c-8b8b-551c190ff23c\", \"4abd0308-71e3-4544-8063-636bc1f48c2e\", \"fc5a7ea3-08e1-457e-8e4d-d09af12b1333\", \"d3e3d8a3-f6f5-4080-8d19-e0546f28c996\", \"e06f3946-1343-4ebb-b1a5-81a222764008\", \"d2fc05e7-884d-42d5-8071-ac7065258661\", \"1827cd1b-cbb0-4e4c-a9d8-22e2479e4abd\", \"6fdc6884-872d-4300-8824-ae574d81b4a1\", \"b5f97428-5fed-4642-9576-d50383efe4c2\", \"984d4d1e-ac00-4a42-8485-9559439ceb68\", \"89483ad5-fd64-4905-836f-b24595265ff2\", \"3d2986a4-ad24-4ee2-a5c4-98a941c573ea\", \"27125df1-19f0-4ac3-a7a1-bd02d229007b\", \"38ad3ac1-3a8d-4434-b379-06a8c41a1119\", \"c1d32ef7-da20-4473-9d94-a3bcc43ae459\", \"faeaf69e-ff2c-4f69-a655-030421e5bd6a\", \"342223cd-0912-4b36-be7c-575c33e93a05\", \"48196df3-d362-4f81-a05f-421ea8fd1511\", \"7bd0be60-0291-47f6-a043-776307523655\", \"089406e6-2d33-4c24-99d8-b54acfce00cf\", \"f5881d1a-3046-4ad8-a89b-24fe51baca2c\", \"d83f0759-8fa8-45e9-8846-f8ebcbe6f522\", \"f309fca8-e6e0-48e9-9419-d4c55f28bd80\"]));console.log('RESULT true');"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:44.709292+00:00",
+      "last_at": "2026-11-30T08:13:44.709292+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:44.709292+00:00",
+        "elapsed_seconds": 39.312,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "up",
+          "-d",
+          "--no-build",
+          "--no-deps",
+          "--scale",
+          "publisher=3",
+          "publisher"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:45.882671+00:00",
+      "last_at": "2026-11-30T08:13:45.882671+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:45.882671+00:00",
+        "elapsed_seconds": 40.486,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "ps",
+          "-q",
+          "publisher"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:46.169156+00:00",
+      "last_at": "2026-11-30T08:13:46.169156+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:46.169156+00:00",
+        "elapsed_seconds": 40.772,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "inspect",
+          "0a8ce20713d858aa99171b0f5975faccd92843c6ebf7c35aeaddc125e392e25a",
+          "8999d066bd688a404a6a2a656555ce4029e73c6088e52b2f9a9fdd8ff201fefb",
+          "23fd2f20f80931e63768e04137e43e186afdf641d6b52c9e6335b717db69b937"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:46.207783+00:00",
+      "last_at": "2026-11-30T08:13:49.993649+00:00",
+      "occurrences": 3,
+      "command": {
+        "at": "2026-11-30T08:13:46.207783+00:00",
+        "elapsed_seconds": 40.811,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "--input-type=module",
+          "-"
+        ],
+        "stdin": "\nimport { prisma } from './dist/src/db/prisma.js';\nimport { connectMongo, closeMongo } from './dist/src/mongo/client.js';\nconst db=await connectMongo();\n\nconst [messages,outbox,pending,events,notifications,jobs]=await Promise.all([\n prisma.message.count(),prisma.outboxEvent.count(),prisma.outboxEvent.count({where:{status:'PENDING'}}),\n db.collection('events').countDocuments({type:'message.sent'}),db.collection('notifications').countDocuments(),\n db.collection('notification_jobs').aggregate([{$group:{_id:'$status',count:{$sum:1}}}]).toArray()]);\nconsole.log('RESULT '+JSON.stringify({messages,outbox,pending,events,notifications,jobs}));\nawait Promise.all([prisma.$disconnect(),closeMongo()]);"
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:50.380210+00:00",
+      "last_at": "2026-11-30T08:13:50.380210+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:50.380210+00:00",
+        "elapsed_seconds": 44.983,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "cp",
+          "<REPO>/scripts/task-10/task10-publisher-wire.mjs",
+          "task10-15min-47738e09dd-api-1:/tmp/task10-publisher-wire.mjs"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:50.410610+00:00",
+      "last_at": "2026-11-30T08:13:50.410610+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:50.410610+00:00",
+        "elapsed_seconds": 45.014,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "/tmp/task10-publisher-wire.mjs",
+          "task10-15min-47738e09dd"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:58.719514+00:00",
+      "last_at": "2026-11-30T08:13:58.719514+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:58.719514+00:00",
+        "elapsed_seconds": 53.322,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "cp",
+          "<REPO>/scripts/task-10/task10-reconcile.mjs",
+          "task10-15min-47738e09dd-api-1:/tmp/task10-reconcile.mjs"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:58.746719+00:00",
+      "last_at": "2026-11-30T08:13:58.746719+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:58.746719+00:00",
+        "elapsed_seconds": 53.35,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "api",
+          "node",
+          "/tmp/task10-reconcile.mjs",
+          "/tmp/load-accepted-ids.json",
+          "[\"5e1322be-edf4-4ad1-bc01-4ced951c3ad0\", \"9d0e3fc5-cb83-4cad-9e23-6d9916d767b0\"]"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:59.326891+00:00",
+      "last_at": "2026-11-30T08:13:59.326891+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:59.326891+00:00",
+        "elapsed_seconds": 53.93,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "exec",
+          "-T",
+          "postgres",
+          "psql",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-U",
+          "messenger",
+          "-d",
+          "messenger",
+          "-c",
+          "DROP TRIGGER task10_ack_gap ON \"OutboxEvent\"; DROP FUNCTION task10_ack_gap(); DROP SEQUENCE task10_ack_gap;"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:59.477206+00:00",
+      "last_at": "2026-11-30T08:13:59.477206+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:59.477206+00:00",
+        "elapsed_seconds": 54.08,
+        "kind": "command",
+        "argv": ["docker", "stop", "--time", "8", "task10-15min-47738e09dd-flowprobe"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:13:59.929188+00:00",
+      "last_at": "2026-11-30T08:13:59.929188+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:13:59.929188+00:00",
+        "elapsed_seconds": 54.532,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "ps",
+          "-a"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:14:00.336462+00:00",
+      "last_at": "2026-11-30T08:14:00.336462+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:14:00.336462+00:00",
+        "elapsed_seconds": 54.939,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "logs",
+          "--no-color",
+          "--tail",
+          "25"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:14:00.729836+00:00",
+      "last_at": "2026-11-30T08:14:00.729836+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:14:00.729836+00:00",
+        "elapsed_seconds": 55.333,
+        "kind": "command",
+        "argv": [
+          "docker",
+          "compose",
+          "-f",
+          "docker-compose.yml",
+          "-f",
+          "load-limits.json",
+          "down",
+          "--remove-orphans"
+        ],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:14:02.330226+00:00",
+      "last_at": "2026-11-30T08:14:02.330226+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:14:02.330226+00:00",
+        "elapsed_seconds": 56.933,
+        "kind": "command",
+        "argv": ["docker", "image", "rm", "task10-15min-47738e09dd:runtime"],
+        "stdin": null
+      }
+    },
+    {
+      "first_at": "2026-11-30T08:14:03.380641+00:00",
+      "last_at": "2026-11-30T08:14:03.380641+00:00",
+      "occurrences": 1,
+      "command": {
+        "at": "2026-11-30T08:14:03.380641+00:00",
+        "elapsed_seconds": 57.984,
+        "kind": "command",
+        "argv": ["docker", "image", "rm", "task10-15min-47738e09dd:migrate"],
+        "stdin": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "at": "2026-11-30T08:13:06.590244+00:00",
+      "elapsed_seconds": 1.193,
+      "kind": "harness",
+      "path": "scripts/task-10/task10-load-15min.py",
+      "sha256": "6ff5827725ccef2b24c3a40592d3db6ac844bb0997e87e082ec6ae755ed182a7"
+    },
+    {
+      "at": "2026-11-30T08:13:06.590584+00:00",
+      "elapsed_seconds": 1.194,
+      "kind": "setup",
+      "commit": "170aa57ed67b0d74d98cb0f9d14886c6f67a9f99",
+      "project": "task10-15min-47738e09dd",
+      "limits": {
+        "work_seconds": 9000,
+        "drain_seconds": 7200,
+        "stage_seconds": 900,
+        "max_disk_bytes": 10737418240,
+        "min_host_free_bytes": 21474836480,
+        "max_memory_bytes": 5368709120,
+        "max_inflight": 2048
+      },
+      "primary": {
+        "eaeb1e82e99db090a36bc78da42e77d807034c1b8f2d3763df12aa818dd6cf24": {
+          "name": "/node-nest-notifications-2",
+          "image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc",
+          "started": "2026-11-26T13:29:50.179609843Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": []
+        },
+        "caa3dc319cf81332b1d5d9283dfe128594e6ded9fbdb060a813dc56bb61640c3": {
+          "name": "/node-nest-publisher-1",
+          "image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc",
+          "started": "2026-11-26T13:29:50.345810094Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": [["volume", "node-nest_publisher_state", "/var/lib/messenger-publisher"]]
+        },
+        "f1bbbe57250aae3fa9f2268cc9a0112c2f6c080030051d3a796ff38357177846": {
+          "name": "/node-nest-api-1",
+          "image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc",
+          "started": "2026-11-26T13:29:50.456749677Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": []
+        },
+        "628581aff2352f69a6b4dde8991874fb629f670202a335c965391881007ef5ae": {
+          "name": "/node-nest-analytics-1",
+          "image": "sha256:c9ff8ea4118413414429a92b00765e67ca7968dc1fae6e5f5fbfa3a14f7579bc",
+          "started": "2026-11-26T13:29:50.578197594Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": []
+        },
+        "08788dfb0235ff650e809e08640d4e1db778ebbdcdb0bd58196c6e1629270355": {
+          "name": "/node-nest-migrate-1",
+          "image": "sha256:8b0dcd6e181b06463d7c56c8dec816b9f19ec8a920643fb0145611f80ddf607f",
+          "started": "2026-11-24T16:13:30.740833845Z",
+          "running": false,
+          "restarts": 0,
+          "mounts": []
+        },
+        "d8d46fe666c56322c764448c0a0603fd0b92380947c8cde2ac3fc43fe69fd14d": {
+          "name": "/node-nest-postgres-1",
+          "image": "sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c",
+          "started": "2026-11-26T13:29:50.693691094Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": [["volume", "node-nest_postgres_data", "/var/lib/postgresql/data"]]
+        },
+        "dcc022b08fffa4c6aabe200e839b504c98b75a653a5f4198adc89ba59dcf9d84": {
+          "name": "/node-nest-redis-1",
+          "image": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf",
+          "started": "2026-11-26T13:29:50.80771551Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": [
+            ["volume", "186140d0ecf660215468243e43e881362a1b5bf09b38cc9cd6782cf75100d96b", "/data"]
+          ]
+        },
+        "aad13c0007eb8bb8e2c7b1e8d8d1b2bc5cfa721ae132d71b38198109080f1ce9": {
+          "name": "/node-nest-mongo-1",
+          "image": "sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db",
+          "started": "2026-11-26T13:29:50.914110302Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": [
+            [
+              "volume",
+              "7097c3ece0267841d7219a40089c183f070f8fd8218f17c2625518ff150663b1",
+              "/data/configdb"
+            ],
+            ["volume", "node-nest_mongo_data", "/data/db"]
+          ]
+        },
+        "d6551548d9ae95539c8a9073a3290e7a11cb5e71d308bb6a33d62d0c1712ba66": {
+          "name": "/node-nest-kafka-1",
+          "image": "sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+          "started": "2026-11-26T13:37:11.313167214Z",
+          "running": true,
+          "restarts": 0,
+          "mounts": [
+            [
+              "volume",
+              "40aaa92bc3763cb917fd8a7cb93e0a4906b6a4deb716afeedca1a4c53079d212",
+              "/etc/kafka/secrets"
+            ],
+            [
+              "volume",
+              "c1aafca87751607a32a8c088ce20b247aa52a9e575c33465553e48d2a340b55d",
+              "/mnt/shared/config"
+            ],
+            ["volume", "node-nest_kafka_data", "/var/lib/kafka/data"]
+          ]
+        }
+      },
+      "note": "Fresh isolated working-tree copy/volumes, 20 chats and two offline recipients, 256-byte text. Runtime stack, generator and telemetry share common cpuset 0-3, NO individual CPU quotas. Generator max2048 inflight; 900s target500RPS; completion and reconciliation required. Build preparation is outside the measured CPU pool."
+    },
+    {
+      "at": "2026-11-30T08:13:09.724367+00:00",
+      "elapsed_seconds": 4.327,
+      "kind": "preflight",
+      "host_free_bytes": 52699672576,
+      "docker_info": "10 CPUs 8217968640 bytes\n",
+      "primary_stats": "{\"BlockIO\":\"4.1kB / 7.13MB\",\"CPUPerc\":\"4.41%\",\"Container\":\"eaeb1e82e99d\",\"ID\":\"eaeb1e82e99d\",\"MemPerc\":\"0.74%\",\"MemUsage\":\"58.37MiB / 7.654GiB\",\"Name\":\"node-nest-notifications-2\",\"NetIO\":\"95.9MB / 494MB\",\"PIDs\":\"12\"}\n{\"BlockIO\":\"147kB / 27.6MB\",\"CPUPerc\":\"0.48%\",\"Container\":\"caa3dc319cf8\",\"ID\":\"caa3dc319cf8\",\"MemPerc\":\"0.70%\",\"MemUsage\":\"55.07MiB / 7.654GiB\",\"Name\":\"node-nest-publisher-1\",\"NetIO\":\"64.1MB / 136MB\",\"PIDs\":\"12\"}\n{\"BlockIO\":\"1.48MB / 28.1MB\",\"CPUPerc\":\"0.02%\",\"Container\":\"f1bbbe57250a\",\"ID\":\"f1bbbe57250a\",\"MemPerc\":\"0.84%\",\"MemUsage\":\"66.15MiB / 7.654GiB\",\"Name\":\"node-nest-api-1\",\"NetIO\":\"10.8MB / 16.7MB\",\"PIDs\":\"12\"}\n{\"BlockIO\":\"73.7kB / 2.05MB\",\"CPUPerc\":\"3.10%\",\"Container\":\"628581aff235\",\"ID\":\"628581aff235\",\"MemPerc\":\"0.66%\",\"MemUsage\":\"51.67MiB / 7.654GiB\",\"Name\":\"node-nest-analytics-1\",\"NetIO\":\"14.1MB / 11.2MB\",\"PIDs\":\"12\"}\n{\"BlockIO\":\"9.3MB / 18.1MB\",\"CPUPerc\":\"3.93%\",\"Container\":\"d8d46fe666c5\",\"ID\":\"d8d46fe666c5\",\"MemPerc\":\"0.19%\",\"MemUsage\":\"14.99MiB / 7.654GiB\",\"Name\":\"node-nest-postgres-1\",\"NetIO\":\"148MB / 72.2MB\",\"PIDs\":\"8\"}\n{\"BlockIO\":\"1.32MB / 696kB\",\"CPUPerc\":\"0.91%\",\"Container\":\"dcc022b08fff\",\"ID\":\"dcc022b08fff\",\"MemPerc\":\"0.12%\",\"MemUsage\":\"9.18MiB / 7.654GiB\",\"Name\":\"node-nest-redis-1\",\"NetIO\":\"5.4MB / 2.83MB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"12.4MB / 802MB\",\"CPUPerc\":\"3.85%\",\"Container\":\"aad13c0007eb\",\"ID\":\"aad13c0007eb\",\"MemPerc\":\"2.59%\",\"MemUsage\":\"202.6MiB / 7.654GiB\",\"Name\":\"node-nest-mongo-1\",\"NetIO\":\"487MB / 95.6MB\",\"PIDs\":\"67\"}\n{\"BlockIO\":\"49.7MB / 1.47GB\",\"CPUPerc\":\"128.24%\",\"Container\":\"d6551548d9ae\",\"ID\":\"d6551548d9ae\",\"MemPerc\":\"9.64%\",\"MemUsage\":\"755.6MiB / 7.654GiB\",\"Name\":\"node-nest-kafka-1\",\"NetIO\":\"17.8MB / 14.2MB\",\"PIDs\":\"110\"}\n"
+    },
+    {
+      "at": "2026-11-30T08:13:09.808858+00:00",
+      "elapsed_seconds": 4.412,
+      "kind": "source-state",
+      "status": " M docs/task-10-README.md\n M docs/task-10-ai-log.md\n M docs/task-10-decisions.md\n M prisma/schema.prisma\n M scripts/task-10/task10-replay.ts\n M src/db/prisma.ts\n M src/http/server.ts\n M src/kafka/consume-message-sent.ts\n M src/kafka/outbox-publisher.ts\n M src/kafka/replay-analytics.ts\n M src/mongo/notification-jobs.ts\n M src/services/message.ts\n?? docs/task-10-evidence/changed-files-and-git-status-20261129.txt\n?? docs/task-10-evidence/checks-20261129.txt\n?? docs/task-10-evidence/diagnostic-recovery-20261130.txt\n?? docs/task-10-evidence/history-audit-local-20261129.json\n?? docs/task-10-evidence/history-audit-local-after-20261129.json\n?? docs/task-10-evidence/load-15min-20261129T152727Z-acceptedIds.json.gz\n?? docs/task-10-evidence/load-15min-20261129T152727Z-errors.json.gz\n?? docs/task-10-evidence/load-15min-20261129T152727Z.txt\n?? docs/task-10-evidence/load-15min-20261130T072720Z-analytics.txt\n?? docs/task-10-evidence/load-15min-20261130T072720Z-api.txt\n?? docs/task-10-evidence/load-15min-20261130T072720Z-notifications.txt\n?? docs/task-10-evidence/load-15min-20261130T072720Z-publisher.txt\n?? docs/task-10-evidence/load-15min-20261130T072720Z.txt\n?? docs/task-10-evidence/load-15min-20261130T073411Z-analytics.txt\n?? docs/task-10-evidence/load-15min-20261130T073411Z-api.txt\n?? docs/task-10-evidence/load-15min-20261130T073411Z-client-records.json.gz\n?? docs/task-10-evidence/load-15min-20261130T073411Z-notifications.txt\n?? docs/task-10-evidence/load-15min-20261130T073411Z-publisher.txt\n?? docs/task-10-evidence/load-15min-20261130T073411Z.txt\n?? docs/task-10-evidence/load-15min-20261130T081305Z.txt\n?? docs/task-10-evidence/load-15min-diagnostics-20261129.txt\n?? docs/task-10-evidence/load-15min-recovery-20261129.txt\n?? docs/task-10-evidence/load-15min-report-20261129.json\n?? docs/task-10-evidence/load-15min-storage-20261129.txt\n?? docs/task-10-evidence/load-drain-20261129T155235Z.txt\n?? docs/task-10-evidence/load-drain-20261129T155621Z.txt\n?? docs/task-10-evidence/load-feed-metrics-20261129.json\n?? docs/task-10-evidence/load-recovery-compose-20261129.json\n?? docs/task-10-evidence/new-pg-members-diagnostic-20261130.txt\n?? docs/task-10-evidence/new-pg-transaction-diagnostic-20261130.txt\n?? docs/task-10-evidence/old-load-analysis-20261130.json\n?? docs/task-10-evidence/prisma-late-start-source-20261130.txt\n?? docs/task-10-evidence/replay-14d-20261129T154324Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T154555Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T154622Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T154648Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T154841Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T155010Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T155706Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T160033Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T160142Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T161643Z.txt\n?? docs/task-10-evidence/replay-14d-20261129T161719Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T072053Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T072643Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T072758Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T075510Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T075646Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T075723Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T075755Z.txt\n?? docs/task-10-evidence/replay-14d-20261130T080913Z.txt\n?? docs/task-10-evidence/root-cause-analysis-20261130.txt\n?? docs/task-10-evidence/task10-final-summary-20261129.json\n?? docs/task-10-evidence/untracked-classification-20261130.tsv\n?? prisma/migrations/20261129155000_outbox_pending_legacy_index/\n?? prisma/migrations/20261129155800_outbox_pending_heads_index/\n?? scripts/task-10/task10-admission.ts\n?? scripts/task-10/task10-compact-evidence.py\n?? scripts/task-10/task10-diagnostic-report.py\n?? scripts/task-10/task10-drain-existing.py\n?? scripts/task-10/task10-history-audit.ts\n?? scripts/task-10/task10-http-boundaries.ts\n?? scripts/task-10/task10-http-boundary-server.ts\n?? scripts/task-10/task10-load-15min.py\n?? scripts/task-10/task10-load-report.py\n?? scripts/task-10/task10-pool-timeout.ts\n?? scripts/task-10/task10-publisher-heads.ts\n?? scripts/task-10/task10-publisher-wire.mjs\n?? scripts/task-10/task10-reconcile.mjs\n?? scripts/task-10/task10-replay-boundary.ts\n?? scripts/task-10/task10-replay-indexes.ts\n?? scripts/task-10/task10-replay-isolated.py\n?? src/db/safe-pg-adapter.ts\n?? src/http/admission.ts\n?? src/services/message-trace.ts\n",
+      "hashes": {
+        "prisma/migrations/20261129155000_outbox_pending_legacy_index/migration.sql": "064cd428835af57d0e33dfd99a00da5fe4b8809bd8eedd163e11538801c6a2ea",
+        "prisma/migrations/20261129155800_outbox_pending_heads_index/migration.sql": "0b0381aed99899190aefb4e31df34050b42bbd8b0a9545223edfeaa0a1ef7e49",
+        "scripts/task-10/task10-admission.ts": "be49dc4625d6ed79a1187f13d2e98848bc8520cb0456f64716ee67fa14bb0dde",
+        "scripts/task-10/task10-compact-evidence.py": "023f8d66116013dd06da855fbe7fabe46f21fead18ca4be87feb71870205f8e2",
+        "scripts/task-10/task10-diagnostic-report.py": "e449ae63453618155d496a0bd710795e0cee6eb12961801e25cdcbeaf4700b96",
+        "scripts/task-10/task10-drain-existing.py": "6589aed4fafb4d4c2f1cc4bc32bc1c38e1cca77e5bca463b1ed3c6ffeac83b9e",
+        "scripts/task-10/task10-history-audit.ts": "7f7d278bf48cb0eac34141917eaadcdc812df994375499f40b20303e3c29fd06",
+        "scripts/task-10/task10-http-boundaries.ts": "6ed1e25649c1ba687206be7cc6e99eaf8d949ccd550bc6d4fdafc3ba42f2b6d5",
+        "scripts/task-10/task10-http-boundary-server.ts": "ca750c71728c5208b871ed373a3d49d7368277357517924c72f47ae7ca1d68e2",
+        "scripts/task-10/task10-load-15min.py": "6ff5827725ccef2b24c3a40592d3db6ac844bb0997e87e082ec6ae755ed182a7",
+        "scripts/task-10/task10-load-report.py": "5724ca341e9baa4c56977924590e3a93e4f6987b91c58898f4426e411b3ed1a7",
+        "scripts/task-10/task10-pool-timeout.ts": "226cb4f2a157b9f3bd06008d264914f6460fa24aa26d2c8e282d4e44f74fa25b",
+        "scripts/task-10/task10-publisher-heads.ts": "e300ef6574f29ee914c0779010e2a40a7ca906d94b44700c03c0172118381354",
+        "scripts/task-10/task10-publisher-wire.mjs": "8a9a26cb6d64abeb4ee02fb9080144c69be7a9afaafa795c65a841d935b93ecf",
+        "scripts/task-10/task10-reconcile.mjs": "0ffb8248f707dfd3dfad2228955235e59e7baf27a2710a2b30a811359c319e6b",
+        "scripts/task-10/task10-replay-boundary.ts": "9832761bc41d9f4ac453cbb2d4a9a0a044ed2466ca4eacf653cae76b6c6f82aa",
+        "scripts/task-10/task10-replay-indexes.ts": "d6cfe15a69911a9becb7dd8fcdbfc32cc0aa619351f3addc7f759175fba0582c",
+        "scripts/task-10/task10-replay-isolated.py": "494fb38bd4ae4966376ba9d8a7cbee401eb2ec35ca95be5ba06f691de1bc8252",
+        "src/db/safe-pg-adapter.ts": "57c5b65c46c0857a335744a6682314fc4f00c66d5f29b140b5429987bac05a4f",
+        "src/http/admission.ts": "aaf26f3c11f56985a588705c1dc09cea0a3d5a16cc70969d25a4fb2b0f553c1f",
+        "src/services/message-trace.ts": "ecd8dac6df5b2374ff808285ba9aeecdadb66041d52135e5a759c144572f5b2c",
+        ".dockerignore": "da1d2ca931e54397535a56afe0639ba3977ee6e5dc00318b2874deab0ee08b1c",
+        ".env.example": "0be291f660ce3921298057f79e2d4ab18bbcb3aa02793789d7dbb7a0cbed14a0",
+        ".gitattributes": "335e07ff927fda74840005f17a18ce4d9a437c6a2667c3c4133e88730db8125b",
+        ".gitignore": "e78e69b9e9300a98cb19e171e0193389c4ccbc465476ce04a33164e9b0c97e09",
+        ".prettierignore": "24e35f5daa8b8ad6f844fbfd64318d377f2f33f5d850097b2afa0b7fe5966083",
+        "Dockerfile": "4e65c42502bf86232e3cf77538a8a084fd44ba3e2cbafb590ec85e540428dc7e",
+        "README.md": "8741178795bd6dcaf044a5fb164a5a3280a2512ec405a726be0d8c7cc0d16fd8",
+        "docker-compose.yml": "4048e66aeeaa5735cef2bc25bec844977d3b53289cb1e0014462006f7c8fdc57",
+        "docs/TASK.md": "7c410f6ef5c4e836c6518a7afb8c75236291376b3108ae067f6380448c6e0fc9",
+        "docs/task-1-README.md": "40c9d863269ec22d8a226d0128735af65bff047a6ad520b14047b08a950be9a2",
+        "docs/task-10-README.md": "904613db4ba57dfec09c5d281b56b986cfa11956c2e5e848f92a7816a4ac8c54",
+        "docs/task-10-ai-log.md": "df65d165197ee7320d0b1213ca7f76368a474448db8a6975c03cb0e71dcf06ff",
+        "docs/task-10-decisions.md": "9b02c34f71b29727bb2c09fbd8baf85e8c0f00a05eba6e9408ad5a577fd97bf1",
+        "docs/task-10-recon.md": "788d808e75bce88a4cfbc85f53c269d0d379aff13b3fe6e24bbaf5df1ca123be",
+        "docs/task-2-README.md": "0fdc81efc549800cdae3134bebd1655d225ea344bd9d94311ed225c5ca5e1092",
+        "docs/task-3-README.md": "273ea113f17da2c16cbcc89ca79193969f72dd131adf0442d69aefcf3d6d568f",
+        "docs/task-4-README.md": "e8bcef625a3ad061d0b67af19b46606dd3628ce640ea1104b28569b572dad024",
+        "docs/task-5-README.md": "f1acab9b4f638673790f425be9e6f25f7d2154f51a5ca54ec50a680bf7b5949d",
+        "docs/task-6-README.md": "bc93f4c0a2bebf36e99800909f619e841c4d8c6334e1e91d4e1c077ce2613c97",
+        "docs/task-7-README.md": "875f25472da905580409758dc288708728bdcd2b429876b9c23fbdf289d9f4fe",
+        "docs/task-8-README.md": "2d25351dd1b296bac4a1f8a136edcc50ba6813e4ce539512c4847b742ebc6a49",
+        "docs/task-9-README.md": "adcbc5557cb059ab7dcba4c24b6a885fbc42a8fc2017152f53c75440baaac32e",
+        "eslint.config.js": "190bc30069037e75e7001fcb392789ba8ddf88c95d51b78ea09fea9e5e69e16c",
+        "package-lock.json": "a4883d96de7aceccabe49b72ed43fd7d64ed6f8223984631ae11cfee88309539",
+        "package.json": "52fa1eb292b7ff1d0d36a2de0a2545f4b2b1aceacbeea1a292f69792a7921a2e",
+        "prettier.config.mjs": "5cd54a029958478829ef51adc6eb6eb7aec2dd2f2f9445d41da3b9767f52727e",
+        "prisma.config.ts": "d0179a9ad0096a3eb60aa0fd0f6388dbc7cc479a898daa4a743182640fcea965",
+        "prisma/migrations/20260710131859_init_messenger_schema/migration.sql": "57a2dc937d19449bff0a340b97d8401cf09458a89a79d3cb561ab2b6ed6d35f0",
+        "prisma/migrations/20260719115222_add_reactions_and_attachments/migration.sql": "2086443f24df1e96617d97a721a93d82459fd5cc1c468972b4513f673559f7c6",
+        "prisma/migrations/20260723091142_add_message_indexes/migration.sql": "916131382ceaac0f149932715c1448153e999d6e6167c5cae61d31c37a30fa9d",
+        "prisma/migrations/20260826122820_add_chat_member_last_read_at/migration.sql": "ef90b442630c2d60cb8db1fe5e709dee8c956568b74a38da95dbab46621ef2c5",
+        "prisma/migrations/20260826140000_add_message_is_read/migration.sql": "69e268ea2c26389718ae02393c91821ca6d79b8faa69aa2010a1fab76a1fe3fc",
+        "prisma/migrations/20260826141000_task6_advanced_indexes/migration.sql": "48c64651280a8c9b11ce7e8ae78873789a2f6b3cc91cdd3430c657ea9f011002",
+        "prisma/migrations/20260828091800_task7_transaction_fields/migration.sql": "02d88b9b6eaa9b725fae234ae8d8d9896ae647563412fbc66b96a14da8407a8e",
+        "prisma/migrations/20261108000000_add_outbox_event/migration.sql": "0d554002eb4ce79a3b3d0aeba01ed94f11c66a79cd9fc3364abf61c98f6b56e4",
+        "prisma/migrations/20261108010000_chat_event_order/migration.sql": "62026b75d0b548a238772854cba6f5809eb3c650fb1b31846b2f366681bb033f",
+        "prisma/migrations/20261124000000_outbox_replay_range/migration.sql": "d9be91510bfcd8e087d527349cb608c13b5c348e8e917dd596e1bf9850eb12d7",
+        "prisma/migrations/20261124010000_outbox_source_created_at/migration.sql": "3d630a294870d39a7d441fce46f00e63ca52922695142d41bf1721fe87970262",
+        "prisma/migrations/migration_lock.toml": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900",
+        "prisma/schema.prisma": "df3b19ff29bfc67a0508b6a17886e7bd9b9b7307d4ab3a178f6aeca7bdaf2e39",
+        "prisma/seed.js": "5e5b88e0bcf410d65184cb50f8cdd6e955eb3eb3aef5fa2114c02db97177e3c0",
+        "scripts/shared/seed-messages.ts": "7d375e8d8800317834e85c7125581d235943d047ee188b3a60b9ad8349d72b0c",
+        "scripts/task-10/s7-order-observe.mjs": "89cec2b21fc7f12575ab4a12da47e6ed073139f7050977d6d91459bbf5e2f468",
+        "scripts/task-10/task10-acceptance.py": "c76a9b944375c17d5f74760b5c4bc7d8e130e600957ba7fb1768778f611db477",
+        "scripts/task-10/task10-api.ts": "0dfed430106c7c514c326265af4f2212760473bd63656f4fcb32cf2f32edd093",
+        "scripts/task-10/task10-consumers.ts": "1f885a205cec8da3ed4a552c1d1ddff088d2d2ccaadde66d985bd817c5881702",
+        "scripts/task-10/task10-health.ts": "a4f26b192bf4256a01ff0260384cfc288abf2196f736311e8d77414f71b1ee71",
+        "scripts/task-10/task10-notification-failures.ts": "8a27ed31e93702cc19c23bea9e705b11658218491b590c5560a440fa65e5bd15",
+        "scripts/task-10/task10-outbox.ts": "024e32fca1c12ebf6512be843c102238cc83148cc5e781c4ad98f0d0ebf26b59",
+        "scripts/task-10/task10-publisher.ts": "31428a5d1e169d84c07147876135e2709376d1e7718439330910b2de5c81196d",
+        "scripts/task-10/task10-replay-check.ts": "034113eba788733ab33890b7b570913abda4ab4cadf8c4775d8819542720f8f3",
+        "scripts/task-10/task10-replay.ts": "9c97d402ede0139f5130662210b38645ddbf06c4baf83d852a4f4a2767f42550",
+        "scripts/task-2/task2-queries.js": "8d954ec637a08ea6b849f3a69d25b3d7862bc1fbf76a5aaf825b015b767062ff",
+        "scripts/task-3/explain-search.ts": "fa54055d3e668aeb9f81dc7f5e15699bed8f37085a6db055d1fe9544dda579c5",
+        "scripts/task-3/fulltext-search.ts": "32f98cf82b546796c526c565b378c1684223949237d146873c12a78ef41d7ac0",
+        "scripts/task-4/setup-task4.ts": "90640b7e57743f1595802d37f3f282ad0be893cc3eafaeb566023f06aa952372",
+        "scripts/task-4/task4-chat-list.ts": "efb25e17c33b9d261c5175ca6c8f20059088e81c647146b408a09594fccf5229",
+        "scripts/task-5/setup-task5.ts": "dfc17ad5c4d6a4c495774f6905788e215e37e327a5d376b0508e7e2c642d8650",
+        "scripts/task-5/task5-chat-analytics.ts": "880358d1a402480f29a2b46f9ca2828efc680b1eb33bf7b75a1303dc3d9f1563",
+        "scripts/task-6/setup-task6.ts": "7e9d4e487b7cf7dff78910534bb476d664c7d4609b925e0dc9e13b074c9a41e3",
+        "scripts/task-6/task6-explain.ts": "d4dc0921239bd5d2c65cac8d90bb3fd0a85a9e0fba17636b7c7a671b36507b6b",
+        "scripts/task-7/setup-task7.ts": "13f4e8051c6085b040889ba3474878f4808909b81e6e49356f32c89f1040e65e",
+        "scripts/task-7/task7-transactions.ts": "9f7f3038e23d2dbef30e7e3af318b2b00cdfd7231b08d6f236ce27de441cdb1b",
+        "scripts/task-8/task8-cache.ts": "6847079fb72952073ecd048fc109d7f08aab62d683be0bae1240fe1bbf2f935b",
+        "scripts/task-8/task8-presence.ts": "40d7bfa5084a7ae1acec436f2ab4d3aa7b4f286298c41e3b42737d056307eb25",
+        "scripts/task-8/task8-pubsub.ts": "cfc47e33a3aa3d735ef17eeb55b551192910f8f914d840fbe018cc78796a021f",
+        "scripts/task-8/task8-recent-chats.ts": "26c6a6bc0a9f9a4249cf8752df5663cb43009deee6e98c03b5c1998addb400ee",
+        "scripts/task-8/task8-redis-check.ts": "736351faf6108d9dacb65f3562cb4308a2a61605989ed5934a9e501c9515755c",
+        "scripts/task-8/task8-send-message.ts": "8606b3913696e8b4bbdfcdd77b2592c27f09ba832c21235ea9ac58f139cceaef",
+        "scripts/task-8/task8-typing.ts": "f2c5c1799e8201b3aaf89275a37e6bebe04c9108c36984f9dff993affab3b05c",
+        "scripts/task-8/task8-unread.ts": "d1db6eb47aa32ac1c7d6afd7af32898a9f37ae158b236a97643c732fb51470b7",
+        "scripts/task-9/setup-task9.ts": "6b087e7e160ece09483779c5264d165370c45de163d110a61a23c2e7eae7f4b4",
+        "scripts/task-9/task9-analytics.ts": "f55060b5e6370f13715bdff31e264f86eb862bc2a2ff7cc42a6027fde4aa72dd",
+        "scripts/task-9/task9-events.ts": "1b6e59f0584e2ddf6806b35371501f0a7363b592a8878759f92f522863d22e27",
+        "src/db/prisma.ts": "225ac7b2f94cb7c90f32b8f465178f3bbf76a831b31b7b18eb575a35119bb6ec",
+        "src/http/server.ts": "89d78a08b96a690f94ccd6929ecb63a7c93a9b9de304030bb16c39ee5807cc87",
+        "src/kafka/analytics-consumer.ts": "afa6dda5d510b3376a38692cd77c62abff117e4c9ceea0eb39cb2fb1388f1a06",
+        "src/kafka/client.ts": "5c236f427d028c69e072855bc148f7b8d341686875a33f271dde8be977f395dd",
+        "src/kafka/consume-message-sent.ts": "55177096b7d53be511c6b8b9376844a6bb8491c7eb0388fbb0a062f7cd8913e6",
+        "src/kafka/message-sent.ts": "cfdacfecd10f7d4ca5b99a9c1abe742dff1ccb960e1d7e92d291b73a6fdbd61a",
+        "src/kafka/notification-consumer.ts": "4830ac2894f048ffe2425ddf18dd4effe30f594a93668fa37cc408ac85af30f9",
+        "src/kafka/ordered-cutover.ts": "af1fe4eeecf497082c417baba98a9d9b30e77c215b46d894074c76e4ff298738",
+        "src/kafka/outbox-publisher.ts": "18d9ceb22238d49ff050cc63f3fc886afdea18de387365b50f5a8b6f22c8a235",
+        "src/kafka/replay-analytics.ts": "894887767adb7713dc935ef0248a9de9015630f5d39c89a24db0e82c86d01666",
+        "src/kafka/run-consumer.ts": "83adc3dbbb36eb0850dc167c187255d098bcc6fc0fa8b60f1632287ce4d4a7c2",
+        "src/kafka/run-outbox-publisher.ts": "8cca6ec414ffe357680bcfd4f918f432eab098fea339032d25d8f5a160e77734",
+        "src/mongo/analytics.ts": "19b140446e0a1b5058bf81fe4e37728e5d25812d355fa5b27b8dafc0217d80f6",
+        "src/mongo/client.ts": "4d01ad026a8868e51647fc16bd598bb71c60be0c899fce0e3d7e98581748b2a0",
+        "src/mongo/consumer-writes.ts": "f55ec0773deee49d3717e9f528a52bfd34e6c6205a13562844e6c5314e646229",
+        "src/mongo/events.ts": "f9ea5e2cfe863571e310842b2de4822d7599df0ddffde43b6b8b4bf99946ffe5",
+        "src/mongo/message-indexes.ts": "8e01faa592b0fc88b4b2dedc4d78cbc6b91faf7abd66995774a66e1ed6d9c79b",
+        "src/mongo/notification-jobs.ts": "f987c28ea35e0294f8c37665955cbce2fb7ad261e86234e211954d1e12099690",
+        "src/ops/task10.ts": "e6e17920c455e0d2919380cff5891ce335351c258b813e781cffdb0f547b2cd4",
+        "src/redis/client.ts": "59f929019288e90e6d2b899f9fe00c7134e66fc47d4f6473275ccb12c2ef0e8b",
+        "src/redis/message-cache.ts": "cd4d0e5a0079052464996b9db833c3fe1ee9b854add4f799c8a60df0268ec73b",
+        "src/redis/presence.ts": "5d00f4cd3007c33f45e8f68337d4e5567e6bdabb6dd5fbc273934fd4dadb8552",
+        "src/redis/pubsub.ts": "d09011af4a76cf96fac5e0b18105756bd43345da19cd661660edc50e201ac711",
+        "src/redis/recent-chats.ts": "638f1d1442120179c1c187b28bae0fe3c9828f022294ce2b9b4876779f9d86d0",
+        "src/redis/typing.ts": "1e4f6e8b61ef243c3c2a4869185bd993ad5f28631c91eb9b29dd824a36db15a3",
+        "src/redis/unread.ts": "ebad31a5090bd81b1016338dd77c48ebe7c84c98f883fb7d7d8902bd91513511",
+        "src/services/message.ts": "8db89cd4692f4d358adec8598616fbadc742bddf9d55143eb12fad1573999c1d",
+        "src/shutdown.ts": "8c9efd2f1575b95b911ca4e3694b583b662e4c0c9961a94efccad6f62508eb39",
+        "tsconfig.build.json": "4c4ffed8457acb5831690c822ee429cc211feab0f9e23e72a925f1798e0a028f",
+        "tsconfig.json": "b5a4875e403f921cb73df55716ff656dcf13670b4c4d7d321d314172e0113034"
+      }
+    },
+    {
+      "at": "2026-11-30T08:13:09.809553+00:00",
+      "elapsed_seconds": 4.412,
+      "kind": "test-config",
+      "overrides": {
+        "services": {
+          "postgres": {
+            "mem_limit": "1024m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "command": [
+              "postgres",
+              "-c",
+              "shared_preload_libraries=pg_stat_statements",
+              "-c",
+              "track_io_timing=on"
+            ]
+          },
+          "redis": {
+            "mem_limit": "128m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            }
+          },
+          "mongo": {
+            "mem_limit": "1536m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            }
+          },
+          "kafka": {
+            "mem_limit": "1536m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "environment": {
+              "KAFKA_HEAP_OPTS": "-Xms256m -Xmx512m"
+            }
+          },
+          "api": {
+            "mem_limit": "768m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "environment": {
+              "TASK10_DB_ROLE": "api",
+              "TASK10_DIAGNOSTICS": "true"
+            }
+          },
+          "publisher": {
+            "mem_limit": "256m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "environment": {
+              "TASK10_DB_ROLE": "publisher",
+              "TASK10_DIAGNOSTICS": "true"
+            }
+          },
+          "analytics": {
+            "mem_limit": "384m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "environment": {
+              "TASK10_DB_ROLE": "analytics",
+              "TASK10_DIAGNOSTICS": "true"
+            }
+          },
+          "notifications": {
+            "mem_limit": "512m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            },
+            "environment": {
+              "TASK10_DB_ROLE": "notifications",
+              "TASK10_DIAGNOSTICS": "true"
+            }
+          },
+          "migrate": {
+            "mem_limit": "512m",
+            "cpuset": "0-3",
+            "logging": {
+              "driver": "json-file",
+              "options": {
+                "max-size": "5m",
+                "max-file": "2"
+              }
+            }
+          }
+        }
+      },
+      "ports": [13000, 15432, 16379, 17017, 19092],
+      "note": "All runtime services share cpuset0-3, NanoCPUs/CpuQuota=0; memory service caps 6GiB plus generator768MiB and telemetry256MiB (7GiB total); startup migrate not concurrent with app services. Shared Docker base/layer cache retained. Disk guard uses allocated data volumes + independent host free-space guard; container logs capped 10MiB each."
+    },
+    {
+      "at": "2026-11-30T08:13:09.809663+00:00",
+      "elapsed_seconds": 4.413,
+      "kind": "reconcile-source",
+      "source": "/** Copy this script + accepted IDs JSON into the isolated API container.\n * node /tmp/task10-reconcile.mjs /tmp/load-accepted-ids.json '<recipient IDs JSON>'\n * Run from /app (runtime image). Streams collections, does not load full documents.\n */\nimport { readFileSync } from \"node:fs\";\nconst { prisma } = await import(`${process.cwd()}/dist/src/db/prisma.js`);\nconst { connectMongo, closeMongo } = await import(`${process.cwd()}/dist/src/mongo/client.js`);\nconst accepted = new Set(JSON.parse(readFileSync(process.argv[2], \"utf8\")));\nlet wanted = accepted;\nconst recipients = JSON.parse(process.argv[3]);\nconst db = await connectMongo();\nconst results = {};\nconst unconfirmed = [];\nasync function check(name, iterable, getKey, expected) {\n  let count = 0,\n    duplicates = 0,\n    extra = 0;\n  const found = new Set();\n  const examples = [];\n  for await (const row of iterable) {\n    const key = getKey(row);\n    count++;\n    const duplicate = found.has(key);\n    if (duplicate) duplicates++;\n    found.add(key);\n    if (!duplicate && !expected(key)) {\n      extra++;\n      if (name === \"messages\")\n        unconfirmed.push({\n          id: row.id,\n          requestIndex: Number(/^load-500-(\\d+)/.exec(row.text)?.[1]),\n        });\n      if (examples.length < 10) examples.push(key);\n    }\n  }\n  const expectedCount = name === \"notifications\" ? wanted.size * recipients.length : wanted.size;\n  if (name === \"messages\") wanted = found;\n  results[name] = {\n    count,\n    unique: found.size,\n    duplicates,\n    extra,\n    missing: expectedCount - (found.size - extra),\n    examples,\n  };\n}\nasync function* pages(model, select) {\n  let after;\n  for (;;) {\n    const rows = await model.findMany({\n      select: { id: true, ...select },\n      orderBy: { id: \"asc\" },\n      take: 1000,\n      ...(after ? { cursor: { id: after }, skip: 1 } : {}),\n    });\n    if (!rows.length) return;\n    yield* rows;\n    after = rows.at(-1).id;\n  }\n}\ntry {\n  await check(\n    \"messages\",\n    pages(prisma.message, { text: true }),\n    (x) => x.id,\n    (k) => wanted.has(k),\n  );\n  await check(\n    \"outbox\",\n    pages(prisma.outboxEvent, { aggregateId: true }),\n    (x) => x.aggregateId,\n    (k) => wanted.has(k),\n  );\n  await check(\n    \"events\",\n    db\n      .collection(\"events\")\n      .find({ type: \"message.sent\" })\n      .project({ messageId: 1 })\n      .batchSize(1000),\n    (x) => x.messageId,\n    (k) => wanted.has(k),\n  );\n  await check(\n    \"notifications\",\n    db.collection(\"notifications\").find().project({ messageId: 1, userId: 1 }).batchSize(1000),\n    (x) => `${x.messageId}:${x.userId}`,\n    (k) => wanted.has(k.slice(0, 36)) && recipients.includes(k.slice(37)),\n  );\n  results.pendingOutbox = await prisma.outboxEvent.count({ where: { status: \"PENDING\" } });\n  results.jobs = await db\n    .collection(\"notification_jobs\")\n    .aggregate([{ $group: { _id: \"$status\", count: { $sum: 1 } } }])\n    .toArray();\n  results.acceptedMessagesPresent = results.messages.missing === 0;\n  results.unconfirmedCommittedMessages = results.messages.extra;\n  results.unconfirmed = unconfirmed;\n  results.ok =\n    [\"outbox\", \"events\", \"notifications\"].every(\n      (k) => results[k].missing === 0 && results[k].extra === 0 && results[k].duplicates === 0,\n    ) &&\n    results.acceptedMessagesPresent &&\n    results.pendingOutbox === 0 &&\n    results.jobs.every((j) => j._id === \"sent\") &&\n    results.jobs.reduce((a, j) => a + j.count, 0) === wanted.size * recipients.length;\n  console.log(JSON.stringify(results));\n  if (!results.ok) process.exitCode = 1;\n} finally {\n  await Promise.all([prisma.$disconnect(), closeMongo()]);\n}\n"
+    },
+    {
+      "at": "2026-11-30T08:13:09.841453+00:00",
+      "elapsed_seconds": 4.444,
+      "kind": "resources-prestart",
+      "host_free_bytes": 52698513408
+    },
+    {
+      "at": "2026-11-30T08:13:14.892597+00:00",
+      "elapsed_seconds": 9.496,
+      "kind": "resources-prestart",
+      "host_free_bytes": 52696272896
+    },
+    {
+      "at": "2026-11-30T08:13:19.923581+00:00",
+      "elapsed_seconds": 14.527,
+      "kind": "resources-prestart",
+      "host_free_bytes": 52043501568
+    },
+    {
+      "at": "2026-11-30T08:13:24.962988+00:00",
+      "elapsed_seconds": 19.566,
+      "kind": "resources-prestart",
+      "host_free_bytes": 52042727424
+    },
+    {
+      "at": "2026-11-30T08:13:33.574775+00:00",
+      "elapsed_seconds": 28.178,
+      "kind": "resources",
+      "host_free_bytes": 51990847488,
+      "host_free_drop_bytes": 708825088,
+      "volume_allocated_bytes": {
+        "postgres": 47722496,
+        "mongo": 209895424,
+        "kafka": 32768
+      },
+      "volume_total_bytes": 257650688,
+      "test_memory_bytes": 560212211,
+      "stats": [
+        {
+          "BlockIO": "2.5MB / 52.2MB",
+          "CPUPerc": "0.03%",
+          "Container": "7ff9c6c3e7e1",
+          "ID": "7ff9c6c3e7e1",
+          "MemPerc": "2.36%",
+          "MemUsage": "24.18MiB / 1GiB",
+          "Name": "task10-15min-47738e09dd-postgres-1",
+          "NetIO": "1.44kB / 0B",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "2.46MB / 0B",
+          "CPUPerc": "0.61%",
+          "Container": "bf3223cb8ec3",
+          "ID": "bf3223cb8ec3",
+          "MemPerc": "8.89%",
+          "MemUsage": "11.38MiB / 128MiB",
+          "Name": "task10-15min-47738e09dd-redis-1",
+          "NetIO": "1.57kB / 0B",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "55.1MB / 123kB",
+          "CPUPerc": "2.81%",
+          "Container": "164c9df8aeeb",
+          "ID": "164c9df8aeeb",
+          "MemPerc": "23.93%",
+          "MemUsage": "367.6MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-kafka-1",
+          "NetIO": "1.44kB / 0B",
+          "PIDs": "94"
+        },
+        {
+          "BlockIO": "6.58MB / 184kB",
+          "CPUPerc": "0.58%",
+          "Container": "ba3302814c36",
+          "ID": "ba3302814c36",
+          "MemPerc": "8.53%",
+          "MemUsage": "131.1MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-mongo-1",
+          "NetIO": "1.44kB / 0B",
+          "PIDs": "59"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:34.001886+00:00",
+      "elapsed_seconds": 28.605,
+      "kind": "global-memory",
+      "used_bytes": 1833172986,
+      "vm_bytes": 8217968640
+    },
+    {
+      "at": "2026-11-30T08:13:41.897360+00:00",
+      "elapsed_seconds": 36.5,
+      "kind": "vm-disk",
+      "output": "Filesystem      1K-blocks     Used Available Use% Mounted on\n/dev/vda1      1055761844 49511648 952546772   5% /var/lib/postgresql/data\n"
+    },
+    {
+      "at": "2026-11-30T08:13:42.052542+00:00",
+      "elapsed_seconds": 36.656,
+      "kind": "api-trace-stream",
+      "path": "load-15min-20261130T081305Z-api.txt",
+      "note": "Full requestId/phase/result stream; Docker capped log is not the sole retained source."
+    },
+    {
+      "at": "2026-11-30T08:13:42.225617+00:00",
+      "elapsed_seconds": 36.829,
+      "kind": "global-memory",
+      "used_bytes": 2087651895,
+      "vm_bytes": 8217968640
+    },
+    {
+      "at": "2026-11-30T08:13:42.735304+00:00",
+      "elapsed_seconds": 37.338,
+      "kind": "budget-verification",
+      "containers": [
+        {
+          "name": "/task10-15min-47738e09dd-flowprobe",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 268435456
+        },
+        {
+          "name": "/task10-15min-47738e09dd-notifications-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 536870912
+        },
+        {
+          "name": "/task10-15min-47738e09dd-publisher-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 268435456
+        },
+        {
+          "name": "/task10-15min-47738e09dd-api-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 805306368
+        },
+        {
+          "name": "/task10-15min-47738e09dd-analytics-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 402653184
+        },
+        {
+          "name": "/task10-15min-47738e09dd-migrate-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 536870912
+        },
+        {
+          "name": "/task10-15min-47738e09dd-postgres-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1073741824
+        },
+        {
+          "name": "/task10-15min-47738e09dd-redis-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 134217728
+        },
+        {
+          "name": "/task10-15min-47738e09dd-kafka-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1610612736
+        },
+        {
+          "name": "/task10-15min-47738e09dd-mongo-1",
+          "cpuset": "0-3",
+          "quota": 0,
+          "nano_cpus": 0,
+          "memory": 1610612736
+        }
+      ],
+      "future_generator_cpuset": "0-3",
+      "future_generator_memory": 805306368,
+      "aggregate_memory_with_generator": 7516192768,
+      "note": "All test runtimes share the SAME four logical CPUs; not 4 CPUs per service. Main stack may contend on those CPUs and is unchanged."
+    },
+    {
+      "at": "2026-11-30T08:13:42.890244+00:00",
+      "elapsed_seconds": 37.493,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "CREATE DATABASE \"messenger\"",
+          "calls": "1",
+          "total_exec_time": 86.606625,
+          "mean_exec_time": 86.606625,
+          "max_exec_time": 86.606625,
+          "rows": "0",
+          "shared_blks_hit": "86",
+          "shared_blks_read": "924"
+        },
+        {
+          "query": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+          "calls": "1",
+          "total_exec_time": 11.110917,
+          "mean_exec_time": 11.110917,
+          "max_exec_time": 11.110917,
+          "rows": "0",
+          "shared_blks_hit": "2750",
+          "shared_blks_read": "39"
+        },
+        {
+          "query": "ALTER TABLE \"OutboxEvent\"\nADD COLUMN \"sourceCreatedAt\" TIMESTAMP(3)\nGENERATED ALWAYS AS (outbox_source_created_at(payload)) STORED",
+          "calls": "1",
+          "total_exec_time": 6.940375,
+          "mean_exec_time": 6.940375,
+          "max_exec_time": 6.940375,
+          "rows": "0",
+          "shared_blks_hit": "1138",
+          "shared_blks_read": "8"
+        },
+        {
+          "query": "CREATE TABLE _prisma_migrations (\n    id                      VARCHAR(36) PRIMARY KEY NOT NULL,\n    checksum                VARCHAR(64) NOT NULL,\n    finished_at             TIMESTAMPTZ,\n    migration_name          VARCH",
+          "calls": "1",
+          "total_exec_time": 6.592042,
+          "mean_exec_time": 6.592042,
+          "max_exec_time": 6.592042,
+          "rows": "0",
+          "shared_blks_hit": "677",
+          "shared_blks_read": "67"
+        },
+        {
+          "query": "-- CreateTable\nCREATE TABLE \"User\" (\n    \"id\" TEXT NOT NULL,\n    \"username\" TEXT NOT NULL,\n    \"email\" TEXT NOT NULL,\n    \"avatarUrl\" TEXT,\n    \"createdAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n\n    CONSTRAINT",
+          "calls": "1",
+          "total_exec_time": 3.146916,
+          "mean_exec_time": 3.146916,
+          "max_exec_time": 3.146916,
+          "rows": "0",
+          "shared_blks_hit": "440",
+          "shared_blks_read": "2"
+        },
+        {
+          "query": "-- CreateTable\nCREATE TABLE \"Reaction\" (\n    \"id\" TEXT NOT NULL,\n    \"messageId\" TEXT NOT NULL,\n    \"userId\" TEXT NOT NULL,\n    \"emoji\" TEXT NOT NULL,\n    \"createdAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n\n   ",
+          "calls": "1",
+          "total_exec_time": 2.545,
+          "mean_exec_time": 2.545,
+          "max_exec_time": 2.545,
+          "rows": "0",
+          "shared_blks_hit": "395",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "-- CreateTable\nCREATE TABLE \"Chat\" (\n    \"id\" TEXT NOT NULL,\n    \"type\" \"ChatType\" NOT NULL,\n    \"name\" TEXT,\n    \"createdAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n\n    CONSTRAINT \"Chat_pkey\" PRIMARY KEY (\"id\"",
+          "calls": "1",
+          "total_exec_time": 2.311458,
+          "mean_exec_time": 2.311458,
+          "max_exec_time": 2.311458,
+          "rows": "0",
+          "shared_blks_hit": "405",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "-- CreateTable\nCREATE TABLE \"ChatMember\" (\n    \"userId\" TEXT NOT NULL,\n    \"chatId\" TEXT NOT NULL,\n    \"role\" \"ChatMemberRole\" NOT NULL DEFAULT 'MEMBER',\n    \"joinedAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n\n ",
+          "calls": "1",
+          "total_exec_time": 2.295792,
+          "mean_exec_time": 2.295792,
+          "max_exec_time": 2.295792,
+          "rows": "0",
+          "shared_blks_hit": "461",
+          "shared_blks_read": "0"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 73311,
+          "ops": 32,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 19711,
+          "ops": 35,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:13:42.702Z",
+      "observedAt": "2026-11-30T08:13:42.880Z",
+      "pending": 0,
+      "messages": 0,
+      "events": 0,
+      "notifications": 0,
+      "jobCounts": [],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "-1",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "-1",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:44.741365+00:00",
+      "elapsed_seconds": 39.344,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 10,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "CREATE DATABASE \"messenger\"",
+          "calls": "1",
+          "total_exec_time": 86.606625,
+          "mean_exec_time": 86.606625,
+          "max_exec_time": 86.606625,
+          "rows": "0",
+          "shared_blks_hit": "86",
+          "shared_blks_read": "924"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "300",
+          "total_exec_time": 47.79579699999999,
+          "mean_exec_time": 0.15931932333333332,
+          "max_exec_time": 3.1123740000000004,
+          "rows": "300",
+          "shared_blks_hit": "8583",
+          "shared_blks_read": "13"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "300",
+          "total_exec_time": 38.109545999999966,
+          "mean_exec_time": 0.12703181999999993,
+          "max_exec_time": 1.767334,
+          "rows": "300",
+          "shared_blks_hit": "5818",
+          "shared_blks_read": "5"
+        },
+        {
+          "query": "UPDATE \"public\".\"ChatMember\" SET \"unreadCount\" = (\"public\".\"ChatMember\".\"unreadCount\" + $1) WHERE (\"public\".\"ChatMember\".\"chatId\" = $2 AND \"public\".\"ChatMember\".\"userId\" <> $3) RETURNING \"public\".\"ChatMember\".\"userId\", \"",
+          "calls": "300",
+          "total_exec_time": 11.660293999999997,
+          "mean_exec_time": 0.03886764666666665,
+          "max_exec_time": 0.947709,
+          "rows": "600",
+          "shared_blks_hit": "3953",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+          "calls": "1",
+          "total_exec_time": 11.110917,
+          "mean_exec_time": 11.110917,
+          "max_exec_time": 11.110917,
+          "rows": "0",
+          "shared_blks_hit": "2750",
+          "shared_blks_read": "39"
+        },
+        {
+          "query": "ALTER TABLE \"OutboxEvent\"\nADD COLUMN \"sourceCreatedAt\" TIMESTAMP(3)\nGENERATED ALWAYS AS (outbox_source_created_at(payload)) STORED",
+          "calls": "1",
+          "total_exec_time": 6.940375,
+          "mean_exec_time": 6.940375,
+          "max_exec_time": 6.940375,
+          "rows": "0",
+          "shared_blks_hit": "1138",
+          "shared_blks_read": "8"
+        },
+        {
+          "query": "CREATE TABLE _prisma_migrations (\n    id                      VARCHAR(36) PRIMARY KEY NOT NULL,\n    checksum                VARCHAR(64) NOT NULL,\n    finished_at             TIMESTAMPTZ,\n    migration_name          VARCH",
+          "calls": "1",
+          "total_exec_time": 6.592042,
+          "mean_exec_time": 6.592042,
+          "max_exec_time": 6.592042,
+          "rows": "0",
+          "shared_blks_hit": "677",
+          "shared_blks_read": "67"
+        },
+        {
+          "query": "UPDATE \"public\".\"Chat\" SET \"lastMessageAt\" = $1, \"messageSequence\" = (\"public\".\"Chat\".\"messageSequence\" + $2) WHERE (\"public\".\"Chat\".\"id\" = $3 AND $4=$5) RETURNING \"public\".\"Chat\".\"id\", \"public\".\"Chat\".\"messageSequence\"",
+          "calls": "300",
+          "total_exec_time": 5.872982000000002,
+          "mean_exec_time": 0.019576606666666642,
+          "max_exec_time": 0.075666,
+          "rows": "300",
+          "shared_blks_hit": "1520",
+          "shared_blks_read": "0"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 76022,
+          "ops": 36,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 27460,
+          "ops": 51,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:13:44.704Z",
+      "observedAt": "2026-11-30T08:13:44.731Z",
+      "pending": 300,
+      "messages": 300,
+      "events": 0,
+      "notifications": 0,
+      "jobCounts": [],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "0",
+          "high": "0",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "-1",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "-1",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "-1",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:46.207401+00:00",
+      "elapsed_seconds": 40.81,
+      "kind": "publisher-replicas",
+      "inspect": [
+        {
+          "Name": "/task10-15min-47738e09dd-publisher-1",
+          "Image": "sha256:c1db571dc2eb19a06efb6c8e481039d508b71492c83ce5dab0e405dff06303ff",
+          "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 8977,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-30T08:13:45.61320493Z",
+            "FinishedAt": "2026-11-30T08:13:42.924845012Z"
+          },
+          "RestartCount": 0,
+          "Memory": 268435456,
+          "CpusetCpus": "0-3"
+        },
+        {
+          "Name": "/task10-15min-47738e09dd-publisher-2",
+          "Image": "sha256:c1db571dc2eb19a06efb6c8e481039d508b71492c83ce5dab0e405dff06303ff",
+          "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 8596,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-30T08:13:45.166280763Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+          },
+          "RestartCount": 0,
+          "Memory": 268435456,
+          "CpusetCpus": "0-3"
+        },
+        {
+          "Name": "/task10-15min-47738e09dd-publisher-3",
+          "Image": "sha256:c1db571dc2eb19a06efb6c8e481039d508b71492c83ce5dab0e405dff06303ff",
+          "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 8683,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-30T08:13:45.372847347Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+          },
+          "RestartCount": 0,
+          "Memory": 268435456,
+          "CpusetCpus": "0-3"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:46.840902+00:00",
+      "elapsed_seconds": 41.444,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 10,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 3,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "CREATE DATABASE \"messenger\"",
+          "calls": "1",
+          "total_exec_time": 86.606625,
+          "mean_exec_time": 86.606625,
+          "max_exec_time": 86.606625,
+          "rows": "0",
+          "shared_blks_hit": "86",
+          "shared_blks_read": "924"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "300",
+          "total_exec_time": 47.79579699999999,
+          "mean_exec_time": 0.15931932333333332,
+          "max_exec_time": 3.1123740000000004,
+          "rows": "300",
+          "shared_blks_hit": "8583",
+          "shared_blks_read": "13"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "300",
+          "total_exec_time": 38.109545999999966,
+          "mean_exec_time": 0.12703181999999993,
+          "max_exec_time": 1.767334,
+          "rows": "300",
+          "shared_blks_hit": "5818",
+          "shared_blks_read": "5"
+        },
+        {
+          "query": "UPDATE \"public\".\"OutboxEvent\" SET \"status\" = CAST($1::text AS \"public\".\"OutboxStatus\"), \"publishedAt\" = $2 WHERE \"public\".\"OutboxEvent\".\"id\" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$2",
+          "calls": "9",
+          "total_exec_time": 23.864498000000005,
+          "mean_exec_time": 2.651610888888889,
+          "max_exec_time": 6.857041000000001,
+          "rows": "225",
+          "shared_blks_hit": "4699",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "WITH RECURSIVE heads AS (\n            (SELECT id, \"chatId\" FROM \"OutboxEvent\"\n             WHERE status = $5 AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL\n             ORDER BY \"chatId\", \"chatSequence\" LIMIT $6",
+          "calls": "24",
+          "total_exec_time": 15.36142,
+          "mean_exec_time": 0.6400591666666667,
+          "max_exec_time": 2.596708,
+          "rows": "325",
+          "shared_blks_hit": "11755",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "UPDATE \"public\".\"ChatMember\" SET \"unreadCount\" = (\"public\".\"ChatMember\".\"unreadCount\" + $1) WHERE (\"public\".\"ChatMember\".\"chatId\" = $2 AND \"public\".\"ChatMember\".\"userId\" <> $3) RETURNING \"public\".\"ChatMember\".\"userId\", \"",
+          "calls": "300",
+          "total_exec_time": 11.660293999999997,
+          "mean_exec_time": 0.03886764666666665,
+          "max_exec_time": 0.947709,
+          "rows": "600",
+          "shared_blks_hit": "3953",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+          "calls": "1",
+          "total_exec_time": 11.110917,
+          "mean_exec_time": 11.110917,
+          "max_exec_time": 11.110917,
+          "rows": "0",
+          "shared_blks_hit": "2750",
+          "shared_blks_read": "39"
+        },
+        {
+          "query": "ALTER TABLE \"OutboxEvent\"\nADD COLUMN \"sourceCreatedAt\" TIMESTAMP(3)\nGENERATED ALWAYS AS (outbox_source_created_at(payload)) STORED",
+          "calls": "1",
+          "total_exec_time": 6.940375,
+          "mean_exec_time": 6.940375,
+          "max_exec_time": 6.940375,
+          "rows": "0",
+          "shared_blks_hit": "1138",
+          "shared_blks_read": "8"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 256627,
+          "ops": 54,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 76910,
+          "ops": 124,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 92124,
+          "ops": 183,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:13:46.714Z",
+      "observedAt": "2026-11-30T08:13:46.833Z",
+      "pending": 0,
+      "messages": 300,
+      "events": 32,
+      "notifications": 34,
+      "jobCounts": [
+        {
+          "_id": "pending",
+          "count": 4
+        },
+        {
+          "_id": "sent",
+          "count": 34
+        }
+      ],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "118",
+          "high": "118",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "97",
+          "high": "97",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "110",
+          "high": "110",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "7",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "11",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "19",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "7",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "4",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "7",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:47.483415+00:00",
+      "elapsed_seconds": 42.086,
+      "kind": "publisher-check-progress",
+      "state": {
+        "messages": 300,
+        "outbox": 300,
+        "pending": 0,
+        "events": 82,
+        "notifications": 56,
+        "jobs": [
+          {
+            "_id": "pending",
+            "count": 27
+          },
+          {
+            "_id": "sent",
+            "count": 57
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-30T08:13:48.743075+00:00",
+      "elapsed_seconds": 43.346,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 10,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 3,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "CREATE DATABASE \"messenger\"",
+          "calls": "1",
+          "total_exec_time": 86.606625,
+          "mean_exec_time": 86.606625,
+          "max_exec_time": 86.606625,
+          "rows": "0",
+          "shared_blks_hit": "86",
+          "shared_blks_read": "924"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "300",
+          "total_exec_time": 47.79579699999999,
+          "mean_exec_time": 0.15931932333333332,
+          "max_exec_time": 3.1123740000000004,
+          "rows": "300",
+          "shared_blks_hit": "8583",
+          "shared_blks_read": "13"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "300",
+          "total_exec_time": 38.109545999999966,
+          "mean_exec_time": 0.12703181999999993,
+          "max_exec_time": 1.767334,
+          "rows": "300",
+          "shared_blks_hit": "5818",
+          "shared_blks_read": "5"
+        },
+        {
+          "query": "UPDATE \"public\".\"OutboxEvent\" SET \"status\" = CAST($1::text AS \"public\".\"OutboxStatus\"), \"publishedAt\" = $2 WHERE \"public\".\"OutboxEvent\".\"id\" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$2",
+          "calls": "9",
+          "total_exec_time": 23.864498000000005,
+          "mean_exec_time": 2.651610888888889,
+          "max_exec_time": 6.857041000000001,
+          "rows": "225",
+          "shared_blks_hit": "4699",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "WITH RECURSIVE heads AS (\n            (SELECT id, \"chatId\" FROM \"OutboxEvent\"\n             WHERE status = $5 AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL\n             ORDER BY \"chatId\", \"chatSequence\" LIMIT $6",
+          "calls": "28",
+          "total_exec_time": 15.504168,
+          "mean_exec_time": 0.5537202857142859,
+          "max_exec_time": 2.596708,
+          "rows": "325",
+          "shared_blks_hit": "11775",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "UPDATE \"public\".\"ChatMember\" SET \"unreadCount\" = (\"public\".\"ChatMember\".\"unreadCount\" + $1) WHERE (\"public\".\"ChatMember\".\"chatId\" = $2 AND \"public\".\"ChatMember\".\"userId\" <> $3) RETURNING \"public\".\"ChatMember\".\"userId\", \"",
+          "calls": "300",
+          "total_exec_time": 11.660293999999997,
+          "mean_exec_time": 0.03886764666666665,
+          "max_exec_time": 0.947709,
+          "rows": "600",
+          "shared_blks_hit": "3953",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+          "calls": "1",
+          "total_exec_time": 11.110917,
+          "mean_exec_time": 11.110917,
+          "max_exec_time": 11.110917,
+          "rows": "0",
+          "shared_blks_hit": "2750",
+          "shared_blks_read": "39"
+        },
+        {
+          "query": "ALTER TABLE \"OutboxEvent\"\nADD COLUMN \"sourceCreatedAt\" TIMESTAMP(3)\nGENERATED ALWAYS AS (outbox_source_created_at(payload)) STORED",
+          "calls": "1",
+          "total_exec_time": 6.940375,
+          "mean_exec_time": 6.940375,
+          "max_exec_time": 6.940375,
+          "rows": "0",
+          "shared_blks_hit": "1138",
+          "shared_blks_read": "8"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 260446,
+          "ops": 63,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 338151,
+          "ops": 767,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 505462,
+          "ops": 2068,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:13:48.713Z",
+      "observedAt": "2026-11-30T08:13:48.741Z",
+      "pending": 0,
+      "messages": 300,
+      "events": 300,
+      "notifications": 397,
+      "jobCounts": [
+        {
+          "_id": "sent",
+          "count": 396
+        },
+        {
+          "_id": "pending",
+          "count": 126
+        }
+      ],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "118",
+          "high": "118",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "97",
+          "high": "97",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "110",
+          "high": "110",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "110",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "118",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "97",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "110",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "118",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "58",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:48.989653+00:00",
+      "elapsed_seconds": 43.593,
+      "kind": "publisher-check-progress",
+      "state": {
+        "messages": 300,
+        "outbox": 300,
+        "pending": 0,
+        "events": 300,
+        "notifications": 465,
+        "jobs": [
+          {
+            "_id": "pending",
+            "count": 133
+          },
+          {
+            "_id": "sent",
+            "count": 467
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-30T08:13:50.380047+00:00",
+      "elapsed_seconds": 44.983,
+      "kind": "publisher-check-progress",
+      "state": {
+        "messages": 300,
+        "outbox": 300,
+        "pending": 0,
+        "events": 300,
+        "notifications": 600,
+        "jobs": [
+          {
+            "_id": "sent",
+            "count": 600
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-30T08:13:50.586146+00:00",
+      "elapsed_seconds": 45.189,
+      "kind": "resources",
+      "host_free_bytes": 51980636160,
+      "host_free_drop_bytes": 719036416,
+      "volume_allocated_bytes": {
+        "postgres": 49668096,
+        "mongo": 210137088,
+        "kafka": 1032192,
+        "publisher": 8192
+      },
+      "volume_total_bytes": 260845568,
+      "test_memory_bytes": 1143881068,
+      "stats": [
+        {
+          "BlockIO": "680kB / 0B",
+          "CPUPerc": "2.79%",
+          "Container": "8999d066bd68",
+          "ID": "8999d066bd68",
+          "MemPerc": "24.65%",
+          "MemUsage": "63.09MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-2",
+          "NetIO": "25.4kB / 23.5kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "2.64%",
+          "Container": "23fd2f20f809",
+          "ID": "23fd2f20f809",
+          "MemPerc": "26.41%",
+          "MemUsage": "67.6MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-3",
+          "NetIO": "168kB / 189kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "4.37MB / 0B",
+          "CPUPerc": "3.55%",
+          "Container": "f1f2b183c71e",
+          "ID": "f1f2b183c71e",
+          "MemPerc": "30.16%",
+          "MemUsage": "77.2MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-flowprobe",
+          "NetIO": "1.22MB / 39kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "24.6kB / 0B",
+          "CPUPerc": "42.76%",
+          "Container": "103e0777ba7d",
+          "ID": "103e0777ba7d",
+          "MemPerc": "9.59%",
+          "MemUsage": "49.11MiB / 512MiB",
+          "Name": "task10-15min-47738e09dd-notifications-1",
+          "NetIO": "1.45MB / 2.7MB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "4.1kB / 0B",
+          "CPUPerc": "2.60%",
+          "Container": "0a8ce20713d8",
+          "ID": "0a8ce20713d8",
+          "MemPerc": "26.44%",
+          "MemUsage": "67.69MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-1",
+          "NetIO": "52kB / 59.5kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "3.47MB / 12.3kB",
+          "CPUPerc": "23.42%",
+          "Container": "80c6906fa457",
+          "ID": "80c6906fa457",
+          "MemPerc": "12.23%",
+          "MemUsage": "93.94MiB / 768MiB",
+          "Name": "task10-15min-47738e09dd-api-1",
+          "NetIO": "959kB / 1.46MB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "20.5kB / 0B",
+          "CPUPerc": "2.45%",
+          "Container": "c445dfd27694",
+          "ID": "c445dfd27694",
+          "MemPerc": "11.28%",
+          "MemUsage": "43.33MiB / 384MiB",
+          "Name": "task10-15min-47738e09dd-analytics-1",
+          "NetIO": "300kB / 306kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "2.59MB / 59.8MB",
+          "CPUPerc": "4.17%",
+          "Container": "7ff9c6c3e7e1",
+          "ID": "7ff9c6c3e7e1",
+          "MemPerc": "6.73%",
+          "MemUsage": "68.88MiB / 1GiB",
+          "Name": "task10-15min-47738e09dd-postgres-1",
+          "NetIO": "1.19MB / 1.11MB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "2.46MB / 0B",
+          "CPUPerc": "0.54%",
+          "Container": "bf3223cb8ec3",
+          "ID": "bf3223cb8ec3",
+          "MemPerc": "9.18%",
+          "MemUsage": "11.75MiB / 128MiB",
+          "Name": "task10-15min-47738e09dd-redis-1",
+          "NetIO": "485kB / 167kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "55.2MB / 1.11MB",
+          "CPUPerc": "7.19%",
+          "Container": "164c9df8aeeb",
+          "ID": "164c9df8aeeb",
+          "MemPerc": "25.32%",
+          "MemUsage": "389MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-kafka-1",
+          "NetIO": "371kB / 510kB",
+          "PIDs": "96"
+        },
+        {
+          "BlockIO": "7.18MB / 10.9MB",
+          "CPUPerc": "30.76%",
+          "Container": "ba3302814c36",
+          "ID": "ba3302814c36",
+          "MemPerc": "10.37%",
+          "MemUsage": "159.3MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-mongo-1",
+          "NetIO": "2.79MB / 2.41MB",
+          "PIDs": "70"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:50.936689+00:00",
+      "elapsed_seconds": 45.54,
+      "kind": "global-memory",
+      "used_bytes": 2416831357,
+      "vm_bytes": 8217968640
+    },
+    {
+      "at": "2026-11-30T08:13:58.750963+00:00",
+      "elapsed_seconds": 53.354,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 3,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "CREATE DATABASE \"messenger\"",
+          "calls": "1",
+          "total_exec_time": 86.606625,
+          "mean_exec_time": 86.606625,
+          "max_exec_time": 86.606625,
+          "rows": "0",
+          "shared_blks_hit": "86",
+          "shared_blks_read": "924"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "300",
+          "total_exec_time": 47.79579699999999,
+          "mean_exec_time": 0.15931932333333332,
+          "max_exec_time": 3.1123740000000004,
+          "rows": "300",
+          "shared_blks_hit": "8583",
+          "shared_blks_read": "13"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "300",
+          "total_exec_time": 38.109545999999966,
+          "mean_exec_time": 0.12703181999999993,
+          "max_exec_time": 1.767334,
+          "rows": "300",
+          "shared_blks_hit": "5818",
+          "shared_blks_read": "5"
+        },
+        {
+          "query": "UPDATE \"public\".\"OutboxEvent\" SET \"status\" = CAST($1::text AS \"public\".\"OutboxStatus\"), \"publishedAt\" = $2 WHERE \"public\".\"OutboxEvent\".\"id\" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$2",
+          "calls": "9",
+          "total_exec_time": 23.864498000000005,
+          "mean_exec_time": 2.651610888888889,
+          "max_exec_time": 6.857041000000001,
+          "rows": "225",
+          "shared_blks_hit": "4699",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "WITH RECURSIVE heads AS (\n            (SELECT id, \"chatId\" FROM \"OutboxEvent\"\n             WHERE status = $5 AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL\n             ORDER BY \"chatId\", \"chatSequence\" LIMIT $6",
+          "calls": "58",
+          "total_exec_time": 16.61175499999999,
+          "mean_exec_time": 0.28640956896551734,
+          "max_exec_time": 2.596708,
+          "rows": "325",
+          "shared_blks_hit": "11925",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "UPDATE \"public\".\"ChatMember\" SET \"unreadCount\" = (\"public\".\"ChatMember\".\"unreadCount\" + $1) WHERE (\"public\".\"ChatMember\".\"chatId\" = $2 AND \"public\".\"ChatMember\".\"userId\" <> $3) RETURNING \"public\".\"ChatMember\".\"userId\", \"",
+          "calls": "300",
+          "total_exec_time": 11.660293999999997,
+          "mean_exec_time": 0.03886764666666665,
+          "max_exec_time": 0.947709,
+          "rows": "600",
+          "shared_blks_hit": "3953",
+          "shared_blks_read": "0"
+        },
+        {
+          "query": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+          "calls": "1",
+          "total_exec_time": 11.110917,
+          "mean_exec_time": 11.110917,
+          "max_exec_time": 11.110917,
+          "rows": "0",
+          "shared_blks_hit": "2750",
+          "shared_blks_read": "39"
+        },
+        {
+          "query": "ALTER TABLE \"OutboxEvent\"\nADD COLUMN \"sourceCreatedAt\" TIMESTAMP(3)\nGENERATED ALWAYS AS (outbox_source_created_at(payload)) STORED",
+          "calls": "1",
+          "total_exec_time": 6.940375,
+          "mean_exec_time": 6.940375,
+          "max_exec_time": 6.940375,
+          "rows": "0",
+          "shared_blks_hit": "1138",
+          "shared_blks_read": "8"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 282207,
+          "ops": 111,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 532326,
+          "ops": 1090,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 619936,
+          "ops": 2750,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:13:58.718Z",
+      "observedAt": "2026-11-30T08:13:58.749Z",
+      "pending": 0,
+      "messages": 300,
+      "events": 300,
+      "notifications": 600,
+      "jobCounts": [
+        {
+          "_id": "sent",
+          "count": 600
+        }
+      ],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "118",
+          "high": "118",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "97",
+          "high": "97",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "110",
+          "high": "110",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "110",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "118",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "97",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "110",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "118",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "97",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:59.112641+00:00",
+      "elapsed_seconds": 53.716,
+      "kind": "resources",
+      "host_free_bytes": 51978637312,
+      "host_free_drop_bytes": 721035264,
+      "volume_allocated_bytes": {
+        "postgres": 49668096,
+        "mongo": 210157568,
+        "kafka": 1040384,
+        "publisher": 8192
+      },
+      "volume_total_bytes": 260874240,
+      "test_memory_bytes": 1120361509,
+      "stats": [
+        {
+          "BlockIO": "680kB / 0B",
+          "CPUPerc": "2.45%",
+          "Container": "8999d066bd68",
+          "ID": "8999d066bd68",
+          "MemPerc": "25.27%",
+          "MemUsage": "64.7MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-2",
+          "NetIO": "32.3kB / 42.5kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "2.12%",
+          "Container": "23fd2f20f809",
+          "ID": "23fd2f20f809",
+          "MemPerc": "26.21%",
+          "MemUsage": "67.11MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-3",
+          "NetIO": "174kB / 206kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "4.37MB / 0B",
+          "CPUPerc": "3.64%",
+          "Container": "f1f2b183c71e",
+          "ID": "f1f2b183c71e",
+          "MemPerc": "30.87%",
+          "MemUsage": "79.04MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-flowprobe",
+          "NetIO": "2.43MB / 74.5kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "24.6kB / 0B",
+          "CPUPerc": "2.72%",
+          "Container": "103e0777ba7d",
+          "ID": "103e0777ba7d",
+          "MemPerc": "9.62%",
+          "MemUsage": "49.23MiB / 512MiB",
+          "Name": "task10-15min-47738e09dd-notifications-1",
+          "NetIO": "1.46MB / 2.74MB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "4.1kB / 0B",
+          "CPUPerc": "2.12%",
+          "Container": "0a8ce20713d8",
+          "ID": "0a8ce20713d8",
+          "MemPerc": "26.54%",
+          "MemUsage": "67.93MiB / 256MiB",
+          "Name": "task10-15min-47738e09dd-publisher-1",
+          "NetIO": "58.2kB / 76.4kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "3.9MB / 12.3kB",
+          "CPUPerc": "1.77%",
+          "Container": "80c6906fa457",
+          "ID": "80c6906fa457",
+          "MemPerc": "13.01%",
+          "MemUsage": "99.9MiB / 768MiB",
+          "Name": "task10-15min-47738e09dd-api-1",
+          "NetIO": "1.16MB / 1.48MB",
+          "PIDs": "23"
+        },
+        {
+          "BlockIO": "20.5kB / 0B",
+          "CPUPerc": "1.95%",
+          "Container": "c445dfd27694",
+          "ID": "c445dfd27694",
+          "MemPerc": "11.30%",
+          "MemUsage": "43.4MiB / 384MiB",
+          "Name": "task10-15min-47738e09dd-analytics-1",
+          "NetIO": "302kB / 308kB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "2.64MB / 59.8MB",
+          "CPUPerc": "0.71%",
+          "Container": "7ff9c6c3e7e1",
+          "ID": "7ff9c6c3e7e1",
+          "MemPerc": "4.43%",
+          "MemUsage": "45.4MiB / 1GiB",
+          "Name": "task10-15min-47738e09dd-postgres-1",
+          "NetIO": "1.26MB / 1.16MB",
+          "PIDs": "12"
+        },
+        {
+          "BlockIO": "2.46MB / 0B",
+          "CPUPerc": "0.42%",
+          "Container": "bf3223cb8ec3",
+          "ID": "bf3223cb8ec3",
+          "MemPerc": "9.18%",
+          "MemUsage": "11.75MiB / 128MiB",
+          "Name": "task10-15min-47738e09dd-redis-1",
+          "NetIO": "485kB / 167kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "55.3MB / 1.19MB",
+          "CPUPerc": "4.25%",
+          "Container": "164c9df8aeeb",
+          "ID": "164c9df8aeeb",
+          "MemPerc": "24.76%",
+          "MemUsage": "380.4MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-kafka-1",
+          "NetIO": "387kB / 720kB",
+          "PIDs": "96"
+        },
+        {
+          "BlockIO": "7.18MB / 10.9MB",
+          "CPUPerc": "2.40%",
+          "Container": "ba3302814c36",
+          "ID": "ba3302814c36",
+          "MemPerc": "10.39%",
+          "MemUsage": "159.6MiB / 1.5GiB",
+          "Name": "task10-15min-47738e09dd-mongo-1",
+          "NetIO": "2.86MB / 3.6MB",
+          "PIDs": "72"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-30T08:13:59.216696+00:00",
+      "elapsed_seconds": 53.82,
+      "kind": "global-memory",
+      "used_bytes": 2551877461,
+      "vm_bytes": 8217968640
+    },
+    {
+      "at": "2026-11-30T08:13:59.326376+00:00",
+      "elapsed_seconds": 53.929,
+      "kind": "publisher-check-result",
+      "passed": true,
+      "wire": {
+        "passed": true,
+        "expected": 300,
+        "wireRecords": 325,
+        "duplicates": 25,
+        "chatCount": 40,
+        "nondecreasing": true,
+        "records_sha256": "f6cd15a76adc9eaafcbf5ae7f4ad962244b6f61622b2bb9a3ad945e2ea5017d7"
+      },
+      "reconciliation": {
+        "messages": {
+          "count": 300,
+          "unique": 300,
+          "duplicates": 0,
+          "extra": 0,
+          "missing": 0,
+          "examples": []
+        },
+        "outbox": {
+          "count": 300,
+          "unique": 300,
+          "duplicates": 0,
+          "extra": 0,
+          "missing": 0,
+          "examples": []
+        },
+        "events": {
+          "count": 300,
+          "unique": 300,
+          "duplicates": 0,
+          "extra": 0,
+          "missing": 0,
+          "examples": []
+        },
+        "notifications": {
+          "count": 600,
+          "unique": 600,
+          "duplicates": 0,
+          "extra": 0,
+          "missing": 0,
+          "examples": []
+        },
+        "pendingOutbox": 0,
+        "jobs": [
+          {
+            "_id": "sent",
+            "count": 600
+          }
+        ],
+        "acceptedMessagesPresent": true,
+        "unconfirmedCommittedMessages": 0,
+        "unconfirmed": [],
+        "ok": true
+      },
+      "scope": "Real Kafka, three Publisher processes, forced ACK then PG rollback; repeats on wire, no Mongo duplicates. Separate from peak run."
+    },
+    {
+      "at": "2026-11-30T08:14:05.755568+00:00",
+      "elapsed_seconds": 60.359,
+      "kind": "summary",
+      "failures": [],
+      "publisher_check_only": true,
+      "stage_count": 0,
+      "peak_requirement_passed": false,
+      "peak_test_memory_bytes": 1143881068,
+      "peak_volume_allocated_bytes": 260874240,
+      "peak_host_free_drop_bytes": 721035264,
+      "primary_unchanged": true,
+      "retained_volumes_project": "task10-15min-47738e09dd",
+      "service_limit_result": "INDETERMINATE FOR SERVICE LIMIT",
+      "evidence": "docs/task-10-evidence/load-15min-20261130T081305Z.txt",
+      "limitations": "900-second 500RPS only; common cpuset0-3 includes generator and telemetry, no per-role CPU quotas, max2048 inflight; not a 500RPS/15min proof. Flow sampled about 1s by separate probe; resources about 5-10s, no continuous peak guarantee; no strict byte cap between polls."
+    }
+  ]
+}

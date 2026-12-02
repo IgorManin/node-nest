@@ -1,0 +1,66 @@
+{
+  "counts": {
+    "batches": 18970,
+    "messages": 290530
+  },
+  "failures": [
+    {
+      "kind": "publisher-trace",
+      "at": "2026-11-30T08:30:20.389Z",
+      "selectMs": 0,
+      "kafkaAckMs": 0,
+      "markMs": 0,
+      "count": 0,
+      "phase": "postgres.select",
+      "error": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`",
+      "totalMs": 5047.378627000027
+    },
+    {
+      "kind": "publisher-trace",
+      "at": "2026-11-30T08:30:28.520Z",
+      "selectMs": 0,
+      "kafkaAckMs": 0,
+      "markMs": 0,
+      "count": 0,
+      "phase": "postgres.select",
+      "error": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`",
+      "totalMs": 5094.244961000048
+    },
+    {
+      "kind": "publisher-trace",
+      "at": "2026-11-30T08:30:36.692Z",
+      "selectMs": 0,
+      "kafkaAckMs": 0,
+      "markMs": 0,
+      "count": 0,
+      "phase": "postgres.select",
+      "error": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`",
+      "totalMs": 5140.968461000011
+    },
+    {
+      "kind": "publisher-trace",
+      "at": "2026-11-30T08:30:44.725Z",
+      "selectMs": 0,
+      "kafkaAckMs": 0,
+      "markMs": 0,
+      "count": 0,
+      "phase": "postgres.select",
+      "error": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`",
+      "totalMs": 5024.271334999939
+    },
+    {
+      "kind": "publisher-trace",
+      "at": "2026-11-30T08:31:07.594Z",
+      "selectMs": 0,
+      "kafkaAckMs": 0,
+      "markMs": 0,
+      "count": 0,
+      "phase": "postgres.select",
+      "error": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`",
+      "totalMs": 5052.278127000085
+    }
+  ],
+  "complete": true,
+  "note": "Full completed run including drain; failed selectMs0 is unset duration, totalMs contains the timed-out SELECT.",
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

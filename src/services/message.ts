@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import type { Message } from "../../generated/prisma/client.ts";
+import { messagePhase, type MessageTrace } from "./message-trace.ts";
 import { prisma } from "../db/prisma.ts";
 import { incrementUnreadForUsers } from "../redis/unread.ts";
 import { updateRecentChatForUsers } from "../redis/recent-chats.ts";
@@ -23,60 +26,48 @@ export type MessageHistoryItem = {
   createdAt: string;
 };
 
-export async function sendMessage(chatId: string, senderId: string, text: string) {
-  const message = await prisma.$transaction(async (tx) => {
-    const createdMessage = await tx.message.create({
-      data: { chatId, senderId, text },
-    });
-
-    const chat = await tx.chat.update({
-      where: { id: chatId },
-      data: { lastMessageAt: createdMessage.createdAt, messageSequence: { increment: 1 } },
-      select: { messageSequence: true },
-    });
-
-    const recipients = await tx.chatMember.updateManyAndReturn({
-      where: { chatId, userId: { not: senderId } },
-      data: { unreadCount: { increment: 1 } },
-      select: { userId: true },
-    });
-
-    await tx.outboxEvent.create({
-      data: {
-        type: "message.sent",
-        aggregateId: createdMessage.id,
-        chatId,
-        chatSequence: chat.messageSequence,
-        payload: {
-          messageId: createdMessage.id,
-          chatId: createdMessage.chatId,
-          chatSequence: chat.messageSequence.toString(),
-          senderId: createdMessage.senderId,
-          createdAt: createdMessage.createdAt.toISOString(),
-          recipientIds: recipients.map(({ userId }) => userId),
-          simulatePushFailure: createdMessage.text.startsWith("!fail"),
-          textLength: createdMessage.text.length,
-          attachmentCount: Array.isArray(createdMessage.attachments)
-            ? createdMessage.attachments.length
-            : 0,
-        },
-      },
-    });
-
-    return createdMessage;
-  });
-
+export async function sendMessage(
+  chatId: string,
+  senderId: string,
+  text: string,
+  trace?: MessageTrace,
+) {
+  messagePhase(trace, "postgres.write");
+  const [createdMessage] = await prisma.$queryRaw<(Message & { recipientIds: string[] })[]>`
+    SELECT *
+    FROM
+      public.send_message_with_outbox(
+        ${randomUUID()}::text,
+        ${chatId}::text,
+        ${senderId}::text,
+        ${text}::text,
+        ${randomUUID()}::text,
+        ${text.startsWith("!fail")}::BOOLEAN,
+        ${text.length}::INTEGER
+      );
+  `;
+  if (trace) {
+    trace.commitConfirmed = true;
+    trace.commitConfirmedAt = new Date().toISOString();
+    trace.messageId = createdMessage.id;
+  }
+  const { recipientIds, ...message } = createdMessage;
+  messagePhase(trace, "postgres.members-after-commit");
   const members = await prisma.chatMember.findMany({
     where: { chatId },
     select: { userId: true },
   });
   const allMemberIds = members.map(({ userId }) => userId);
-  const recipientIds = allMemberIds.filter((userId) => userId !== senderId);
 
+  messagePhase(trace, "redis.unread");
   await incrementUnreadForUsers(recipientIds, chatId);
+  messagePhase(trace, "redis.recent");
   await updateRecentChatForUsers(allMemberIds, chatId, message.createdAt.getTime());
+  messagePhase(trace, "redis.invalidate");
   await invalidateMessageCache(chatId);
+  messagePhase(trace, "redis.publish");
   await publishChatMessage(message);
+  messagePhase(trace, "http.respond");
 
   return message;
 }

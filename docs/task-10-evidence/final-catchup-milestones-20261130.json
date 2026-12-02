@@ -1,0 +1,31 @@
+{
+  "source": "docs/task-10-evidence/load-15min-20261130T081445Z.txt",
+  "feedStarted": "2026-11-30T08:15:12.145Z",
+  "feedSeconds": 900,
+  "lastClientElapsedMs": 902027.0797870001,
+  "scriptDrainObservedSeconds": 1441.171,
+  "milestones": {
+    "publication": {
+      "at": "2026-11-30T08:44:36.452272+00:00",
+      "secondsAfterFeed": 864.3072719573975,
+      "secondsAfterLastClient": 862.2801921703974
+    },
+    "analytics": {
+      "at": "2026-11-30T08:44:36.452272+00:00",
+      "secondsAfterFeed": 864.3072719573975,
+      "secondsAfterLastClient": 862.2801921703974
+    },
+    "jobs_enqueued": {
+      "at": "2026-11-30T08:44:36.452272+00:00",
+      "secondsAfterFeed": 864.3072719573975,
+      "secondsAfterLastClient": 862.2801921703974
+    },
+    "notifications_sent": {
+      "at": "2026-11-30T08:54:18.241808+00:00",
+      "secondsAfterFeed": 1446.0968079566956,
+      "secondsAfterLastClient": 1444.0697281696955
+    }
+  },
+  "note": "First matching sampled flow after feed, non-atomic observations, not exact completion time. Script drain timer starts after client records and accepted-ID transfer; it includes final key scan. Independent final reconciliation passed.",
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

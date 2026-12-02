@@ -18,7 +18,7 @@ type Staged = {
   projection: Projection;
 };
 type Target = Projection & { _id: ObjectId | string; eventId?: string };
-type Range = { from: Date; to: Date };
+type Range = { from: Date; to: Date; asOf?: Date };
 // A bounded REPEATABLE READ snapshot prevents changing pages during staging.
 // No Kafka client is created: retained Outbox payloads are the source of truth.
 async function readOutbox(range: Range, stage: Collection<Staged>, recordLimit: number) {
@@ -156,14 +156,17 @@ async function validateTarget(events: Collection<Target>, stage: Collection<Stag
 export async function replayAnalytics(range: Range, apply = false) {
   const { from, to } = range;
   const now = Date.now();
+  const anchor = range.asOf?.getTime() ?? now;
   if (
     !Number.isFinite(from.getTime()) ||
     !Number.isFinite(to.getTime()) ||
     from >= to ||
-    to.getTime() > now ||
-    from.getTime() < now - 14 * day
+    !Number.isFinite(anchor) ||
+    anchor > now ||
+    to.getTime() > anchor ||
+    from.getTime() < anchor - 14 * day
   ) {
-    throw new Error("Expected a non-empty [from, to) range within the last 14 days");
+    throw new Error("Expected a non-empty [from, to) range within 14 days of asOf (default: now)");
   }
   const recordLimit = Number(process.env.ANALYTICS_REPLAY_MAX_RECORDS ?? maxReplayRecords);
   if (!Number.isSafeInteger(recordLimit) || recordLimit < 1 || recordLimit > maxReplayRecords) {
@@ -212,7 +215,15 @@ export async function replayAnalytics(range: Range, apply = false) {
         );
       await validateTarget(events, stage, range);
     }
-    return { source: "outbox" as const, ...stats, verified, applied: apply };
+    return {
+      source: "outbox" as const,
+      asOf: new Date(anchor).toISOString(),
+      from: from.toISOString(),
+      to: to.toISOString(),
+      ...stats,
+      verified,
+      applied: apply,
+    };
   } finally {
     await stage.drop();
   }

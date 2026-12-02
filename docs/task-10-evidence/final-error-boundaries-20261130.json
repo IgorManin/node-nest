@@ -1,0 +1,680 @@
+{
+  "evidence": "docs/task-10-evidence/load-15min-20261130T081445Z",
+  "api_error_messages": {
+    "API admission deadline exceeded": 141609,
+    "API queue full": 16887,
+    "Client disconnected before admission": 23
+  },
+  "client_timeouts": [
+    {
+      "client": {
+        "index": 825,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11838.06588,
+        "latencyMs": 10029.674962000001
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:23.995Z",
+        "requestId": "task10-825",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1269.0026259999977,
+        "timings": {
+          "http.read": 0.049624999999650754,
+          "api.admission": 1268.903291999999
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 827,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11849.316588,
+        "latencyMs": 10040.762087
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.009Z",
+        "requestId": "task10-827",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1281.1814169999998,
+        "timings": {
+          "http.read": 0.04491699999925913,
+          "api.admission": 1281.1340000000018
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 828,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11849.806046,
+        "latencyMs": 10041.131503
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.008Z",
+        "requestId": "task10-828",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1276.7875000000022,
+        "timings": {
+          "http.read": 0.09270800000012969,
+          "api.admission": 1276.6927920000016
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 829,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11850.087212999999,
+        "latencyMs": 10041.296545
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.008Z",
+        "requestId": "task10-829",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1278.6448339999988,
+        "timings": {
+          "http.read": 0.08316699999704724,
+          "api.admission": 1278.559709000001
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 830,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11850.304213,
+        "latencyMs": 10041.413337
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.008Z",
+        "requestId": "task10-830",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1274.4963759999991,
+        "timings": {
+          "http.read": 0.0250419999974838,
+          "api.admission": 1274.4687920000033
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 831,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11850.473963,
+        "latencyMs": 10041.473879000001
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.008Z",
+        "requestId": "task10-831",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1272.0472090000003,
+        "timings": {
+          "http.read": 0.07520900000235997,
+          "api.admission": 1271.9676669999972
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 832,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11850.641338,
+        "latencyMs": 10041.494045
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.008Z",
+        "requestId": "task10-832",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1270.7775010000005,
+        "timings": {
+          "http.read": 0.037583000001177425,
+          "api.admission": 1270.731584000001
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 833,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11850.798088,
+        "latencyMs": 10041.496629
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.007Z",
+        "requestId": "task10-833",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1268.7157499999994,
+        "timings": {
+          "http.read": 0.029290999998920597,
+          "api.admission": 1268.6652089999989
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 834,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11855.062838,
+        "latencyMs": 10045.626379000001
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.015Z",
+        "requestId": "task10-834",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1276.4463749999995,
+        "timings": {
+          "http.read": 0.030833000000711763,
+          "api.admission": 1276.411458999999
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 835,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11865.845170999999,
+        "latencyMs": 10056.249044999999
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.014Z",
+        "requestId": "task10-835",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1268.7104169999984,
+        "timings": {
+          "http.read": 0.11441600000034668,
+          "api.admission": 1268.5900010000005
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 836,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11866.163088,
+        "latencyMs": 10056.435254
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.017Z",
+        "requestId": "task10-836",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1263.8873749999984,
+        "timings": {
+          "http.read": 0.02845799999704468,
+          "api.admission": 1263.856917000001
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 837,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11866.370796,
+        "latencyMs": 10056.542669999999
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.017Z",
+        "requestId": "task10-837",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1253.2154999999984,
+        "timings": {
+          "http.read": 0.03529100000014296,
+          "api.admission": 1253.1774589999986
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 838,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 11866.520088,
+        "latencyMs": 10056.592879
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.017Z",
+        "requestId": "task10-838",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1259.1570840000022,
+        "timings": {
+          "http.read": 0.0297500000015134,
+          "api.admission": 1259.1239590000005
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 868,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.030837999999,
+        "latencyMs": 10203.960462
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.204Z",
+        "requestId": "task10-868",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1499.7179170000018,
+        "timings": {
+          "http.read": 0.07766700000138371,
+          "api.admission": 1499.6392919999998
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 869,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.406670999999,
+        "latencyMs": 10204.065419999999
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.204Z",
+        "requestId": "task10-869",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1498.1535839999997,
+        "timings": {
+          "http.read": 0.1382499999999709,
+          "api.admission": 1498.0140009999996
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 870,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.56638,
+        "latencyMs": 10204.005254
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.204Z",
+        "requestId": "task10-870",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1495.7673759999998,
+        "timings": {
+          "http.read": 0.08412500000122236,
+          "api.admission": 1495.6812510000018
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 871,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.682837999999,
+        "latencyMs": 10203.953669999999
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-871",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1494.3008340000015,
+        "timings": {
+          "http.read": 0.028915999999298947,
+          "api.admission": 1494.2701680000027
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 872,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.759338,
+        "latencyMs": 10203.895504
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-872",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1490.6019589999996,
+        "timings": {
+          "http.read": 0.09208299999954761,
+          "api.admission": 1490.5087510000012
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 873,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.82988,
+        "latencyMs": 10203.864754
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-873",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1486.6290419999968,
+        "timings": {
+          "http.read": 0.01429199999984121,
+          "api.admission": 1486.6137089999975
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 874,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12043.928338,
+        "latencyMs": 10203.840337
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-874",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1484.7014180000006,
+        "timings": {
+          "http.read": 0.06541700000161654,
+          "api.admission": 1484.634876
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 875,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12044.007588,
+        "latencyMs": 10203.833754000001
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-875",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1482.695584000001,
+        "timings": {
+          "http.read": 0.03154100000028848,
+          "api.admission": 1482.6614179999997
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 876,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12044.174504999999,
+        "latencyMs": 10203.850086999999
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-876",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1480.6035840000004,
+        "timings": {
+          "http.read": 0.08904199999960838,
+          "api.admission": 1480.5126249999994
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    },
+    {
+      "client": {
+        "index": 878,
+        "error": "TimeoutError",
+        "clientPhase": "fetch",
+        "atMs": 12044.32163,
+        "latencyMs": 10203.765879
+      },
+      "server": {
+        "kind": "http-trace",
+        "at": "2026-11-30T08:15:24.203Z",
+        "requestId": "task10-878",
+        "phase": "api.admission",
+        "commitConfirmed": false,
+        "status": 200,
+        "responseDestroyed": true,
+        "writableFinished": false,
+        "elapsedMs": 1477.8025430000016,
+        "timings": {
+          "http.read": 0.013750000001891749,
+          "api.admission": 1477.7835429999977
+        },
+        "error": {
+          "name": "Error",
+          "code": "API_BUSY",
+          "message": "Client disconnected before admission"
+        }
+      }
+    }
+  ],
+  "timeout_count": 23,
+  "note": "All timeout traces are pre-admission; final messageId reconciliation must independently confirm no unconfirmed commits. Default server status200 with destroyed response is NOT a client HTTP200.",
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

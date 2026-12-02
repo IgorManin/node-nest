@@ -1,0 +1,42 @@
+{
+  "source": "docs/task-10-evidence/load-15min-20261130T081445Z-client-records.json.gz",
+  "latencies": {
+    "201": {
+      "n": 290530,
+      "meanMs": 1845.1155955372458,
+      "p50Ms": 2009.0170419999922,
+      "p95Ms": 2223.940001000068,
+      "p99Ms": 2973.3888349999906,
+      "maxMs": 9796.205087999999,
+      "minMs": 4.416792000003625
+    },
+    "503": {
+      "n": 158496,
+      "meanMs": 1976.8621113426648,
+      "p50Ms": 2022.2850430000108,
+      "p95Ms": 2682.229500999907,
+      "p99Ms": 4716.096877,
+      "maxMs": 9983.15842,
+      "minMs": 0.6278750000055879
+    },
+    "TimeoutError": {
+      "n": 23,
+      "meanMs": 10114.314101521739,
+      "p50Ms": 10056.542669999999,
+      "p95Ms": 10204.005254,
+      "p99Ms": 10204.065419999999,
+      "maxMs": 10204.065419999999,
+      "minMs": 10029.674962000001
+    }
+  },
+  "allRequests": {
+    "n": 449049,
+    "meanMs": 1892.0402904697216,
+    "p50Ms": 2014.2100419999915,
+    "p95Ms": 2409.212708999985,
+    "p99Ms": 3625.693959999946,
+    "maxMs": 10204.065419999999,
+    "minMs": 0.6278750000055879
+  },
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

@@ -1,0 +1,40 @@
+{
+  "result": {
+    "integrity": [
+      {
+        "asOf": "2026-11-29T15:39:33.689Z",
+        "oldestMessage": "2026-11-23T22:36:04.905Z",
+        "oldestSource": "2026-11-23T22:36:04.905Z",
+        "messages14d": "729",
+        "missingSource": "0",
+        "duplicateSource": "0",
+        "invalidEnvelopeOrMissingMetadata": "0",
+        "unselectableSource": "0",
+        "outboxBytesWithIndexes": "958464",
+        "databaseBytes": "9960471"
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-11-23T00:00:00.000Z",
+        "messages": "62"
+      },
+      {
+        "day": "2026-11-24T00:00:00.000Z",
+        "messages": "666"
+      },
+      {
+        "day": "2026-11-26T00:00:00.000Z",
+        "messages": "1"
+      }
+    ],
+    "sizing": [
+      {
+        "sampleRows": "729",
+        "meanPayloadBytes": "465.9286694101508916"
+      }
+    ]
+  },
+  "limitation": "Checks retained Messages against retained Outbox only. Does not detect joint deletion, historical payload edits, pre-Outbox traffic or prove 14 days of real traffic/backups/disk capacity.",
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

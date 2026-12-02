@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-01T20:59:59.813326+00:00",
+  "checks": {
+    "npm run typecheck": 0,
+    "ESLint changed files": 0,
+    "Prettier changed files": 0,
+    "git diff --check": 0,
+    "new notification batch checks on isolated stand": 0,
+    "npm run task10:consumers:check on same isolated stand": 0
+  },
+  "evidence": "docs/task-10-evidence/notification-batch-check-20261201T205523Z.txt",
+  "cases": [
+    {
+      "case": "duplicate-presence",
+      "committed": "2",
+      "jobs": 1,
+      "lengths": [
+        2
+      ],
+      "duplicateMetrics": {
+        "notificationOps": {
+          "planFind": {
+            "calls": 0,
+            "ms": 0
+          },
+          "planBatchFind": {
+            "calls": 1,
+            "ms": 1.8186249999998836
+          },
+          "presence": {
+            "calls": 1,
+            "ms": 0.9177090000002863
+          },
+          "planUpsert": {
+            "calls": 1,
+            "ms": 2.0950409999995827
+          },
+          "enqueue": {
+            "calls": 2,
+            "ms": 36.08945800000038
+          }
+        },
+        "notificationBatch": {
+          "reads": 1,
+          "events": 2,
+          "uniqueIds": 1,
+          "prepareCalls": 1,
+          "prepareMs": 38.79604199999994,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "case": "bounded",
+      "committed": "65",
+      "jobs": 65,
+      "sizes": [
+        32,
+        32,
+        1
+      ]
+    },
+    {
+      "case": "mongo-mid-batch",
+      "committedDuringFailure": "1",
+      "finalCommitted": "3",
+      "jobs": 3,
+      "preparations": 2
+    },
+    {
+      "case": "malformed-after-valid",
+      "commits": [
+        "1",
+        "2",
+        "3"
+      ],
+      "jobs": 2,
+      "quarantine": 1
+    },
+    {
+      "case": "assignment-loss",
+      "oldCommits": [
+        "1"
+      ],
+      "finalCommitted": "3",
+      "jobs": 3,
+      "heartbeatFailure": "KafkaJSProtocolError: The coordinator is not aware of this member"
+    },
+    {
+      "case": "commit-error",
+      "committedAtFailure": "-1",
+      "jobsAtFailure": 1,
+      "finalCommitted": "2",
+      "finalJobs": 2
+    }
+  ],
+  "sha256": {
+    "src/kafka/notification-consumer.ts": "d31bb444136d5c70fe1b41d4d30a8a1fe2435fde1cceb2f3ff296c6b207d4d02",
+    "src/kafka/consume-message-sent.ts": "d1ad8ee866d25ae511c28302aa8d3fd7b2a0405bf44029ffbf6d7d92f683aa3d",
+    "src/kafka/run-consumer.ts": "bb02409afe70dd39ac8098ad7ded2c9e16eb840fcd0de74bdf4b0cee83f5f166",
+    "scripts/task-10/task10-notification-batch.ts": "d279d095eee185579bbc7966cbd3743451b28403a1f69eae5a22db9c0bbe5fbe"
+  }
+}

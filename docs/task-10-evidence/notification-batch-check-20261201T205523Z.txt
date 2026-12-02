@@ -1,0 +1,274 @@
+{"project": "task10-batch-check-8bf826ec", "testVolumes": ["task10-batch-check-8bf826ec_kafka_data", "task10-batch-check-8bf826ec_mongo_data", "task10-batch-check-8bf826ec_postgres_data", "task10-batch-check-8bf826ec_publisher_state"], "primaryVolumes": ["186140d0ecf660215468243e43e881362a1b5bf09b38cc9cd6782cf75100d96b", "40aaa92bc3763cb917fd8a7cb93e0a4906b6a4deb716afeedca1a4c53079d212", "7097c3ece0267841d7219a40089c183f070f8fd8218f17c2625518ff150663b1", "c1aafca87751607a32a8c088ce20b247aa52a9e575c33465553e48d2a340b55d", "node-nest_kafka_data", "node-nest_mongo_data", "node-nest_postgres_data", "node-nest_publisher_state"], "isolated": true}
+{"at": "2026-12-01T20:55:24.224001+00:00", "command": ["docker", "compose", "up", "-d", "--wait", "postgres", "redis", "mongo", "kafka"]}
+ Network task10-batch-check-8bf826ec_default  Creating
+ Network task10-batch-check-8bf826ec_default  Created
+ Volume "task10-batch-check-8bf826ec_kafka_data"  Creating
+ Volume "task10-batch-check-8bf826ec_kafka_data"  Created
+ Volume "task10-batch-check-8bf826ec_mongo_data"  Creating
+ Volume "task10-batch-check-8bf826ec_mongo_data"  Created
+ Volume "task10-batch-check-8bf826ec_postgres_data"  Creating
+ Volume "task10-batch-check-8bf826ec_postgres_data"  Created
+ Container task10-batch-check-8bf826ec-mongo-1  Creating
+ Container task10-batch-check-8bf826ec-redis-1  Creating
+ Container task10-batch-check-8bf826ec-kafka-1  Creating
+ Container task10-batch-check-8bf826ec-postgres-1  Creating
+ Container task10-batch-check-8bf826ec-mongo-1  Created
+ Container task10-batch-check-8bf826ec-kafka-1  Created
+ Container task10-batch-check-8bf826ec-redis-1  Created
+ Container task10-batch-check-8bf826ec-postgres-1  Created
+ Container task10-batch-check-8bf826ec-redis-1  Starting
+ Container task10-batch-check-8bf826ec-mongo-1  Starting
+ Container task10-batch-check-8bf826ec-kafka-1  Starting
+ Container task10-batch-check-8bf826ec-postgres-1  Starting
+ Container task10-batch-check-8bf826ec-redis-1  Started
+ Container task10-batch-check-8bf826ec-mongo-1  Started
+ Container task10-batch-check-8bf826ec-postgres-1  Started
+ Container task10-batch-check-8bf826ec-kafka-1  Started
+ Container task10-batch-check-8bf826ec-redis-1  Waiting
+ Container task10-batch-check-8bf826ec-kafka-1  Waiting
+ Container task10-batch-check-8bf826ec-mongo-1  Waiting
+ Container task10-batch-check-8bf826ec-postgres-1  Waiting
+ Container task10-batch-check-8bf826ec-redis-1  Healthy
+ Container task10-batch-check-8bf826ec-postgres-1  Healthy
+ Container task10-batch-check-8bf826ec-mongo-1  Healthy
+ Container task10-batch-check-8bf826ec-kafka-1  Healthy
+{"at": "2026-12-01T20:55:31.712037+00:00", "command": ["npx", "prisma", "migrate", "deploy"]}
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "messenger", schema "public" at "127.0.0.1:15432"
+
+14 migrations found in prisma/migrations
+
+Applying migration `20260710131859_init_messenger_schema`
+Applying migration `20260719115222_add_reactions_and_attachments`
+Applying migration `20260723091142_add_message_indexes`
+Applying migration `20260826122820_add_chat_member_last_read_at`
+Applying migration `20260826140000_add_message_is_read`
+Applying migration `20260826141000_task6_advanced_indexes`
+Applying migration `20260828091800_task7_transaction_fields`
+Applying migration `20261108000000_add_outbox_event`
+Applying migration `20261108010000_chat_event_order`
+Applying migration `20261124000000_outbox_replay_range`
+Applying migration `20261124010000_outbox_source_created_at`
+Applying migration `20261129155000_outbox_pending_legacy_index`
+Applying migration `20261129155800_outbox_pending_heads_index`
+Applying migration `20261201170000_message_outbox_function`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260710131859_init_messenger_schema/
+    └─ migration.sql
+  └─ 20260719115222_add_reactions_and_attachments/
+    └─ migration.sql
+  └─ 20260723091142_add_message_indexes/
+    └─ migration.sql
+  └─ 20260826122820_add_chat_member_last_read_at/
+    └─ migration.sql
+  └─ 20260826140000_add_message_is_read/
+    └─ migration.sql
+  └─ 20260826141000_task6_advanced_indexes/
+    └─ migration.sql
+  └─ 20260828091800_task7_transaction_fields/
+    └─ migration.sql
+  └─ 20261108000000_add_outbox_event/
+    └─ migration.sql
+  └─ 20261108010000_chat_event_order/
+    └─ migration.sql
+  └─ 20261124000000_outbox_replay_range/
+    └─ migration.sql
+  └─ 20261124010000_outbox_source_created_at/
+    └─ migration.sql
+  └─ 20261129155000_outbox_pending_legacy_index/
+    └─ migration.sql
+  └─ 20261129155800_outbox_pending_heads_index/
+    └─ migration.sql
+  └─ 20261201170000_message_outbox_function/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+{"at": "2026-12-01T20:55:33.001949+00:00", "command": ["npx", "tsx", "scripts/task-10/task10-notification-batch.ts"]}
+{"level":"ERROR","timestamp":"2026-12-01T20:55:33.947Z","logger":"kafkajs","message":"[Connection] Response GroupCoordinator(key: 10, version: 2)","broker":"127.0.0.1:19092","clientId":"messenger-outbox","error":"The group coordinator is not available","correlationId":4,"size":55}
+{"level":"ERROR","timestamp":"2026-12-01T20:55:34.060Z","logger":"kafkajs","message":"[Connection] Response OffsetFetch(key: 9, version: 4)","broker":"127.0.0.1:19092","clientId":"messenger-outbox","error":"This is not the correct coordinator for this group","correlationId":7,"size":14}
+{"level":"ERROR","timestamp":"2026-12-01T20:55:34.178Z","logger":"kafkajs","message":"[Connection] Response OffsetFetch(key: 9, version: 4)","broker":"127.0.0.1:19092","clientId":"messenger-outbox","error":"This is not the correct coordinator for this group","correlationId":10,"size":14}
+{"level":"INFO","timestamp":"2026-12-01T20:55:34.297Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-50f3bc13-be5d-4136-bcea-85ae0637c043"}
+{"level":"INFO","timestamp":"2026-12-01T20:55:37.349Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-50f3bc13-be5d-4136-bcea-85ae0637c043","memberId":"messenger-outbox-3ac07702-e158-4f26-9073-8e5f50466308","leaderId":"messenger-outbox-3ac07702-e158-4f26-9073-8e5f50466308","isLeader":true,"memberAssignment":{"message.sent.batchcheck.bab407dc-8ab1-494b-a3ff-b20ff84aa79c.duplicate":[0]},"groupProtocol":"RoundRobinAssigner","duration":3050}
+{"kind":"consumer-metrics","at":"2026-12-01T20:55:37.563Z","groupId":"batchcheck-50f3bc13-be5d-4136-bcea-85ae0637c043","received":2,"handled":2,"commits":2,"retries":0,"handleMs":40.0580829999999,"commitMs":20.6362909999998,"handleMaxMs":34.82795799999985,"commitMaxMs":17.103124999999636,"effectLagP95Ms":3724,"effectLagP99Ms":3724,"effectLagMaxMs":3724}
+{"level":"INFO","timestamp":"2026-12-01T20:55:42.503Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-50f3bc13-be5d-4136-bcea-85ae0637c043","memberId":"messenger-outbox-3ac07702-e158-4f26-9073-8e5f50466308"}
+{"level":"INFO","timestamp":"2026-12-01T20:55:42.516Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-50f3bc13-be5d-4136-bcea-85ae0637c043"}
+RESULT {"case":"duplicate-presence","committed":"2","jobs":1,"lengths":[2],"duplicateMetrics":{"notificationOps":{"planFind":{"calls":0,"ms":0},"planBatchFind":{"calls":1,"ms":1.8186249999998836},"presence":{"calls":1,"ms":0.9177090000002863},"planUpsert":{"calls":1,"ms":2.0950409999995827},"enqueue":{"calls":2,"ms":36.08945800000038}},"notificationBatch":{"reads":1,"events":2,"uniqueIds":1,"prepareCalls":1,"prepareMs":38.79604199999994,"failures":0}}}
+{"level":"INFO","timestamp":"2026-12-01T20:55:42.696Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-fe0c7636-a9db-47f4-a6e8-c0b4e4325809"}
+{"level":"INFO","timestamp":"2026-12-01T20:55:45.712Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-fe0c7636-a9db-47f4-a6e8-c0b4e4325809","memberId":"messenger-outbox-0f74b663-3028-4ed5-ac2b-e6f714ca3771","leaderId":"messenger-outbox-0f74b663-3028-4ed5-ac2b-e6f714ca3771","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5e7e87e2-d9bc-4670-8b94-d61d60faa1be.bounded":[0]},"groupProtocol":"RoundRobinAssigner","duration":3016}
+{"kind":"consumer-metrics","at":"2026-12-01T20:55:46.337Z","groupId":"batchcheck-fe0c7636-a9db-47f4-a6e8-c0b4e4325809","received":65,"handled":65,"commits":65,"retries":0,"handleMs":260.07070600000225,"commitMs":280.99283700000706,"handleMaxMs":10.340291000000434,"commitMaxMs":133.95870800000012,"effectLagP95Ms":3729,"effectLagP99Ms":3746,"effectLagMaxMs":3746}
+{"level":"INFO","timestamp":"2026-12-01T20:55:51.286Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-fe0c7636-a9db-47f4-a6e8-c0b4e4325809","memberId":"messenger-outbox-0f74b663-3028-4ed5-ac2b-e6f714ca3771"}
+{"level":"INFO","timestamp":"2026-12-01T20:55:51.293Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-fe0c7636-a9db-47f4-a6e8-c0b4e4325809"}
+RESULT {"case":"bounded","committed":"65","jobs":65,"sizes":[32,32,1]}
+{"level":"INFO","timestamp":"2026-12-01T20:55:51.462Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719"}
+{"level":"INFO","timestamp":"2026-12-01T20:55:54.483Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719","memberId":"messenger-outbox-9aa13020-703e-4b4d-a81f-06ce935931f3","leaderId":"messenger-outbox-9aa13020-703e-4b4d-a81f-06ce935931f3","isLeader":true,"memberAssignment":{"message.sent.batchcheck.2d036caf-4c94-4b26-90aa-76c6c334d7ea.mongo":[0]},"groupProtocol":"RoundRobinAssigner","duration":3021}
+ Container task10-batch-check-8bf826ec-mongo-1  Stopping
+ Container task10-batch-check-8bf826ec-mongo-1  Stopped
+{"kind":"consumer-metrics","at":"2026-12-01T20:55:56.457Z","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719","received":2,"handled":1,"commits":1,"retries":0,"handleMs":3.4474999999983993,"commitMs":2.4031660000000556,"handleMaxMs":3.4474999999983993,"commitMaxMs":2.4031660000000556,"effectLagP95Ms":3213,"effectLagP99Ms":3213,"effectLagMaxMs":3213}
+Consumer will retry {
+  groupId: 'batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719',
+  topic: 'message.sent.batchcheck.2d036caf-4c94-4b26-90aa-76c6c334d7ea.mongo',
+  partition: 0,
+  offset: '1',
+  eventId: '946c65de-d5a9-44b2-9f13-cfc579aa8f7f',
+  error: MongoOperationTimeoutError: Timed out during server selection
+      at Topology.selectServer (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/sdam/topology.ts:657:17)
+      at async tryOperation (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/operations/execute_operation.ts:202:16)
+      ... 7 lines matching cause stack trace ...
+      at async Runner.processEachBatch (/Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/runner.js:274:7) {
+    errorLabelSet: Set(0) {},
+    [cause]: MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:17017
+        at Topology.selectServer (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/sdam/topology.ts:635:30)
+        at async tryOperation (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/operations/execute_operation.ts:202:16)
+        at async executeOperation (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/operations/execute_operation.ts:119:12)
+        at async Collection.findOneAndUpdate (/Users/igormanin/WebstormProjects/node-nest/node_modules/mongodb/src/collection.ts:1041:12)
+        at async measured (/Users/igormanin/WebstormProjects/node-nest/src/kafka/notification-consumer.ts:45:12)
+        at async consumeNotifications (/Users/igormanin/WebstormProjects/node-nest/src/kafka/notification-consumer.ts:107:12)
+        at async <anonymous> (/Users/igormanin/WebstormProjects/node-nest/scripts/task-10/task10-notification-batch.ts:259:11)
+        at async eachBatch (/Users/igormanin/WebstormProjects/node-nest/src/kafka/consume-message-sent.ts:168:21)
+        at async Runner.eachBatch (/Users/igormanin/WebstormProjects/node-nest/scripts/task-10/task10-notification-batch.ts:128:17)
+        at async Runner.processEachBatch (/Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/runner.js:274:7) {
+      errorLabelSet: Set(0) {},
+      reason: [TopologyDescription],
+      code: undefined,
+      [cause]: [MongoNetworkError]
+    }
+  }
+}
+ Container task10-batch-check-8bf826ec-mongo-1  Created
+ Container task10-batch-check-8bf826ec-mongo-1  Starting
+ Container task10-batch-check-8bf826ec-mongo-1  Started
+ Container task10-batch-check-8bf826ec-mongo-1  Waiting
+ Container task10-batch-check-8bf826ec-mongo-1  Healthy
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:06.805Z","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719","received":0,"handled":0,"commits":0,"retries":1,"handleMs":5411.098083000001,"commitMs":0,"handleMaxMs":5411.098083000001,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:06.928Z","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719","received":1,"handled":2,"commits":2,"retries":0,"handleMs":14.84375,"commitMs":8.957791999993788,"handleMaxMs":8.25633299999754,"commitMaxMs":6.339791999998852,"effectLagP95Ms":15547,"effectLagP99Ms":15547,"effectLagMaxMs":15547}
+{"level":"INFO","timestamp":"2026-12-01T20:56:11.852Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719","memberId":"messenger-outbox-9aa13020-703e-4b4d-a81f-06ce935931f3"}
+{"level":"INFO","timestamp":"2026-12-01T20:56:11.856Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-8d26cbe5-296b-4682-983e-0aac9fdea719"}
+RESULT {"case":"mongo-mid-batch","committedDuringFailure":"1","finalCommitted":"3","jobs":3,"preparations":2}
+{"level":"INFO","timestamp":"2026-12-01T20:56:12.015Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12"}
+{"level":"INFO","timestamp":"2026-12-01T20:56:15.027Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12","memberId":"messenger-outbox-9d9915d5-9906-40fb-ab4a-5e3185952ad7","leaderId":"messenger-outbox-9d9915d5-9906-40fb-ab4a-5e3185952ad7","isLeader":true,"memberAssignment":{"message.sent.batchcheck.9206e151-13a8-43c3-a1aa-7ae6aabfe785.malformed":[0]},"groupProtocol":"RoundRobinAssigner","duration":3012}
+Quarantining event {
+  groupId: 'batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12',
+  topic: 'message.sent.batchcheck.9206e151-13a8-43c3-a1aa-7ae6aabfe785.malformed',
+  partition: 0,
+  offset: '1',
+  eventId: undefined,
+  error: 'Invalid JSON'
+}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:15.100Z","groupId":"batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12","received":3,"handled":2,"commits":3,"retries":0,"handleMs":8.241332999998122,"commitMs":34.624040999995486,"handleMaxMs":4.9412500000034925,"commitMaxMs":13.902707999994163,"effectLagP95Ms":3219,"effectLagP99Ms":3219,"effectLagMaxMs":3219}
+{"level":"INFO","timestamp":"2026-12-01T20:56:20.102Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12","memberId":"messenger-outbox-9d9915d5-9906-40fb-ab4a-5e3185952ad7"}
+{"level":"INFO","timestamp":"2026-12-01T20:56:20.107Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-87b360a9-631c-4782-8ddf-02cfd36d1c12"}
+RESULT {"case":"malformed-after-valid","commits":["1","2","3"],"jobs":2,"quarantine":1}
+{"level":"INFO","timestamp":"2026-12-01T20:56:20.266Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677"}
+{"level":"INFO","timestamp":"2026-12-01T20:56:23.282Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-8d642d48-93c9-4f72-81f9-50b9843a59f7","leaderId":"messenger-outbox-8d642d48-93c9-4f72-81f9-50b9843a59f7","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5b1b32aa-0eee-43c6-a53c-b70b497b50aa.assignment":[0]},"groupProtocol":"RoundRobinAssigner","duration":3015}
+{"level":"INFO","timestamp":"2026-12-01T20:56:23.336Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677"}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:25.260Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":2,"handled":1,"commits":1,"retries":0,"handleMs":5.88679100000445,"commitMs":4.149250000002212,"handleMaxMs":5.88679100000445,"commitMaxMs":4.149250000002212,"effectLagP95Ms":3194,"effectLagP99Ms":3194,"effectLagMaxMs":3194}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:28.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:30.261Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:33.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:35.262Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:38.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:40.262Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:43.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:45.262Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:48.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:50.263Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:53.332Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:55.263Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:56:58.333Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:00.264Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:03.333Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:05.265Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:08.333Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:10.265Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:13.342Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:15.266Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:18.341Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:20.267Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"level":"INFO","timestamp":"2026-12-01T20:57:23.331Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","leaderId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5b1b32aa-0eee-43c6-a53c-b70b497b50aa.assignment":[0]},"groupProtocol":"RoundRobinAssigner","duration":59994}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:23.341Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"level":"ERROR","timestamp":"2026-12-01T20:57:23.452Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"127.0.0.1:19092","clientId":"messenger-outbox","error":"The coordinator is not aware of this member","correlationId":11,"size":10}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:23.454Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":1,"commits":0,"retries":0,"handleMs":60139.849375,"commitMs":0,"handleMaxMs":60139.849375,"commitMaxMs":0,"effectLagP95Ms":63338,"effectLagP99Ms":63338,"effectLagMaxMs":63338}
+{"level":"ERROR","timestamp":"2026-12-01T20:57:23.456Z","logger":"kafkajs","message":"[Runner] The coordinator is not aware of this member, re-joining the group","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-8d642d48-93c9-4f72-81f9-50b9843a59f7","error":"The coordinator is not aware of this member"}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:28.341Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":2,"handled":2,"commits":2,"retries":0,"handleMs":6.2554999999993015,"commitMs":4.587499000001117,"handleMaxMs":4.605207999993581,"commitMaxMs":2.424582999999984,"effectLagP95Ms":63243,"effectLagP99Ms":63243,"effectLagMaxMs":63243}
+{"level":"ERROR","timestamp":"2026-12-01T20:57:28.369Z","logger":"kafkajs","message":"[Connection] Response Heartbeat(key: 12, version: 3)","broker":"127.0.0.1:19092","clientId":"messenger-outbox","error":"The group is rebalancing, so a rejoin is needed","correlationId":11,"size":10}
+{"level":"WARN","timestamp":"2026-12-01T20:57:28.370Z","logger":"kafkajs","message":"[Runner] The group is rebalancing, re-joining","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","error":"The group is rebalancing, so a rejoin is needed"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:28.384Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-92dd4f36-02de-4662-85b5-738019c35077","leaderId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","isLeader":false,"memberAssignment":{},"groupProtocol":"RoundRobinAssigner","duration":4928}
+{"level":"INFO","timestamp":"2026-12-01T20:57:28.384Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-92dd4f36-02de-4662-85b5-738019c35077"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:28.385Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","leaderId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5b1b32aa-0eee-43c6-a53c-b70b497b50aa.assignment":[0]},"groupProtocol":"RoundRobinAssigner","duration":15}
+{"level":"INFO","timestamp":"2026-12-01T20:57:28.387Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677"}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:28.388Z","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","received":0,"handled":0,"commits":0,"retries":0,"handleMs":0,"commitMs":0,"handleMaxMs":0,"commitMaxMs":0,"effectLagP95Ms":null,"effectLagP99Ms":null,"effectLagMaxMs":null}
+{"level":"INFO","timestamp":"2026-12-01T20:57:33.394Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677","memberId":"messenger-outbox-0d48aae7-3975-45eb-b18d-3c3db85e562a"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:33.396Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-3f58ccb0-879e-4d96-b4b2-b35c8eefb677"}
+RESULT {"case":"assignment-loss","oldCommits":["1"],"finalCommitted":"3","jobs":3,"heartbeatFailure":"KafkaJSProtocolError: The coordinator is not aware of this member"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:33.577Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:36.594Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","memberId":"messenger-outbox-67954473-2277-4415-99cb-d93570d72429","leaderId":"messenger-outbox-67954473-2277-4415-99cb-d93570d72429","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5c754296-03be-48e7-b8c8-2fa66637ac94.commit":[0]},"groupProtocol":"RoundRobinAssigner","duration":3017}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:36.629Z","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","received":1,"handled":1,"commits":0,"retries":0,"handleMs":10.461750000002212,"commitMs":0,"handleMaxMs":10.461750000002212,"commitMaxMs":0,"effectLagP95Ms":3220,"effectLagP99Ms":3220,"effectLagMaxMs":3220}
+{"level":"ERROR","timestamp":"2026-12-01T20:57:36.629Z","logger":"kafkajs","message":"[Runner] Error when calling eachBatch","topic":"message.sent.batchcheck.5c754296-03be-48e7-b8c8-2fa66637ac94.commit","partition":0,"offset":"0","stack":"Error: Injected commit transport failure\n    at Object.commitWorker.record.failCommit (/Users/igormanin/WebstormProjects/node-nest/scripts/task-10/task10-notification-batch.ts:401:11)\n    at Object.consumer.commitOffsets (/Users/igormanin/WebstormProjects/node-nest/scripts/task-10/task10-notification-batch.ts:112:12)\n    at eachBatch (/Users/igormanin/WebstormProjects/node-nest/src/kafka/consume-message-sent.ts:208:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async Runner.eachBatch (/Users/igormanin/WebstormProjects/node-nest/scripts/task-10/task10-notification-batch.ts:128:17)\n    at async Runner.processEachBatch (/Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/runner.js:274:7)\n    at async onBatch (/Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/runner.js:449:9)\n    at async Runner.handleBatch (/Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/runner.js:461:5)\n    at async /Users/igormanin/WebstormProjects/node-nest/node_modules/kafkajs/src/consumer/worker.js:29:9","error":{}}
+{"level":"INFO","timestamp":"2026-12-01T20:57:36.939Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","memberId":"messenger-outbox-67954473-2277-4415-99cb-d93570d72429"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:36.943Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:36.955Z","logger":"kafkajs","message":"[Consumer] Starting","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:39.965Z","logger":"kafkajs","message":"[ConsumerGroup] Consumer has joined the group","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","memberId":"messenger-outbox-96c338c8-52b2-4160-bc64-3afe4b662084","leaderId":"messenger-outbox-96c338c8-52b2-4160-bc64-3afe4b662084","isLeader":true,"memberAssignment":{"message.sent.batchcheck.5c754296-03be-48e7-b8c8-2fa66637ac94.commit":[0]},"groupProtocol":"RoundRobinAssigner","duration":3010}
+{"kind":"consumer-metrics","at":"2026-12-01T20:57:40.076Z","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","received":2,"handled":2,"commits":2,"retries":0,"handleMs":4.457041999994544,"commitMs":6.329666999998153,"handleMaxMs":3.203416999996989,"commitMaxMs":4.381833999999799,"effectLagP95Ms":6573,"effectLagP99Ms":6573,"effectLagMaxMs":6573}
+{"level":"INFO","timestamp":"2026-12-01T20:57:44.990Z","logger":"kafkajs","message":"[Runner] consumer not running, exiting","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4","memberId":"messenger-outbox-96c338c8-52b2-4160-bc64-3afe4b662084"}
+{"level":"INFO","timestamp":"2026-12-01T20:57:44.994Z","logger":"kafkajs","message":"[Consumer] Stopped","groupId":"batchcheck-62e01218-4b72-45a5-9859-703aff2226a4"}
+RESULT {"case":"commit-error","committedAtFailure":"-1","jobsAtFailure":1,"finalCommitted":"2","finalJobs":2}
+PASS notification batch checks
+{"at": "2026-12-01T20:57:45.048737+00:00", "command": ["npm", "run", "task10:consumers:check"]}
+
+> messenger@1.0.0 task10:consumers:check
+> tsx scripts/task-10/task10-consumers.ts
+
+{"kind":"publisher-trace","at":"2026-12-01T20:57:52.751Z","selectMs":4.346750000000611,"kafkaAckMs":18.27954200000022,"markMs":8.176958000000013,"count":1,"phase":"postgres.commit-result","totalMs":37.362082999999984}
+Both groups processed independently; duplicate, late join and presence change verified
+{"kind":"publisher-trace","at":"2026-12-01T20:57:53.362Z","selectMs":2.05462499999976,"kafkaAckMs":3.457875000000058,"markMs":1.5952500000003056,"count":1,"phase":"postgres.commit-result","totalMs":10.156165999999757}
+{"kind":"publisher-trace","at":"2026-12-01T20:57:53.365Z","selectMs":1.54370900000049,"kafkaAckMs":0,"markMs":0,"count":1,"phase":"kafka.ack","error":"Simulated publisher crash after Kafka ACK","totalMs":36.33374999999978}
+{"kind":"publisher-trace","at":"2026-12-01T20:57:53.381Z","selectMs":1.333332999999584,"kafkaAckMs":2.137832999999773,"markMs":1.2765840000001845,"count":1,"phase":"postgres.commit-result","totalMs":7.855583000000479}
+{"kind":"publisher-trace","at":"2026-12-01T20:57:53.389Z","selectMs":1.4223330000004353,"kafkaAckMs":1.5998340000005555,"markMs":1.158792000000176,"count":1,"phase":"postgres.commit-result","totalMs":8.205957999999555}
+Ordered outbox, two publishers and consumers, ACK retry and business-key fan-out verified
+ Container task10-batch-check-8bf826ec-mongo-1  Stopping
+ Container task10-batch-check-8bf826ec-mongo-1  Stopped
+ Container task10-batch-check-8bf826ec-mongo-1  Created
+ Container task10-batch-check-8bf826ec-mongo-1  Starting
+ Container task10-batch-check-8bf826ec-mongo-1  Started
+ Container task10-batch-check-8bf826ec-mongo-1  Waiting
+ Container task10-batch-check-8bf826ec-mongo-1  Healthy
+MongoDB outage: offsets stayed uncommitted; live and restarted workers recovered
+MongoDB job recovered 9446 ms after SIGKILL
+D-12: !fail analytics, backoff, independent pairs, lease, SIGKILL recovery and terminal release verified
+Kafka reassigned all partitions 57712 ms after SIGKILL
+Both groups committed backlog 13 ms after assignment
+Malformed record durably quarantined once per group
+Historical topic processed; 0 quarantined legacy record(s) across both groups
+PASS existing consumer check
+{"at": "2026-12-01T20:59:23.298794+00:00", "command": ["docker", "compose", "down", "--volumes", "--remove-orphans"]}
+ Container task10-batch-check-8bf826ec-mongo-1  Stopping
+ Container task10-batch-check-8bf826ec-redis-1  Stopping
+ Container task10-batch-check-8bf826ec-kafka-1  Stopping
+ Container task10-batch-check-8bf826ec-postgres-1  Stopping
+ Container task10-batch-check-8bf826ec-postgres-1  Stopped
+ Container task10-batch-check-8bf826ec-postgres-1  Removing
+ Container task10-batch-check-8bf826ec-mongo-1  Stopped
+ Container task10-batch-check-8bf826ec-mongo-1  Removing
+ Container task10-batch-check-8bf826ec-postgres-1  Removed
+ Container task10-batch-check-8bf826ec-redis-1  Stopped
+ Container task10-batch-check-8bf826ec-redis-1  Removing
+ Container task10-batch-check-8bf826ec-mongo-1  Removed
+ Container task10-batch-check-8bf826ec-redis-1  Removed
+ Container task10-batch-check-8bf826ec-kafka-1  Stopped
+ Container task10-batch-check-8bf826ec-kafka-1  Removing
+ Container task10-batch-check-8bf826ec-kafka-1  Removed
+ Volume task10-batch-check-8bf826ec_publisher_state  Removing
+ Volume task10-batch-check-8bf826ec_kafka_data  Removing
+ Volume task10-batch-check-8bf826ec_postgres_data  Removing
+ Volume task10-batch-check-8bf826ec_mongo_data  Removing
+ Network task10-batch-check-8bf826ec_default  Removing
+ Volume task10-batch-check-8bf826ec_publisher_state  Removed
+ Volume task10-batch-check-8bf826ec_kafka_data  Removed
+ Volume task10-batch-check-8bf826ec_postgres_data  Removed
+ Volume task10-batch-check-8bf826ec_mongo_data  Removed
+ Network task10-batch-check-8bf826ec_default  Removed

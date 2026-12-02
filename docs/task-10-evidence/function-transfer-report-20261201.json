@@ -1,0 +1,131 @@
+{
+  "isolation": {
+    "project": "task10-function-transfer-8n88l8vu",
+    "database": "task10_function_transfer",
+    "testVolumes": [
+      "746ca904529e1071f230ae3a2a37b444ff663ca29a553a36c5648dc42c07e613",
+      "task10-function-transfer-8n88l8vu_postgres_data"
+    ],
+    "primaryOverlap": []
+  },
+  "migrationMatchesPrototype": true,
+  "apiPool": {
+    "max": 10,
+    "connectionTimeoutMillis": 2000,
+    "statement_timeout": 5000
+  },
+  "otherProcessPool": {
+    "max": 10,
+    "connectionTimeoutMillis": 5000,
+    "statement_timeout": "0"
+  },
+  "apiDatabaseOperations": [
+    "POST /messages: send_message_with_outbox + post-commit ChatMember SELECT",
+    "GET /health: transaction SET LOCAL statement_timeout=2s + schema SELECT LIMIT 0",
+    "Other routes: no SQL; monitoring reads in-memory counters; shutdown disconnects"
+  ],
+  "contractsRequiringSqlOver5s": [],
+  "http": {
+    "result": "PASS",
+    "apiConfiguration": {
+      "kind": "api-db-configuration",
+      "max": 10,
+      "connectionTimeoutMillis": 2000,
+      "statement_timeout": 5000,
+      "show": [
+        {
+          "statement_timeout": "5s"
+        }
+      ]
+    },
+    "cancellation": {
+      "elapsedMs": 5033.247917,
+      "status": 500,
+      "body": {
+        "error": "Internal server error"
+      },
+      "trace": {
+        "kind": "http-trace",
+        "at": "2026-12-01T14:28:20.033Z",
+        "requestId": "function-cancel-before-commit",
+        "phase": "postgres.write",
+        "commitConfirmed": false,
+        "status": 500,
+        "responseDestroyed": false,
+        "writableFinished": true,
+        "elapsedMs": 5030.239500000001,
+        "timings": {
+          "http.read": 0.7309159999999792,
+          "api.admission": 0.11741700000004585,
+          "postgres.write": 5029.344999999999
+        },
+        "error": {
+          "name": "PrismaClientKnownRequestError",
+          "code": "P2010",
+          "message": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`"
+        }
+      },
+      "state": {
+        "messages": 0,
+        "outbox": 0,
+        "sequence": "0",
+        "unread": 0
+      }
+    },
+    "postCommitSelectFailure": {
+      "elapsedMs": 5028.612875,
+      "status": 500,
+      "body": {
+        "error": "Post-commit processing failed",
+        "id": "2a23824c-9ac2-48a8-8214-6092d6b6783d",
+        "commitConfirmed": true
+      },
+      "trace": {
+        "kind": "http-trace",
+        "at": "2026-12-01T14:28:25.119Z",
+        "requestId": "function-post-commit-select",
+        "messageId": "2a23824c-9ac2-48a8-8214-6092d6b6783d",
+        "phase": "postgres.members-after-commit",
+        "commitConfirmed": true,
+        "commitConfirmedAt": "2026-12-01T14:28:20.114Z",
+        "status": 500,
+        "responseDestroyed": false,
+        "writableFinished": true,
+        "elapsedMs": 5026.371292,
+        "timings": {
+          "http.read": 0.3308340000003227,
+          "api.admission": 0.035332999999809545,
+          "postgres.write": 20.384957999999642,
+          "postgres.members-after-commit": 5005.55575
+        },
+        "error": {
+          "name": "PrismaClientKnownRequestError",
+          "code": "P2010",
+          "message": "\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `57014`. Message: `canceling statement due to statement timeout`"
+        }
+      },
+      "state": {
+        "messages": 1,
+        "outbox": 1,
+        "sequence": "1",
+        "unread": 1
+      }
+    },
+    "health": 200,
+    "unknownRoute": 404
+  },
+  "passed": [
+    "Outbox (includes PostgreSQL deferred-trigger failure at COMMIT, forced Outbox INSERT failure, Chat-creation race, concurrent sends and Message/emoji/attachment shape)",
+    "Outbox concurrent join: existing +1/payload present/Redis +1; newcomer 0/absent/0",
+    "Real HTTP server cancellation before commit and post-commit SELECT cancellation",
+    "Existing task10:api:check",
+    "Existing task10-http-boundaries.ts (committed error, retry, disconnect, admission)",
+    "typecheck",
+    "build",
+    "ESLint changed TS files",
+    "Prettier changed TS files",
+    "git diff --check"
+  ],
+  "loadRun": false,
+  "initialOutboxTestAdaptation": "Old transaction-method mock was replaced by a real deferred PostgreSQL trigger; final rerun passed"
+}

@@ -24,6 +24,8 @@ try {
     `${groupPrefix}-${role}`,
     notification?.consumeNotifications ?? consumeAnalytics,
     shutdown.signal,
+    notification?.takeNotificationTimings,
+    notification?.prepareNotificationBatch,
   );
 } finally {
   stop();

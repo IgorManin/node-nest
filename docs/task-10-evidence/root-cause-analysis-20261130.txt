@@ -1,0 +1,71 @@
+Разбор сохранённого прогона 29.11.2026. Не подменяет отсутствующие измерения.
+Источники: load-15min-20261129T152727Z.txt, load-15min-diagnostics-20261129.txt,
+load-feed-metrics-20261129.json, load-drain-20261129T155621Z.txt,
+load-15min-20261129T152727Z-errors.json.gz, old-load-analysis-20261130.json.
+
+API / PostgreSQL
+В диагностике есть P2028: "Unable to start a transaction in the given time".
+Это граница получения/начала interactive transaction, а не ошибка Kafka.
+Старый API не обращается к Kafka; он ждёт PostgreSQL и затем Redis.
+В снимке pg_stat_activity: 5 idle in transaction / ClientRead, 5 active / ClientRead,
+3 active без wait, 1 active / DataFileRead, 1 idle / ClientRead.
+Это не доказательство, что все 149841 ошибок имеют одну причину. Снимок не содержит
+requestId, а полные трассы каждого запроса не сохранялись. По CPU-срезам подачи:
+API mean83.16% max102.05%, PG mean110.34% max157.14% (100%=одно ядро).
+SQL исполнения, ожидание пула, callback/COMMIT и Redis старым счётчиком не разделены.
+Следовательно аппаратный предел PostgreSQL или отдельный точный предел API не доказан.
+
+Publisher
+После подачи EXPLAIN ANALYZE старого запроса: 202352 predecessor probes,
+1370134 shared hits,13552 reads, 2186.855ms для20 голов; строки были уже
+заблокированы Publisher, сам диагностический запрос получил0 locks.
+Это измерение после подачи, не изолированная стоимость каждой пачки внутри пика.
+Во время подачи наблюдались203212 PENDING Outbox при max Analytics Kafka lag1367:
+основная масса ещё не попадала в Kafka. Publisher был самостоятельным bottleneck
+публикации и потребителем общих ресурсов PostgreSQL. Коррекция кандидатов/индексов
+не является доказательством исправления HTTP API или достижения500/s.
+
+Kafka
+Старые ACK latency и broker request latency отдельно не измерялись. CPU Kafka
+mean25.47% max105.31% по90 срезам. Эти числа не доказывают максимум Kafka.
+Controller channel disconnect в tail Kafka не устанавливает причину HTTP500:
+прямой зависимости POST от Kafka нет. Нулевой lag при большой Outbox означает
+лишь догоняние уже опубликованного журнала. Не называть это доставкой всех принятых.
+
+Consumers / MongoDB
+Max Notifications lag44953, pending jobs88178. Дельты notifications по минутным
+окнам ~142–275/s, а коммиты Message ~279–384/s (это не HTTP201 по минутам!).
+Для двух получателей нужно вдвое больше jobs, чем сообщений. Уведомления
+не успевали за созданием работы. Mongo CPU mean73.51% max123.35%, Notifications
+mean34.42% max47.74%; это сочетание Mongo работы, durability, запросов, client
+roundtrips и последовательных циклов. Из этих данных нельзя приписать всё
+CPU MongoDB или назвать точный независимый потолок MongoDB/Consumer. В коде:
+handler Kafka последовательный; offset commit на каждое событие; worker одного
+процесса последовательно делает selection, lease, durable notification, durable sent.
+writeConcern majority+journal:true сохранён; его ослабление не допускается тестом.
+В новом запуске эти стадии измеряются раздельно; старым тестом они не доказаны.
+
+Таймауты и пропуски
+66 клиентских TimeoutError при AbortSignal.timeout(10000). Все66 сопоставлены
+с окончательно существующими Message и Outbox по индексу запроса в text.
+Старый лог не сохранял dispatch/COMMIT/response timestamps каждого такого запроса;
+неизвестно, был COMMIT до client deadline или после него.
+3808 слотов НЕ отправлены: inflight достиг2048. Это защитный предел генератора,
+а не сообщения, потерянные брокером. Generator average0.4066 ядра, ELU0.5427,
+dispatch lateness p99=776.01ms, max1797.88ms; event loop max2642.41ms.
+Генератор испытывал задержки, но пропуски учтены именно по inflight guard.
+Нет оснований объявить328.41/s точным аппаратным потолком сервиса.
+
+337 HTTP500 с коммитом
+Полная корреляция403 неопределённых исходов сохранена в old-load-analysis-20261130.json:
+337 client status500 +66 TimeoutError, MessageId/requestIndex/error record.
+Для337 не восстановима конкретная граница: результат COMMIT мог оказаться
+неопределённым для Prisma либо ошибка могла возникнуть в members-read/Redis после
+подтверждённого COMMIT. В старых логах нет привязки ошибки к этим IDs.
+Ошибка BEFORE callback "unable to start transaction" сама по себе не объясняет
+появление Message именно этого запроса; нельзя автоматически приписать её337.
+Клиент500 получил generic Internal server error без id; timeout не дал результата
+с id. Серверные флаги writableFinished/заявленный201 не доказывают receipt клиентом.
+Контролируемые новые тесты воспроизводят post-COMMIT Redis500 и client timeout,
+но не являются ретроспективным доказательством причины каждого старого запроса.
+Повтор POST с тем же телом создаёт новый MessageId. Idempotency-Key отсутствует.

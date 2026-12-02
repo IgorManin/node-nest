@@ -1,0 +1,8 @@
+accepted
+{"messages":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":0,"examples":[]},"outbox":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":0,"examples":[]},"events":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":0,"examples":[]},"notifications":{"count":622774,"unique":622774,"duplicates":0,"extra":0,"missing":0,"examples":[]},"jobPairs":{"count":622774,"unique":622774,"duplicates":0,"extra":0,"missing":0,"examples":[]},"pendingOutbox":0,"jobs":[{"_id":"sent","count":622774}],"acceptedMessagesPresent":true,"unconfirmedCommittedMessages":0,"unconfirmed":[],"ok":true}
+
+EXIT 0
+missing
+{"messages":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":1,"examples":[]},"outbox":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":0,"examples":[]},"events":{"count":311387,"unique":311387,"duplicates":0,"extra":0,"missing":0,"examples":[]},"notifications":{"count":622774,"unique":622774,"duplicates":0,"extra":0,"missing":0,"examples":[]},"jobPairs":{"count":622774,"unique":622774,"duplicates":0,"extra":0,"missing":0,"examples":[]},"pendingOutbox":0,"jobs":[{"_id":"sent","count":622774}],"acceptedMessagesPresent":false,"unconfirmedCommittedMessages":0,"unconfirmed":[],"ok":false}
+
+EXIT 1

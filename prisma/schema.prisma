@@ -94,6 +94,7 @@ enum OutboxStatus {
   PUBLISHED
 }
 
+/// Partial pending indexes are managed by migrations 20261129155000/20261129155800.
 model OutboxEvent {
   id              String       @id @default(uuid())
   type            String

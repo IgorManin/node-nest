@@ -1,0 +1,47 @@
+Intermediate performance-stage commit verification, 2026-12-02
+Scope: exact staged source exported with git checkout-index; no new load run.
+Checked tree before adding this evidence: f74feeb5808b16d3dcbc11131c36f6d762408e9a
+Source/schema/scripts/config files matched byte-for-byte: 109
+Node for local checks:22.23.2; Docker runtime base:22.22.0 pinned digest.
+npm ci + prisma generate: PASS. Existing dependency audit notices are not dependency upgrades; lockfile unchanged.
+$ npm run typecheck
+
+> messenger@1.0.0 typecheck
+> tsc --noEmit
+
+
+EXIT 0
+$ npm run build
+
+> messenger@1.0.0 build
+> tsc -p tsconfig.build.json
+
+
+EXIT 0
+$ npm run lint
+
+> messenger@1.0.0 lint
+> eslint .
+
+
+EXIT 0
+$ npx prettier --check selected TS/MJS/docs/fixture
+Checking formatting...
+All matched files use Prettier code style!
+
+EXIT 0
+Python AST parse of scripts/task-10/*.py: PASS
+python3 scripts/task-10/task10-performance-run.py --preflight: PASS (read-only,10CPU,8primary0-9,migrateempty)
+git diff --cached --check: PASS
+$ python3 scripts/task-10/task10-commit-smoke.py
+{"kind": "migrations", "command": "prisma migrate deploy", "output": "Datasource \"db\": PostgreSQL database \"task10_commit_smoke\", schema \"public\" at \"postgres:5432\"\n\n14 migrations found in prisma/migrations\n\nApplying migration `20260710131859_init_messenger_schema`\nApplying migration `20260719115222_add_reactions_and_attachments`\nApplying migration `20260723091142_add_message_indexes`\nApplying migration `20260826122820_add_chat_member_last_read_at`\nApplying migration `20260826140000_add_message_is_read`\nApplying migration `20260826141000_task6_advanced_indexes`\nApplying migration `20260828091800_task7_transaction_fields`\nApplying migration `20261108000000_add_outbox_event`\nApplying migration `20261108010000_chat_event_order`\nApplying migration `20261124000000_outbox_replay_range`\nApplying migration `20261124010000_outbox_source_created_at`\nApplying migration `20261129155000_outbox_pending_legacy_index`\nApplying migration `20261129155800_outbox_pending_heads_index`\nApplying migration `20261201170000_message_outbox_function`\n\nThe following migration(s) have been applied:\n\nmigrations/\n  \u2514\u2500 20260710131859_init_messenger_schema/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260719115222_add_reactions_and_attachments/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260723091142_add_message_indexes/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260826122820_add_chat_member_last_read_at/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260826140000_add_message_is_read/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260826141000_task6_advanced_indexes/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20260828091800_task7_transaction_fields/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261108000000_add_outbox_event/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261108010000_chat_event_order/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261124000000_outbox_replay_range/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261124010000_outbox_source_created_at/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261129155000_outbox_pending_legacy_index/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261129155800_outbox_pending_heads_index/\n    \u2514\u2500 migration.sql\n  \u2514\u2500 20261201170000_message_outbox_function/\n    \u2514\u2500 migration.sql\n\nAll migrations have been successfully applied.\n"}
+{"kind":"smoke","ok":true,"httpStatus":201,"body":{"id":"9f05fc0b-5ee6-4c54-933c-46ea6b7f9b12"},"health":200,"messages":1,"outbox":1,"sequence":"1","recipientUnread":1,"senderUnread":0,"recipientIds":["035dec59-3ecb-4119-b5ff-aee3ded2847e"],"checkerPoolUsingApiConfiguration":{"max":10,"connectionTimeoutMillis":2000,"statementTimeout":"5s"}}
+
+{"kind": "api-confirmation", "commitConfirmed": true, "status": 201}
+{"kind": "cleanup", "primaryUnchanged": true, "retainedVolumesPrefix": "task10-commit-ad413dedf7_"}
+
+EXIT 0
+Smoke ran from the index export: built runtime+migrate, fresh isolated PostgreSQL/Redis,14migrations,health200,POST201,independent Message/Outbox/unread check,API commitConfirmedtrue.
+Primary identities/PIDs/restarts/cpus unchanged; only test containers/network removed; test volumes/images retained.
+Preparation corrections: smoke compared volume lists in unstable Docker order; sorted lists and reran successfully. Migration trailing whitespace removed, final migration reapplied on another fresh database successfully.
+Secret-pattern scan of staged changes: no private keys/token patterns/non-fixture database credentials; public local fixture credentials allowed. Raw logs/zip/gzip and obsolete exports excluded.

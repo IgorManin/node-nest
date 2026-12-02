@@ -1,3 +1,4 @@
+import { performance } from "node:perf_hooks";
 import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 import { Long } from "mongodb";
@@ -112,17 +113,37 @@ export async function enqueueNotificationJobs(event: MessageSent, userIds: strin
   );
 }
 
-export async function processNotificationJob(
-  settings: ReturnType<typeof notificationRetrySettings>,
+const jobPerf = {
+  selects: 0,
+  selectionMs: 0,
+  claimMs: 0,
+  noticeMs: 0,
+  completeMs: 0,
+  collisions: 0,
+};
+let lastJobReport = Date.now();
+function jobTiming(key: "selectionMs" | "claimMs" | "noticeMs" | "completeMs", began: number) {
+  if (process.env.TASK10_DIAGNOSTICS !== "true") return;
+  jobPerf[key] += performance.now() - began;
+  if (Date.now() - lastJobReport >= 5000) {
+    console.log(JSON.stringify({ kind: "job-metrics", at: new Date(), ...jobPerf }));
+    for (const k of Object.keys(jobPerf)) jobPerf[k as keyof typeof jobPerf] = 0;
+    lastJobReport = Date.now();
+  }
+}
+async function selectNotificationCandidates(
+  jobs: Awaited<ReturnType<typeof notificationJobs>>,
+  limit: number,
 ) {
-  const jobs = await notificationJobs();
   const now = new Date();
   const available = {
     status: "pending" as const,
     nextAttemptAt: { $lte: now },
     leaseUntil: { $lte: now },
   };
-  const candidate = await jobs
+  const selectionBegan = performance.now();
+  jobPerf.selects++;
+  const candidates = await jobs
     .aggregate<{ _id: string }>([
       { $match: available },
       { $sort: { nextAttemptAt: 1, _id: 1 } },
@@ -154,19 +175,37 @@ export async function processNotificationJob(
         },
       },
       { $match: { "predecessor.0": { $exists: false } } },
-      { $limit: 1 },
+      { $limit: limit },
       { $project: { _id: 1 } },
     ])
-    .next();
-  if (!candidate) return false;
+    .toArray();
+  jobTiming("selectionMs", selectionBegan);
+  return candidates;
+}
 
+async function processNotificationCandidate(
+  jobs: Awaited<ReturnType<typeof notificationJobs>>,
+  candidateId: string,
+  settings: ReturnType<typeof notificationRetrySettings>,
+) {
+  const now = new Date();
+  const available = {
+    status: "pending" as const,
+    nextAttemptAt: { $lte: now },
+    leaseUntil: { $lte: now },
+  };
   const leaseToken = randomUUID();
+  const claimBegan = performance.now();
   const job = await jobs.findOneAndUpdate(
-    { _id: candidate._id, ...available },
+    { _id: candidateId, ...available },
     { $set: { leaseToken, leaseUntil: new Date(Date.now() + settings.lease) } },
     { returnDocument: "after" },
   );
-  if (!job) return false;
+  jobTiming("claimMs", claimBegan);
+  if (!job) {
+    jobPerf.collisions++;
+    return false;
+  }
   const owned = {
     _id: job._id,
     status: "pending" as const,
@@ -208,6 +247,7 @@ export async function processNotificationJob(
     consumerWrites,
   );
   const { _id, eventId, userId, chatId, messageId, senderId, createdAt, chatSequence } = job;
+  const noticeBegan = performance.now();
   await notifications.updateOne(
     { messageId, userId },
     {
@@ -224,6 +264,8 @@ export async function processNotificationJob(
     },
     { upsert: true },
   );
+  jobTiming("noticeMs", noticeBegan);
+  const completeBegan = performance.now();
   await jobs.updateOne(
     { ...owned, leaseUntil: { $gt: new Date() } },
     {
@@ -232,16 +274,70 @@ export async function processNotificationJob(
       $unset: { leaseToken: "" },
     },
   );
+  jobTiming("completeMs", completeBegan);
   return true;
+}
+
+export async function processNotificationJob(
+  settings: ReturnType<typeof notificationRetrySettings>,
+) {
+  const jobs = await notificationJobs();
+  const [candidate] = await selectNotificationCandidates(jobs, 1);
+  if (!candidate) return false;
+  return processNotificationCandidate(jobs, candidate._id, settings);
+}
+
+// Each returned candidate is the earliest pending job for its (chatId, userId).
+// Completing the batch before selecting again prevents a later job for the same
+// pair from overtaking a leased predecessor, including a retrying predecessor.
+export async function processNotificationJobsBatch(
+  settings: ReturnType<typeof notificationRetrySettings>,
+) {
+  const jobs = await notificationJobs();
+  const candidates = await selectNotificationCandidates(jobs, 8);
+  const results = await Promise.allSettled(
+    candidates.map(({ _id }) => processNotificationCandidate(jobs, _id, settings)),
+  );
+  let worked = 0;
+  for (const result of results) {
+    if (result.status === "rejected")
+      console.error("Notification worker will retry", result.reason);
+    else if (result.value) worked++;
+  }
+  return worked;
 }
 
 export async function runNotificationJobs(
   signal: AbortSignal,
   settings: ReturnType<typeof notificationRetrySettings>,
 ) {
+  let loops = 0,
+    workedCount = 0,
+    loopMs = 0,
+    reported = Date.now();
   while (!signal.aborted) {
     try {
-      if (await processNotificationJob(settings)) continue;
+      const began = performance.now(),
+        worked = await processNotificationJobsBatch(settings);
+      loops++;
+      loopMs += performance.now() - began;
+      workedCount += worked;
+      if (process.env.TASK10_DIAGNOSTICS === "true" && Date.now() - reported >= 5000) {
+        console.log(
+          JSON.stringify({
+            kind: "job-loop-metrics",
+            at: new Date(),
+            loops,
+            worked: workedCount,
+            loopMs,
+          }),
+        );
+        loops = 0;
+        workedCount = 0;
+        loopMs = 0;
+        reported = Date.now();
+      }
+      if (worked) continue;
     } catch (error) {
       console.error("Notification worker will retry", error);
     }

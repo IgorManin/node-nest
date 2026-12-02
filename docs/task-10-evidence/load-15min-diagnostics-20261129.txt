@@ -1,0 +1,126 @@
+2026-11-29T15:35:12.889384+00:00
+$ ["docker", "logs", "--tail", "18", "task10-15min-88b6f090c5-api-1"]
+    at process.processTimers (node:internal/timers:523:7)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/client.js:75:4678)
+    at async sendMessage (file:///app/dist/src/services/message.js:8:21)
+    at async handle (file:///app/dist/src/http/server.js:101:25) {
+  code: 'P2028',
+  meta: {},
+  clientVersion: '7.8.0'
+}
+HTTP request failed PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at #c (/app/node_modules/@prisma/client/runtime/client.js:57:14054)
+    at jt.transaction (/app/node_modules/@prisma/client/runtime/client.js:58:1816)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/client.js:75:4678)
+    at async sendMessage (file:///app/dist/src/services/message.js:8:21)
+    at async handle (file:///app/dist/src/http/server.js:101:25) {
+  code: 'P2028',
+  meta: {},
+  clientVersion: '7.8.0'
+}
+
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "psql", "-U", "messenger", "-d", "messenger", "-c", "SELECT state, wait_event_type, wait_event, count(*) FROM pg_stat_activity WHERE datname=current_database() GROUP BY 1,2,3 ORDER BY 4 DESC;"]
+        state        | wait_event_type |  wait_event  | count
+---------------------+-----------------+--------------+-------
+ active              | Client          | ClientRead   |     5
+ idle in transaction | Client          | ClientRead   |     5
+ active              |                 |              |     3
+ active              | IO              | DataFileRead |     1
+ idle                | Client          | ClientRead   |     1
+(5 rows)
+
+
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "df", "-Pk", "/var/lib/postgresql/data"]
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/vda1       1055761844 39049584 963008836       4% /var/lib/postgresql/data
+
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "psql", "-U", "messenger", "-d", "messenger", "-c", "EXPLAIN (COSTS ON) SELECT e.id FROM \"OutboxEvent\" e WHERE e.status='PENDING' AND e.type='message.sent' AND e.\"chatSequence\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"OutboxEvent\" legacy WHERE legacy.status='PENDING' AND legacy.type=e.type AND legacy.\"chatSequence\" IS NULL) AND NOT EXISTS (SELECT 1 FROM \"OutboxEvent\" earlier WHERE earlier.\"chatId\"=e.\"chatId\" AND earlier.status='PENDING' AND earlier.\"chatSequence\"<e.\"chatSequence\") ORDER BY e.\"createdAt\", e.id LIMIT 25 FOR UPDATE SKIP LOCKED"]
+                                                                            QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35198.97..35198.99 rows=1 width=63)
+   ->  LockRows  (cost=35198.97..35198.99 rows=1 width=63)
+         ->  Sort  (cost=35198.97..35198.98 rows=1 width=63)
+               Sort Key: e."createdAt", e.id
+               ->  Nested Loop Anti Join  (cost=0.84..35198.96 rows=1 width=63)
+                     ->  Nested Loop Anti Join  (cost=0.42..35198.50 rows=1 width=102)
+                           ->  Seq Scan on "OutboxEvent" e  (cost=0.00..18317.04 rows=100934 width=109)
+                                 Filter: (("chatSequence" IS NOT NULL) AND (status = 'PENDING'::"OutboxStatus") AND (type = 'message.sent'::text))
+                           ->  Materialize  (cost=0.42..15619.79 rows=1 width=19)
+                                 ->  Index Scan using "OutboxEvent_chatId_status_chatSequence_idx" on "OutboxEvent" legacy  (cost=0.42..15619.79 rows=1 width=19)
+                                       Index Cond: ((status = 'PENDING'::"OutboxStatus") AND ("chatSequence" IS NULL))
+                                       Filter: (type = 'message.sent'::text)
+                     ->  Index Scan using "OutboxEvent_chatId_status_chatSequence_idx" on "OutboxEvent" earlier  (cost=0.42..39.01 rows=1682 width=51)
+                           Index Cond: (("chatId" = e."chatId") AND (status = 'PENDING'::"OutboxStatus") AND ("chatSequence" < e."chatSequence"))
+(14 rows)
+
+
+EXIT 0
+2026-11-29T15:44:43.971185+00:00
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "psql", "-U", "messenger", "-d", "messenger", "-c", "SET statement_timeout='10s'; EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) SELECT e.id FROM \"OutboxEvent\" e WHERE e.status='PENDING' AND e.type='message.sent' AND e.\"chatSequence\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"OutboxEvent\" legacy WHERE legacy.status='PENDING' AND legacy.type=e.type AND legacy.\"chatSequence\" IS NULL) AND NOT EXISTS (SELECT 1 FROM \"OutboxEvent\" earlier WHERE earlier.\"chatId\"=e.\"chatId\" AND earlier.status='PENDING' AND earlier.\"chatSequence\"<e.\"chatSequence\") ORDER BY e.\"createdAt\", e.id LIMIT 25 FOR UPDATE SKIP LOCKED"]
+SET
+                                                                                     QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=51954.98..51955.00 rows=1 width=63) (actual rows=0 loops=1)
+   Buffers: shared hit=1370134 read=13552 dirtied=2
+   ->  LockRows  (cost=51954.98..51955.00 rows=1 width=63) (actual rows=0 loops=1)
+         Buffers: shared hit=1370134 read=13552 dirtied=2
+         ->  Sort  (cost=51954.98..51954.99 rows=1 width=63) (actual rows=20 loops=1)
+               Sort Key: e."createdAt", e.id
+               Sort Method: quicksort  Memory: 26kB
+               Buffers: shared hit=1370074 read=13552 dirtied=2
+               ->  Nested Loop Anti Join  (cost=0.84..51954.97 rows=1 width=63) (actual rows=20 loops=1)
+                     Buffers: shared hit=1370068 read=13552 dirtied=2
+                     ->  Nested Loop Anti Join  (cost=0.42..51954.51 rows=1 width=102) (actual rows=202352 loops=1)
+                           Buffers: shared hit=14244 read=13543
+                           ->  Seq Scan on "OutboxEvent" e  (cost=0.00..27323.60 rows=198655 width=109) (actual rows=202352 loops=1)
+                                 Filter: (("chatSequence" IS NOT NULL) AND (status = 'PENDING'::"OutboxStatus") AND (type = 'message.sent'::text))
+                                 Rows Removed by Filter: 94336
+                                 Buffers: shared hit=14223 read=8646
+                           ->  Materialize  (cost=0.42..22147.73 rows=1 width=19) (actual rows=0 loops=202352)
+                                 Buffers: shared hit=21 read=4897
+                                 ->  Index Scan using "OutboxEvent_chatId_chatSequence_key" on "OutboxEvent" legacy  (cost=0.42..22147.73 rows=1 width=19) (actual rows=0 loops=1)
+                                       Index Cond: ("chatSequence" IS NULL)
+                                       Filter: ((status = 'PENDING'::"OutboxStatus") AND (type = 'message.sent'::text))
+                                       Buffers: shared hit=21 read=4897
+                     ->  Index Scan using "OutboxEvent_chatId_status_chatSequence_idx" on "OutboxEvent" earlier  (cost=0.42..75.48 rows=3311 width=51) (actual rows=1 loops=202352)
+                           Index Cond: (("chatId" = e."chatId") AND (status = 'PENDING'::"OutboxStatus") AND ("chatSequence" < e."chatSequence"))
+                           Buffers: shared hit=1355806 read=9 dirtied=1
+ Planning:
+   Buffers: shared hit=275 read=37
+ Planning Time: 2.120 ms
+ Execution Time: 2186.855 ms
+(29 rows)
+
+
+EXIT 0
+2026-11-29T16:01:01.028364+00:00
+After recovery migrations. Empty pending queue eligibility/latency only; not benchmark for arbitrary backlog.
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "psql", "-U", "messenger", "-d", "messenger", "-c", "SELECT indexrelid::regclass, indisvalid, indisready, pg_relation_size(indexrelid) bytes, pg_get_indexdef(indexrelid) FROM pg_index WHERE indexrelid IN ('\"OutboxEvent_pending_legacy_type_idx\"'::regclass,'\"OutboxEvent_pending_chat_sequence_idx\"'::regclass); EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) SELECT id, \"chatId\" FROM \"OutboxEvent\" WHERE status='PENDING' AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL ORDER BY \"chatId\", \"chatSequence\" LIMIT 1;"]
+               indexrelid                | indisvalid | indisready |  bytes   |                                                                                          pg_get_indexdef
+-----------------------------------------+------------+------------+----------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ "OutboxEvent_pending_chat_sequence_idx" | t          | t          | 11395072 | CREATE INDEX "OutboxEvent_pending_chat_sequence_idx" ON public."OutboxEvent" USING btree ("chatId", "chatSequence") WHERE ((status = 'PENDING'::"OutboxStatus") AND ("chatSequence" IS NOT NULL))
+ "OutboxEvent_pending_legacy_type_idx"   | t          | t          |     8192 | CREATE INDEX "OutboxEvent_pending_legacy_type_idx" ON public."OutboxEvent" USING btree (type) WHERE ((status = 'PENDING'::"OutboxStatus") AND ("chatSequence" IS NULL))
+(2 rows)
+
+                                                                   QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=6.20..6.21 rows=1 width=82) (actual rows=0 loops=1)
+   Buffers: shared hit=9
+   ->  Sort  (cost=6.20..6.21 rows=1 width=82) (actual rows=0 loops=1)
+         Sort Key: "chatId", "chatSequence"
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=9
+         ->  Index Scan using "OutboxEvent_status_createdAt_id_idx" on "OutboxEvent"  (cost=0.42..6.19 rows=1 width=82) (actual rows=0 loops=1)
+               Index Cond: (status = 'PENDING'::"OutboxStatus")
+               Filter: (("chatId" IS NOT NULL) AND ("chatSequence" IS NOT NULL))
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=195 read=1
+ Planning Time: 0.978 ms
+ Execution Time: 0.072 ms
+(14 rows)
+
+EXIT 0

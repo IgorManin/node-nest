@@ -1,0 +1,138 @@
+{
+  "original_peak_passed": false,
+  "nominal_feed_seconds": 900,
+  "http": {
+    "at": "2026-11-29T15:43:04.384693+00:00",
+    "elapsed_seconds": 937.356,
+    "target": 500,
+    "seconds": 900,
+    "planned": 450000,
+    "dispatched": 446192,
+    "skipped": 3808,
+    "accepted": 296285,
+    "acceptedWithinWindow": 294843,
+    "actual201Rps": 328.40543566863823,
+    "window201Rps": 327.60333333333335,
+    "elapsedMs": 902192.740497,
+    "statuses": {
+      "201": 296285,
+      "500": 149841
+    },
+    "dispatchedWithinWindow": 445971,
+    "lastDispatchAtMs": 900369.860496,
+    "maxInflightObserved": 2048,
+    "skipReasons": {
+      "inflightLimit": 3808
+    },
+    "dispatchLatenessP95Ms": 242.84131699998397,
+    "dispatchLatenessP99Ms": 776.0070830000332,
+    "dispatchLatenessMaxMs": 1797.883800999989,
+    "generatorCpuSeconds": 366.822641,
+    "generatorCpuFractionOfOneCore": 0.40659010490144787,
+    "eventLoopUtilization": 0.5427168626404384,
+    "eventLoopDelayP99Ms": 74.252287,
+    "eventLoopDelayMaxMs": 2642.411519,
+    "p50Ms": 3933.9264599999988,
+    "p95Ms": 4363.210835000034,
+    "p99Ms": 5389.039210999967,
+    "maxMs": 9875.622463
+  },
+  "feed_metrics": {
+    "feed_marker": "2026-11-29T15:27:59.636637+00:00",
+    "http_complete": "2026-11-29T15:43:04.384693+00:00",
+    "max_pending_outbox_observed": 203212,
+    "max_pending_jobs_observed": 88178,
+    "max_lag_observed": {
+      "messenger-analytics": 1367,
+      "messenger-notifications": 44953
+    },
+    "unknown_lag_samples": 5,
+    "max_memory_bytes_observed": 2465028107,
+    "max_volume_bytes_observed": 2108280832,
+    "min_host_free_bytes_observed": 63322128384
+  },
+  "recovery": {
+    "verified_at": "2026-11-29T16:09:59.229632+00:00",
+    "seconds_since_http_result": 1614.844927,
+    "observer_elapsed_seconds": 817.4023688329617,
+    "interventions": [
+      "Publisher candidate lookup changed AFTER feed",
+      "two partial pending indexes applied AFTER feed",
+      "observer error and retained-volume restart",
+      "3 Analytics + 3 Notifications; common cpuset0-3; memory caps7GiB"
+    ],
+    "observed_max_memory_bytes": 2577194280,
+    "observed_max_volume_bytes": 2960146432,
+    "observed_max_pending_jobs": 250077,
+    "observed_max_lag": {
+      "messenger-analytics": 114043,
+      "messenger-notifications": 144576
+    }
+  },
+  "reconciliation": {
+    "messages": {
+      "count": 296688,
+      "unique": 296688,
+      "duplicates": 0,
+      "extra": 403,
+      "missing": 0,
+      "examples": [
+        "0050a14f-9f85-4e3e-952d-15405cc94ced",
+        "00a82b02-401f-4ec2-8820-6e5dac3abfd6",
+        "01f8d3d3-eb07-4799-87ea-0c07692fbd96",
+        "030ceded-7084-4320-b257-224178a732f1",
+        "0414e648-7bc4-4ef4-a614-8ec68bc5f96f",
+        "04939afa-0a9c-499a-9254-8a829b3d8dde",
+        "0496a3ca-bfe1-4786-88f9-edab73483f80",
+        "04b43a1c-44df-4b9a-b479-4f8142ab34e2",
+        "0507dfdb-0edd-4d7c-ae3d-71f9f9889543",
+        "0548bcf9-b06d-46ef-9744-9832ef50be6d"
+      ]
+    },
+    "outbox": {
+      "count": 296688,
+      "unique": 296688,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "events": {
+      "count": 296688,
+      "unique": 296688,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "notifications": {
+      "count": 593376,
+      "unique": 593376,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "pendingOutbox": 0,
+    "jobs": [
+      {
+        "_id": "sent",
+        "count": 593376
+      }
+    ],
+    "acceptedMessagesPresent": true,
+    "unconfirmedCommittedMessages": 403,
+    "ok": true
+  },
+  "unconfirmed_http_outcomes": {
+    "TimeoutError": 66,
+    "500": 337
+  },
+  "primary_container_state_unchanged": true,
+  "limits": "No proof of 500 accepted/s; skipped generator slots mean service ceiling indeterminate. Recovery is NOT untouched one-replica catch-up or peak acceptance of final Publisher. No proof of complete real14d history or target VPS storage/restore. Final stream checks all accepted IDs first, then all committed Message IDs including unconfirmed HTTP outcomes.",
+  "replay_evidence": "replay-14d-20261129T161719Z.txt",
+  "checks": "checks-20261129.txt",
+  "history_audit_before": "history-audit-local-20261129.json",
+  "history_audit_after": "history-audit-local-after-20261129.json",
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

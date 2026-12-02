@@ -1,0 +1,81 @@
+ISOLATED ["task10-publisher-check-hbrjw80k_postgres_data"]
+$ docker compose -p task10-publisher-check-hbrjw80k up -d --wait
+ Network task10-publisher-check-hbrjw80k_default  Creating
+ Network task10-publisher-check-hbrjw80k_default  Created
+ Volume "task10-publisher-check-hbrjw80k_postgres_data"  Creating
+ Volume "task10-publisher-check-hbrjw80k_postgres_data"  Created
+ Container task10-publisher-check-hbrjw80k-postgres-1  Creating
+ Container task10-publisher-check-hbrjw80k-postgres-1  Created
+ Container task10-publisher-check-hbrjw80k-postgres-1  Starting
+ Container task10-publisher-check-hbrjw80k-postgres-1  Started
+ Container task10-publisher-check-hbrjw80k-postgres-1  Waiting
+ Container task10-publisher-check-hbrjw80k-postgres-1  Healthy
+EXIT 0
+$ /Users/igormanin/WebstormProjects/node-nest/node_modules/.bin/prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "task10_replay_boundary", schema "public" at "127.0.0.1:25432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20260710131859_init_messenger_schema`
+Applying migration `20260719115222_add_reactions_and_attachments`
+Applying migration `20260723091142_add_message_indexes`
+Applying migration `20260826122820_add_chat_member_last_read_at`
+Applying migration `20260826140000_add_message_is_read`
+Applying migration `20260826141000_task6_advanced_indexes`
+Applying migration `20260828091800_task7_transaction_fields`
+Applying migration `20261108000000_add_outbox_event`
+Applying migration `20261108010000_chat_event_order`
+Applying migration `20261124000000_outbox_replay_range`
+Applying migration `20261124010000_outbox_source_created_at`
+Applying migration `20261129155000_outbox_pending_legacy_index`
+Applying migration `20261129155800_outbox_pending_heads_index`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260710131859_init_messenger_schema/
+    └─ migration.sql
+  └─ 20260719115222_add_reactions_and_attachments/
+    └─ migration.sql
+  └─ 20260723091142_add_message_indexes/
+    └─ migration.sql
+  └─ 20260826122820_add_chat_member_last_read_at/
+    └─ migration.sql
+  └─ 20260826140000_add_message_is_read/
+    └─ migration.sql
+  └─ 20260826141000_task6_advanced_indexes/
+    └─ migration.sql
+  └─ 20260828091800_task7_transaction_fields/
+    └─ migration.sql
+  └─ 20261108000000_add_outbox_event/
+    └─ migration.sql
+  └─ 20261108010000_chat_event_order/
+    └─ migration.sql
+  └─ 20261124000000_outbox_replay_range/
+    └─ migration.sql
+  └─ 20261124010000_outbox_source_created_at/
+    └─ migration.sql
+  └─ 20261129155000_outbox_pending_legacy_index/
+    └─ migration.sql
+  └─ 20261129155800_outbox_pending_heads_index/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+EXIT 0
+$ node --import tsx scripts/task-10/task10-publisher-heads.ts
+PASS: 40 candidate chats split 25+15 between concurrent Publishers without overlap; schema rejects NULL-chat sequenced row; earlier other-type row still blocks successor.
+PASS: 20 chats x 3 sequences; ACK error rolls back all 60; concurrent Publisher cannot skip locked heads; each chat publishes 1,2,3; empty batch; legacy barrier and unordered path preserved.
+EXIT 0
+$ docker compose -p task10-publisher-check-hbrjw80k down -v --remove-orphans
+ Container task10-publisher-check-hbrjw80k-postgres-1  Stopping
+ Container task10-publisher-check-hbrjw80k-postgres-1  Stopped
+ Container task10-publisher-check-hbrjw80k-postgres-1  Removing
+ Container task10-publisher-check-hbrjw80k-postgres-1  Removed
+ Volume task10-publisher-check-hbrjw80k_postgres_data  Removing
+ Network task10-publisher-check-hbrjw80k_default  Removing
+ Volume task10-publisher-check-hbrjw80k_postgres_data  Removed
+ Network task10-publisher-check-hbrjw80k_default  Removed
+EXIT 0

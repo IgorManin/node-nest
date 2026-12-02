@@ -1,0 +1,28 @@
+2026-11-30T07:55:25.100104+00:00
+Diagnostic900s completed07:49:56Z BEFORE pool cleanup/admission fix. This run is NOT final corrected-version acceptance. Recovery only:3 Analytics and3 Notifications at256MiB each, still cpuset0-3, aggregate caps7040MiB including DB probe; generator finished. No code change in its running image. Final corrected run will be fresh and fixed1 replica throughout.
+$ ["docker", "compose", "-f", "docker-compose.yml", "-f", "load-limits.json", "up", "-d", "--no-build", "--no-deps", "--scale", "analytics=3", "--scale", "notifications=3", "analytics", "notifications"]
+ Container task10-15min-f551563b71-notifications-3  Creating
+ Container task10-15min-f551563b71-notifications-1  Recreate
+ Container task10-15min-f551563b71-notifications-2  Creating
+ Container task10-15min-f551563b71-analytics-1  Recreate
+ Container task10-15min-f551563b71-analytics-3  Creating
+ Container task10-15min-f551563b71-analytics-2  Creating
+ Container task10-15min-f551563b71-analytics-3  Created
+ Container task10-15min-f551563b71-notifications-3  Created
+ Container task10-15min-f551563b71-notifications-2  Created
+ Container task10-15min-f551563b71-analytics-2  Created
+ Container task10-15min-f551563b71-notifications-1  Recreated
+ Container task10-15min-f551563b71-analytics-1  Recreated
+ Container task10-15min-f551563b71-analytics-2  Starting
+ Container task10-15min-f551563b71-notifications-2  Starting
+ Container task10-15min-f551563b71-analytics-2  Started
+ Container task10-15min-f551563b71-analytics-1  Starting
+ Container task10-15min-f551563b71-notifications-2  Started
+ Container task10-15min-f551563b71-notifications-1  Starting
+ Container task10-15min-f551563b71-analytics-1  Started
+ Container task10-15min-f551563b71-analytics-3  Starting
+ Container task10-15min-f551563b71-notifications-1  Started
+ Container task10-15min-f551563b71-notifications-3  Starting
+ Container task10-15min-f551563b71-analytics-3  Started
+ Container task10-15min-f551563b71-notifications-3  Started
+EXIT 0

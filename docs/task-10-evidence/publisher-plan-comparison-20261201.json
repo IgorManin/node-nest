@@ -1,0 +1,82 @@
+{
+  "sameSelectedIds": [
+    "0919808a-d36a-4fb1-8bbd-2fb404db6859",
+    "0ba59536-5890-4a3a-b06e-259f6937cf21",
+    "184445d8-6184-4024-870a-ebb51438cd0e",
+    "35516636-669e-49e0-b217-7bd2ec385973",
+    "37215fdf-2788-4c23-9898-22ef57925394",
+    "3bb9047c-70dd-433d-a413-60c89c0ce451",
+    "5846b4c2-ce3e-4bd9-b01c-06616850f384",
+    "5c5ea66d-b396-4115-bdbd-295d8eecfa40",
+    "869d27fa-61c9-4c82-8d2f-d6536923bd4d",
+    "931e78fc-1208-4ceb-8480-097e65ff9218",
+    "a0a5379d-1888-42a7-8b15-2d936a53ff5f",
+    "a7fcbe29-12fe-4aa6-953b-00edbfbf2569",
+    "acc869da-9463-4dfb-ace6-2236653adb26",
+    "b8d0d026-0b34-4516-9142-ee576a7adec8",
+    "d546fc3d-e11d-4f65-bf9e-671e27984e1e",
+    "d5566a6a-ff4f-4967-a540-086f32619139",
+    "e22dc853-df17-4c9e-abe0-ff94ae06d4a5",
+    "eb53e3ab-a62b-429d-b9ec-6a0aa7bbdda0",
+    "fb72764d-e5f6-4ed5-9da5-01cb0c3fee29",
+    "ff164722-022b-4985-bb14-f99116ffbe81"
+  ],
+  "results": [
+    {
+      "name": "candidate",
+      "executionMs": 481.516,
+      "hits": 849978,
+      "reads": 0,
+      "selected": 20
+    },
+    {
+      "name": "current-warm",
+      "executionMs": 3996.726,
+      "hits": 17025773,
+      "reads": 0,
+      "selected": 20
+    },
+    {
+      "name": "candidate-warm",
+      "executionMs": 502.529,
+      "hits": 849969,
+      "reads": 0,
+      "selected": 20
+    },
+    {
+      "test": "locked-head",
+      "variant": "current",
+      "lockedChat": "c9c0dd3c-1ade-4d73-aeeb-d061b440db49",
+      "otherChatHeads": 19,
+      "noSuccessorFromLockedChat": true
+    },
+    {
+      "test": "locked-head",
+      "variant": "candidate",
+      "lockedChat": "c9c0dd3c-1ade-4d73-aeeb-d061b440db49",
+      "otherChatHeads": 19,
+      "noSuccessorFromLockedChat": true
+    },
+    {
+      "test": "legacy",
+      "variant": "current",
+      "sameTypeLegacyBlocksOrdered": true,
+      "unorderedSelectsLegacyOnly": true,
+      "otherTypeLegacyDoesNotBlock": true,
+      "earlierOtherTypeBlocksChat": true
+    },
+    {
+      "test": "legacy",
+      "variant": "candidate",
+      "sameTypeLegacyBlocksOrdered": true,
+      "unorderedSelectsLegacyOnly": true,
+      "otherTypeLegacyDoesNotBlock": true,
+      "earlierOtherTypeBlocksChat": true
+    }
+  ],
+  "limitations": [
+    "Synthetic pending distribution across20chats;178050 published prefix plus20951 pending. Not an MVCC snapshot of minute8.",
+    "Slow case uses statistics sampled with all rows PUBLISHED then restores pending without ANALYZE. Historical statistics/plan unavailable.",
+    "No index or application changes; same data and statistics for current/candidate comparison."
+  ]
+}

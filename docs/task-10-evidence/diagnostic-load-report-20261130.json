@@ -1,0 +1,1144 @@
+{
+  "evidence": "load-15min-20261130T073411Z.txt",
+  "http": {
+    "at": "2026-11-30T07:49:56.412984+00:00",
+    "elapsed_seconds": 944.519,
+    "target": 500,
+    "seconds": 900,
+    "wallBegan": "2026-11-30T07:34:43.180Z",
+    "interrupted": false,
+    "planned": 450000,
+    "dispatched": 445478,
+    "skipped": 4522,
+    "intervals": [
+      {
+        "fromMs": 0,
+        "toMs": 60000,
+        "accepted": 21104,
+        "acceptedRps": 351.73333333333335,
+        "errors": 6587,
+        "dispatched": 29644,
+        "skipped": 354,
+        "statuses": {
+          "201": 21104,
+          "500": 6587
+        },
+        "p95SuccessMs": 4347.441669,
+        "p99SuccessMs": 5919.115211,
+        "p95AllMs": 4260.127252,
+        "p99AllMs": 5836.740544
+      },
+      {
+        "fromMs": 60000,
+        "toMs": 120000,
+        "accepted": 24149,
+        "acceptedRps": 402.48333333333335,
+        "errors": 6026,
+        "dispatched": 29962,
+        "skipped": 37,
+        "statuses": {
+          "201": 24149,
+          "500": 6026
+        },
+        "p95SuccessMs": 4084.10358499999,
+        "p99SuccessMs": 4392.957169000001,
+        "p95AllMs": 4060.3942519999982,
+        "p99AllMs": 4354.257918000003
+      },
+      {
+        "fromMs": 120000,
+        "toMs": 180000,
+        "accepted": 15927,
+        "acceptedRps": 265.45,
+        "errors": 13812,
+        "dispatched": 29945,
+        "skipped": 56,
+        "statuses": {
+          "201": 15927,
+          "500": 13812
+        },
+        "p95SuccessMs": 4696.924834999983,
+        "p99SuccessMs": 5445.363253000018,
+        "p95AllMs": 4536.185417999979,
+        "p99AllMs": 5008.639460000006
+      },
+      {
+        "fromMs": 180000,
+        "toMs": 240000,
+        "accepted": 14138,
+        "acceptedRps": 235.63333333333333,
+        "errors": 16396,
+        "dispatched": 29894,
+        "skipped": 97,
+        "statuses": {
+          "201": 14138,
+          "500": 16396
+        },
+        "p95SuccessMs": 4697.289336000016,
+        "p99SuccessMs": 5017.427710000018,
+        "p95AllMs": 4497.738669000013,
+        "p99AllMs": 4883.895877999981
+      },
+      {
+        "fromMs": 240000,
+        "toMs": 300000,
+        "accepted": 21303,
+        "acceptedRps": 355.05,
+        "errors": 8412,
+        "dispatched": 29968,
+        "skipped": 0,
+        "statuses": {
+          "201": 21303,
+          "500": 8412
+        },
+        "p95SuccessMs": 4206.6698360000155,
+        "p99SuccessMs": 4592.7726269999985,
+        "p95AllMs": 4148.205625999952,
+        "p99AllMs": 4461.279584999982
+      },
+      {
+        "fromMs": 300000,
+        "toMs": 360000,
+        "accepted": 19536,
+        "acceptedRps": 325.6,
+        "errors": 10163,
+        "dispatched": 30034,
+        "skipped": 0,
+        "statuses": {
+          "201": 19536,
+          "500": 10163
+        },
+        "p95SuccessMs": 4241.353418999992,
+        "p99SuccessMs": 4422.429417999985,
+        "p95AllMs": 4189.3295849999995,
+        "p99AllMs": 4361.351544000034
+      },
+      {
+        "fromMs": 360000,
+        "toMs": 420000,
+        "accepted": 20018,
+        "acceptedRps": 333.6333333333333,
+        "errors": 9877,
+        "dispatched": 29996,
+        "skipped": 10,
+        "statuses": {
+          "201": 20018,
+          "500": 9877
+        },
+        "p95SuccessMs": 4177.535669000004,
+        "p99SuccessMs": 4258.815627000004,
+        "p95AllMs": 4150.036584999994,
+        "p99AllMs": 4248.194626999961
+      },
+      {
+        "fromMs": 420000,
+        "toMs": 480000,
+        "accepted": 17573,
+        "acceptedRps": 292.8833333333333,
+        "errors": 11781,
+        "dispatched": 29000,
+        "skipped": 943,
+        "statuses": {
+          "201": 17573,
+          "500": 11781
+        },
+        "p95SuccessMs": 5432.812211000011,
+        "p99SuccessMs": 7190.343004000024,
+        "p95AllMs": 4913.746709999978,
+        "p99AllMs": 7022.575045000005
+      },
+      {
+        "fromMs": 480000,
+        "toMs": 540000,
+        "accepted": 16213,
+        "acceptedRps": 270.21666666666664,
+        "errors": 13963,
+        "dispatched": 30051,
+        "skipped": 0,
+        "statuses": {
+          "201": 16213,
+          "500": 13963
+        },
+        "p95SuccessMs": 4566.1715439999825,
+        "p99SuccessMs": 4828.897585999977,
+        "p95AllMs": 4400.160752000054,
+        "p99AllMs": 4760.385084999958
+      },
+      {
+        "fromMs": 540000,
+        "toMs": 600000,
+        "accepted": 10030,
+        "acceptedRps": 167.16666666666666,
+        "errors": 18452,
+        "dispatched": 28512,
+        "skipped": 1403,
+        "statuses": {
+          "201": 10030,
+          "500": 18452
+        },
+        "p95SuccessMs": 7770.375837000087,
+        "p99SuccessMs": 8250.725754000014,
+        "p95AllMs": 5229.693918999983,
+        "p99AllMs": 8186.753711999976
+      },
+      {
+        "fromMs": 600000,
+        "toMs": 660000,
+        "accepted": 14740,
+        "acceptedRps": 245.66666666666666,
+        "errors": 14442,
+        "dispatched": 29224,
+        "skipped": 769,
+        "statuses": {
+          "201": 14740,
+          "500": 14442
+        },
+        "p95SuccessMs": 5459.3955859999405,
+        "p99SuccessMs": 6463.2682120000245,
+        "p95AllMs": 4642.733501999988,
+        "p99AllMs": 6283.811461000005
+      },
+      {
+        "fromMs": 660000,
+        "toMs": 720000,
+        "accepted": 14920,
+        "acceptedRps": 248.66666666666666,
+        "errors": 15262,
+        "dispatched": 29979,
+        "skipped": 28,
+        "statuses": {
+          "201": 14920,
+          "500": 15262
+        },
+        "p95SuccessMs": 4917.720751999994,
+        "p99SuccessMs": 5631.457251999993,
+        "p95AllMs": 4575.8546680000145,
+        "p99AllMs": 5397.117877999903
+      },
+      {
+        "fromMs": 720000,
+        "toMs": 780000,
+        "accepted": 11813,
+        "acceptedRps": 196.88333333333333,
+        "errors": 17560,
+        "dispatched": 29707,
+        "skipped": 312,
+        "statuses": {
+          "201": 11813,
+          "500": 17560
+        },
+        "p95SuccessMs": 5297.346502,
+        "p99SuccessMs": 6737.466169000021,
+        "p95AllMs": 4675.090167999966,
+        "p99AllMs": 5970.512211000081
+      },
+      {
+        "fromMs": 780000,
+        "toMs": 840000,
+        "accepted": 16827,
+        "acceptedRps": 280.45,
+        "errors": 12961,
+        "dispatched": 29764,
+        "skipped": 222,
+        "statuses": {
+          "201": 16827,
+          "500": 12961
+        },
+        "p95SuccessMs": 4490.203543999931,
+        "p99SuccessMs": 4946.187418999965,
+        "p95AllMs": 4390.59537799994,
+        "p99AllMs": 4799.775503000012
+      },
+      {
+        "fromMs": 840000,
+        "toMs": 900000,
+        "accepted": 14286,
+        "acceptedRps": 238.1,
+        "errors": 15299,
+        "dispatched": 29738,
+        "skipped": 291,
+        "statuses": {
+          "201": 14286,
+          "500": 15299
+        },
+        "p95SuccessMs": 4964.873336000019,
+        "p99SuccessMs": 6249.710795000079,
+        "p95AllMs": 4639.337002000073,
+        "p99AllMs": 6014.532377999974
+      },
+      {
+        "fromMs": 900000,
+        "toMs": 900000,
+        "accepted": 1232,
+        "acceptedRps": null,
+        "errors": 676,
+        "dispatched": 60,
+        "skipped": 0,
+        "statuses": {
+          "201": 1232,
+          "500": 676
+        },
+        "p95SuccessMs": 4751.492586000008,
+        "p99SuccessMs": 4859.197210000013,
+        "p95AllMs": 4160.005044000107,
+        "p99AllMs": 4853.509128000005
+      }
+    ],
+    "accepted": 253809,
+    "acceptedWithinWindow": 252577,
+    "actual201Rps": 281.33346896904163,
+    "window201Rps": 280.6411111111111,
+    "elapsedMs": 902164.256994,
+    "statuses": {
+      "201": 253809,
+      "500": 191669
+    },
+    "dispatchedWithinWindow": 445418,
+    "lastDispatchAtMs": 900286.034951,
+    "maxInflightObserved": 2048,
+    "skipReasons": {
+      "inflightLimit": 4522
+    },
+    "dispatchLatenessP95Ms": 515.2831490000244,
+    "dispatchLatenessP99Ms": 1154.8485380000202,
+    "dispatchLatenessMaxMs": 2413.1416919999756,
+    "generatorCpuSeconds": 405.797391,
+    "generatorCpuFractionOfOneCore": 0.4498043320316322,
+    "eventLoopUtilization": 0.6134354494827264,
+    "eventLoopDelayP99Ms": 113.180671,
+    "eventLoopDelayMaxMs": 2457.862143,
+    "p50Ms": 3992.175000999996,
+    "p95Ms": 4689.688918000087,
+    "p99Ms": 6035.012543999939,
+    "maxMs": 9221.119213000056
+  },
+  "client_error_counts": {
+    "500": 191669
+  },
+  "trace_counts": {
+    "status_201": 253809,
+    "status_500": 191669,
+    "error_P2028@postgres.acquire-and-create": 191669,
+    "error_commit_False": 191669
+  },
+  "error_correlation": {
+    "matched_error_trace": 191669,
+    "500@postgres.acquire-and-create@commit=False": 191669
+  },
+  "discarded_start_cleanups": 0,
+  "success_phase_ms": {
+    "http.read": {
+      "n": 253809,
+      "mean": 0.07731703284357147,
+      "p95": 0.1302080000168644,
+      "p99": 0.693541999997251,
+      "max": 57.48908400000073
+    },
+    "postgres.acquire-and-create": {
+      "n": 253809,
+      "mean": 1851.8499741548883,
+      "p95": 2003.7865420000162,
+      "p99": 2012.559876000043,
+      "max": 2587.1943759999704
+    },
+    "postgres.chat": {
+      "n": 253809,
+      "mean": 4.091574231280292,
+      "p95": 11.007874999995693,
+      "p99": 22.338292000000365,
+      "max": 782.858082999941
+    },
+    "postgres.unread": {
+      "n": 253809,
+      "mean": 3.87365348019952,
+      "p95": 10.40549999999348,
+      "p99": 22.204541999992216,
+      "max": 599.3911670000525
+    },
+    "postgres.outbox": {
+      "n": 253809,
+      "mean": 4.289543834560712,
+      "p95": 11.17070799996145,
+      "p99": 23.806458999984898,
+      "max": 767.8064579999773
+    },
+    "postgres.commit-result": {
+      "n": 253809,
+      "mean": 5.573424689963707,
+      "p95": 14.028624999977183,
+      "p99": 31.68737499997951,
+      "max": 807.7318339999765
+    },
+    "postgres.members-after-commit": {
+      "n": 253809,
+      "mean": 1986.9986602273875,
+      "p95": 2305.0462509999925,
+      "p99": 2970.7473770000506,
+      "max": 4818.861960999959
+    },
+    "redis.unread": {
+      "n": 253809,
+      "mean": 3.588586744016118,
+      "p95": 11.036542000016198,
+      "p99": 27.831542000058107,
+      "max": 1385.5481250000303
+    },
+    "redis.recent": {
+      "n": 253809,
+      "mean": 4.692609885658159,
+      "p95": 13.51762499997858,
+      "p99": 34.924500000081025,
+      "max": 1393.7447510000202
+    },
+    "redis.invalidate": {
+      "n": 253809,
+      "mean": 4.652851584230665,
+      "p95": 13.39995800005272,
+      "p99": 34.69429200000013,
+      "max": 1389.8952509999508
+    },
+    "redis.publish": {
+      "n": 253809,
+      "mean": 4.249649169923058,
+      "p95": 12.932000000029802,
+      "p99": 30.069790999987163,
+      "max": 1406.339666999993
+    },
+    "http.respond": {
+      "n": 253809,
+      "mean": 0.6112693230972702,
+      "p95": 2.123416000016732,
+      "p99": 5.504833000013605,
+      "max": 50.62316700001247
+    }
+  },
+  "feed_pool_max": {
+    "total": 10,
+    "idle": 0,
+    "waiting": 2203,
+    "pendingHttp": 2049
+  },
+  "feed_admission_max": {
+    "active": 0,
+    "queued": 0
+  },
+  "services_feed": {
+    "publisher": {
+      "counts": {
+        "batches": 14740,
+        "messages": 245569
+      },
+      "totals": {},
+      "timings": {
+        "selectMs": {
+          "n": 14376,
+          "mean": 23.312187850931846,
+          "p95": 43.04591700001038,
+          "p99": 521.0049590000417,
+          "max": 3927.2579609999666
+        },
+        "kafkaAckMs": {
+          "n": 14376,
+          "mean": 3.629674398719945,
+          "p95": 9.44695800007321,
+          "p99": 21.761708999983966,
+          "max": 574.3286260000896
+        },
+        "markMs": {
+          "n": 14376,
+          "mean": 4.2830340082076415,
+          "p95": 11.544624999980442,
+          "p99": 22.588749999995343,
+          "max": 534.7045010000002
+        },
+        "totalMs": {
+          "n": 14376,
+          "mean": 36.68959558792453,
+          "p95": 74.48491699999431,
+          "p99": 543.344207999995,
+          "max": 4012.045668000006
+        }
+      }
+    },
+    "analytics": {
+      "counts": {
+        "consumer-metrics_windows": 180,
+        "consumer-metrics_max_window_handleMaxMs": 292.36287599999923,
+        "consumer-metrics_max_window_commitMaxMs": 608.0774580000143,
+        "consumer-metrics_max_window_effectLagP95Ms": 84595,
+        "consumer-metrics_max_window_effectLagP99Ms": 84730,
+        "consumer-metrics_max_window_effectLagMaxMs": 85652
+      },
+      "totals": {
+        "consumer-metrics_received": 242014,
+        "consumer-metrics_handled": 242014,
+        "consumer-metrics_commits": 242013,
+        "consumer-metrics_retries": 0,
+        "consumer-metrics_handleMs": 347075.41910999705,
+        "consumer-metrics_commitMs": 331689.7253340205
+      },
+      "timings": {}
+    },
+    "notifications": {
+      "counts": {
+        "job-metrics_windows": 180,
+        "consumer-metrics_windows": 180,
+        "consumer-metrics_max_window_handleMaxMs": 551.5464579999971,
+        "consumer-metrics_max_window_commitMaxMs": 521.9726670000236,
+        "consumer-metrics_max_window_effectLagP95Ms": 612899,
+        "consumer-metrics_max_window_effectLagP99Ms": 613020,
+        "consumer-metrics_max_window_effectLagMaxMs": 613040
+      },
+      "totals": {
+        "job-metrics_selects": 113187,
+        "job-metrics_selectionMs": 289650.87329599983,
+        "job-metrics_claimMs": 250024.92183299648,
+        "job-metrics_noticeMs": 176259.33199298312,
+        "job-metrics_completeMs": 176161.5565360011,
+        "job-metrics_collisions": 0,
+        "consumer-metrics_received": 118273,
+        "consumer-metrics_handled": 118272,
+        "consumer-metrics_commits": 118272,
+        "consumer-metrics_retries": 0,
+        "consumer-metrics_handleMs": 672571.87327799,
+        "consumer-metrics_commitMs": 213194.807496998
+      },
+      "timings": {}
+    }
+  },
+  "feed_cpu_percent_one_core": {
+    "loadgen": {
+      "n": 99,
+      "mean": 42.905454545454546,
+      "p95": 68.54,
+      "p99": 75.85,
+      "max": 75.85
+    },
+    "flowprobe": {
+      "n": 99,
+      "mean": 4.015757575757576,
+      "p95": 7.09,
+      "p99": 12.79,
+      "max": 12.79
+    },
+    "publisher": {
+      "n": 99,
+      "mean": 8.916262626262627,
+      "p95": 24.12,
+      "p99": 25.09,
+      "max": 25.09
+    },
+    "analytics": {
+      "n": 99,
+      "mean": 18.395656565656566,
+      "p95": 27.68,
+      "p99": 28.79,
+      "max": 28.79
+    },
+    "notifications": {
+      "n": 99,
+      "mean": 35.13171717171717,
+      "p95": 43.71,
+      "p99": 47.4,
+      "max": 47.4
+    },
+    "api": {
+      "n": 99,
+      "mean": 80.71767676767676,
+      "p95": 100.35,
+      "p99": 104.19,
+      "max": 104.19
+    },
+    "postgres": {
+      "n": 99,
+      "mean": 71.34191919191919,
+      "p95": 123.21,
+      "p99": 149.8,
+      "max": 149.8
+    },
+    "redis": {
+      "n": 99,
+      "mean": 4.325858585858586,
+      "p95": 6.42,
+      "p99": 7.74,
+      "max": 7.74
+    },
+    "mongo": {
+      "n": 99,
+      "mean": 81.80818181818182,
+      "p95": 124.63,
+      "p99": 142.2,
+      "max": 142.2
+    },
+    "kafka": {
+      "n": 99,
+      "mean": 35.98747474747475,
+      "p95": 85.17,
+      "p99": 92.86,
+      "max": 92.86
+    }
+  },
+  "flow": {
+    "samples": 2141,
+    "peak_outbox_pending": 20208,
+    "peak_jobs_pending": 267283,
+    "peak_kafka_lag": {
+      "messenger-analytics": 18608,
+      "messenger-notifications": 130619
+    },
+    "feed_last": {
+      "at": "2026-11-30T07:49:42.929093+00:00",
+      "elapsed_seconds": 931.036,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "api",
+          "state": "idle in transaction",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 8,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "WITH RECURSIVE heads AS (\n            (SELECT id, \"chatId\" FROM \"OutboxEvent\"\n             WHERE status = $5 AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL\n             ORDER BY \"chatId\", \"chatSequence\" LIMIT $6",
+          "calls": "14747",
+          "total_exec_time": 307878.0616029987,
+          "mean_exec_time": 20.877335159896866,
+          "max_exec_time": 3922.189043,
+          "rows": "245569",
+          "shared_blks_hit": "462759366",
+          "shared_blks_read": "2872"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "253091",
+          "total_exec_time": 73111.6186020009,
+          "mean_exec_time": 0.28887482605861003,
+          "max_exec_time": 271.999083,
+          "rows": "253091",
+          "shared_blks_hit": "6778759",
+          "shared_blks_read": "6615"
+        },
+        {
+          "query": "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"Message\".\"id\" FROM \"public\".\"Message\" WHERE $2=$3 OFFSET $1) AS \"sub\"",
+          "calls": "877",
+          "total_exec_time": 72387.87609600008,
+          "mean_exec_time": 82.54033762371722,
+          "max_exec_time": 1026.619209,
+          "rows": "877",
+          "shared_blks_hit": "15800062",
+          "shared_blks_read": "341"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "253087",
+          "total_exec_time": 69549.00631399847,
+          "mean_exec_time": 0.27480276076606097,
+          "max_exec_time": 88.097999,
+          "rows": "253087",
+          "shared_blks_hit": "5367056",
+          "shared_blks_read": "6598"
+        },
+        {
+          "query": "UPDATE \"public\".\"OutboxEvent\" SET \"status\" = CAST($1::text AS \"public\".\"OutboxStatus\"), \"publishedAt\" = $2 WHERE \"public\".\"OutboxEvent\".\"id\" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)",
+          "calls": "10797",
+          "total_exec_time": 25512.503700000056,
+          "mean_exec_time": 2.362925229230351,
+          "max_exec_time": 470.86279199999996,
+          "rows": "215940",
+          "shared_blks_hit": "5436447",
+          "shared_blks_read": "5866"
+        },
+        {
+          "query": "UPDATE \"public\".\"Chat\" SET \"lastMessageAt\" = $1, \"messageSequence\" = (\"public\".\"Chat\".\"messageSequence\" + $2) WHERE (\"public\".\"Chat\".\"id\" = $3 AND $4=$5) RETURNING \"public\".\"Chat\".\"id\", \"public\".\"Chat\".\"messageSequence\"",
+          "calls": "253090",
+          "total_exec_time": 20847.592231000363,
+          "mean_exec_time": 0.08237224793946693,
+          "max_exec_time": 195.038208,
+          "rows": "253090",
+          "shared_blks_hit": "1293647",
+          "shared_blks_read": "23"
+        },
+        {
+          "query": "UPDATE \"public\".\"ChatMember\" SET \"unreadCount\" = (\"public\".\"ChatMember\".\"unreadCount\" + $1) WHERE (\"public\".\"ChatMember\".\"chatId\" = $2 AND \"public\".\"ChatMember\".\"userId\" <> $3) RETURNING \"public\".\"ChatMember\".\"userId\", \"",
+          "calls": "253090",
+          "total_exec_time": 14394.834672999968,
+          "mean_exec_time": 0.056876347042555044,
+          "max_exec_time": 46.744375,
+          "rows": "506180",
+          "shared_blks_hit": "3651719",
+          "shared_blks_read": "217"
+        },
+        {
+          "query": "BEGIN",
+          "calls": "458963",
+          "total_exec_time": 11572.765603995993,
+          "mean_exec_time": 0.025215029542686025,
+          "max_exec_time": 47.680208,
+          "rows": "0",
+          "shared_blks_hit": "0",
+          "shared_blks_read": "0"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 5932329,
+          "ops": 2890,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 766958843,
+          "ops": 234512,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 400263948,
+          "ops": 819193,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T07:49:42.589Z",
+      "observedAt": "2026-11-30T07:49:42.923Z",
+      "pending": 7409,
+      "messages": 252979,
+      "events": 242516,
+      "notifications": 113240,
+      "jobCounts": [
+        {
+          "_id": "pending",
+          "count": 123647
+        },
+        {
+          "_id": "sent",
+          "count": 113239
+        }
+      ],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "98130",
+          "high": "98130",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "36907",
+          "high": "36907",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "110532",
+          "high": "110532",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "108210",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "97319",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "36886",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "41742",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "41204",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "35463",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "final": {
+      "at": "2026-11-30T08:12:47.476989+00:00",
+      "elapsed_seconds": 2315.584,
+      "kind": "flow-sample",
+      "pgActivity": [
+        {
+          "application_name": "api",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "messenger",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        },
+        {
+          "application_name": "publisher",
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "n": 1,
+          "blocked": 0
+        }
+      ],
+      "statements": [
+        {
+          "query": "WITH RECURSIVE heads AS (\n            (SELECT id, \"chatId\" FROM \"OutboxEvent\"\n             WHERE status = $5 AND \"chatId\" IS NOT NULL AND \"chatSequence\" IS NOT NULL\n             ORDER BY \"chatId\", \"chatSequence\" LIMIT $6",
+          "calls": "16419",
+          "total_exec_time": 397590.3184689985,
+          "mean_exec_time": 24.215257839636916,
+          "max_exec_time": 3922.189043,
+          "rows": "253809",
+          "shared_blks_hit": "703993272",
+          "shared_blks_read": "3152"
+        },
+        {
+          "query": "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"Message\".\"id\" FROM \"public\".\"Message\" WHERE $2=$3 OFFSET $1) AS \"sub\"",
+          "calls": "2641",
+          "total_exec_time": 161465.01403999992,
+          "mean_exec_time": 61.13783189700872,
+          "max_exec_time": 1026.619209,
+          "rows": "2641",
+          "shared_blks_hit": "34763801",
+          "shared_blks_read": "4210"
+        },
+        {
+          "query": "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"OutboxEvent\".\"id\" FROM \"public\".\"OutboxEvent\" WHERE $2=$3 OFFSET $1) AS \"sub\"",
+          "calls": "500",
+          "total_exec_time": 79196.76835999996,
+          "mean_exec_time": 158.39353671999987,
+          "max_exec_time": 1410.026958,
+          "rows": "500",
+          "shared_blks_hit": "12413856",
+          "shared_blks_read": "59170"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"Message\" (\"id\",\"chatId\",\"senderId\",\"text\",\"isRead\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"Message\".\"id\", \"public\".\"Message\".\"chatId\", \"public\".\"Message\".\"senderId\", \"public\".\"Me",
+          "calls": "253809",
+          "total_exec_time": 73402.47031900093,
+          "mean_exec_time": 0.2892035755981852,
+          "max_exec_time": 271.999083,
+          "rows": "253809",
+          "shared_blks_hit": "6797035",
+          "shared_blks_read": "6719"
+        },
+        {
+          "query": "INSERT INTO \"public\".\"OutboxEvent\" (\"id\",\"type\",\"aggregateId\",\"chatId\",\"chatSequence\",\"payload\",\"status\",\"createdAt\") VALUES ($1,$2,$3,$4,$5,$6,CAST($7::text AS \"public\".\"OutboxStatus\"),$8) RETURNING \"public\".\"OutboxEven",
+          "calls": "253809",
+          "total_exec_time": 69813.3866919984,
+          "mean_exec_time": 0.2750626915988007,
+          "max_exec_time": 88.097999,
+          "rows": "253809",
+          "shared_blks_hit": "5382035",
+          "shared_blks_read": "6678"
+        },
+        {
+          "query": "UPDATE \"public\".\"OutboxEvent\" SET \"status\" = CAST($1::text AS \"public\".\"OutboxStatus\"), \"publishedAt\" = $2 WHERE \"public\".\"OutboxEvent\".\"id\" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)",
+          "calls": "11199",
+          "total_exec_time": 26244.719897000035,
+          "mean_exec_time": 2.3434878022144887,
+          "max_exec_time": 470.86279199999996,
+          "rows": "223980",
+          "shared_blks_hit": "5646721",
+          "shared_blks_read": "7232"
+        },
+        {
+          "query": "UPDATE \"public\".\"Chat\" SET \"lastMessageAt\" = $1, \"messageSequence\" = (\"public\".\"Chat\".\"messageSequence\" + $2) WHERE (\"public\".\"Chat\".\"id\" = $3 AND $4=$5) RETURNING \"public\".\"Chat\".\"id\", \"public\".\"Chat\".\"messageSequence\"",
+          "calls": "253809",
+          "total_exec_time": 20888.237951000345,
+          "mean_exec_time": 0.0822990435760736,
+          "max_exec_time": 195.038208,
+          "rows": "253809",
+          "shared_blks_hit": "1298189",
+          "shared_blks_read": "29"
+        },
+        {
+          "query": "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"OutboxEvent\".\"id\" FROM \"public\".\"OutboxEvent\" WHERE \"public\".\"OutboxEvent\".\"status\" = CAST($1::text AS \"public\".\"OutboxStatus\") OFFSET $2) AS \"sub\"",
+          "calls": "2642",
+          "total_exec_time": 16457.716419000004,
+          "mean_exec_time": 6.229264352384544,
+          "max_exec_time": 225.9875,
+          "rows": "2642",
+          "shared_blks_hit": "2901343",
+          "shared_blks_read": "372"
+        }
+      ],
+      "mongoOps": {
+        "commands": {
+          "latency": 11297701,
+          "ops": 10321,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "reads": {
+          "latency": 2995328843,
+          "ops": 780233,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "writes": {
+          "latency": 841644539,
+          "ops": 2293700,
+          "queryableEncryptionLatencyMicros": 0
+        },
+        "transactions": {
+          "latency": 0,
+          "ops": 0,
+          "queryableEncryptionLatencyMicros": 0
+        }
+      },
+      "beganAt": "2026-11-30T08:12:46.634Z",
+      "observedAt": "2026-11-30T08:12:47.469Z",
+      "pending": 0,
+      "messages": 253809,
+      "events": 253809,
+      "notifications": 507618,
+      "jobCounts": [
+        {
+          "_id": "sent",
+          "count": 507618
+        }
+      ],
+      "high": [
+        {
+          "partition": 1,
+          "offset": "101418",
+          "high": "101418",
+          "low": "0"
+        },
+        {
+          "partition": 2,
+          "offset": "38158",
+          "high": "38158",
+          "low": "0"
+        },
+        {
+          "partition": 0,
+          "offset": "114233",
+          "high": "114233",
+          "low": "0"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "messenger-analytics",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "114233",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "101418",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "38158",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "messenger-notifications",
+          "offsets": [
+            {
+              "topic": "message.sent",
+              "partitions": [
+                {
+                  "partition": 0,
+                  "offset": "114233",
+                  "metadata": null
+                },
+                {
+                  "partition": 1,
+                  "offset": "101418",
+                  "metadata": null
+                },
+                {
+                  "partition": 2,
+                  "offset": "38158",
+                  "metadata": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resources": {
+    "samples": 251,
+    "peak_memory_bytes": 2375288876,
+    "peak_volume_bytes": 2797023232,
+    "min_host_free_bytes": 52083523584
+  },
+  "drain_seconds": 1365.602,
+  "caught_up": true,
+  "keys_ok": true,
+  "reconciliation": {
+    "messages": {
+      "count": 253809,
+      "unique": 253809,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "outbox": {
+      "count": 253809,
+      "unique": 253809,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "events": {
+      "count": 253809,
+      "unique": 253809,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "notifications": {
+      "count": 507618,
+      "unique": 507618,
+      "duplicates": 0,
+      "extra": 0,
+      "missing": 0,
+      "examples": []
+    },
+    "pendingOutbox": 0,
+    "jobs": [
+      {
+        "_id": "sent",
+        "count": 507618
+      }
+    ],
+    "acceptedMessagesPresent": true,
+    "unconfirmedCommittedMessages": 0,
+    "unconfirmed": [],
+    "ok": true
+  },
+  "summary": {
+    "at": "2026-11-30T08:13:01.741237+00:00",
+    "elapsed_seconds": 2329.848,
+    "kind": "summary",
+    "failures": [
+      "500/s for 900s requirement failed: inspect errors, skipped slots and accepted count"
+    ],
+    "publisher_check_only": false,
+    "stage_count": 1,
+    "peak_requirement_passed": false,
+    "peak_test_memory_bytes": 2375288876,
+    "peak_volume_allocated_bytes": 2797023232,
+    "peak_host_free_drop_bytes": 5507293184,
+    "primary_unchanged": true,
+    "retained_volumes_project": "task10-15min-f551563b71",
+    "service_limit_result": "INDETERMINATE FOR SERVICE LIMIT",
+    "evidence": "docs/task-10-evidence/load-15min-20261130T073411Z.txt",
+    "limitations": "900-second 500RPS only; common cpuset0-3 includes generator and telemetry, no per-role CPU quotas, max2048 inflight; not a 500RPS/15min proof. Flow sampled about 1s by separate probe; resources about 5-10s, no continuous peak guarantee; no strict byte cap between polls."
+  },
+  "limitations": [
+    "CPU/resource maxima sampled, not continuous. 100% CPU means one core. Ordinary project shares Docker VM.",
+    "Consumer and job counters are sums of reported windows inside feed; edge partial windows omitted. Effect-lag p95/p99 are maximum window percentiles, not global percentiles.",
+    "Success phase timings cover all successful requests including response tail. SQL execution differs from pool/client wall time.",
+    "A measured configured-profile rate is not an independent hardware ceiling. HTTP errors and skipped slots remain failures."
+  ],
+  "_review_scope": "Historical snapshot before failed-SQL-ROLLBACK fix. Local full raw sources/archives are not included in Git; current correctness and required reruns are described in README/D-22."
+}

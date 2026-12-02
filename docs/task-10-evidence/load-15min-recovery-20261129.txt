@@ -1,0 +1,704 @@
+2026-11-29T15:47:29.977935+00:00
+Recovery intervention AFTER full 900s feed. Original peak FAILED. Replace ONLY isolated Publisher JS; no change to source data, offsets or other runtime roles. Not a 15min test of revised Publisher.
+source sha256 03cabf2427f66d76dda9cdf9b35a2e3ee7880fc94ea0f6fbdfe056199fe17420
+import { Prisma } from "../../generated/prisma/client.js";
+import { messageSentTopic } from "./client.js";
+const batchSize = 25;
+export function publishOutboxBatch(db, producer, ordered = false, topic = messageSentTopic) {
+    return db.$transaction(async (tx) => {
+        // Server-side limits also release locks if the client stalls while waiting for Kafka.
+        await tx.$executeRaw `SET LOCAL idle_in_transaction_session_timeout = '15s'`;
+        await tx.$executeRaw `SET LOCAL statement_timeout = '5s'`;
+        // Reduce ordered candidates before correlated predecessor checks. Keep the
+        // locked head as the candidate: SKIP LOCKED must never select its successor.
+        const heads = ordered
+            ? Prisma.sql `JOIN (
+            SELECT DISTINCT ON ("chatId") id
+            FROM "OutboxEvent"
+            WHERE status = 'PENDING' AND "chatSequence" IS NOT NULL
+            ORDER BY "chatId", "chatSequence"
+          ) heads ON heads.id = e.id`
+            : Prisma.empty;
+        const events = await tx.$queryRaw `
+        SELECT e.*
+        FROM "OutboxEvent" e
+        ${heads}
+        WHERE e.status = 'PENDING' AND e.type = ${messageSentTopic}
+          AND (
+            (e."chatSequence" IS NULL AND NOT ${ordered}) OR (
+              e."chatSequence" IS NOT NULL AND
+              ${ordered}
+              AND NOT EXISTS (
+                SELECT 1 FROM "OutboxEvent" legacy
+                WHERE legacy.status = 'PENDING' AND legacy.type = e.type
+                  AND legacy."chatSequence" IS NULL
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM "OutboxEvent" earlier
+                WHERE earlier."chatId" = e."chatId" AND earlier.status = 'PENDING'
+                  AND earlier."chatSequence" < e."chatSequence"
+              )
+            )
+          )
+        ORDER BY e."createdAt", e.id
+        LIMIT ${batchSize}
+        FOR UPDATE OF e SKIP LOCKED
+      `;
+        if (events.length === 0)
+            return 0;
+        await producer.send({
+            topic,
+            acks: -1,
+            timeout: 4_000,
+            messages: events.map(({ id, type, aggregateId, chatId, payload, createdAt }) => ({
+                key: chatId ?? aggregateId,
+                value: JSON.stringify({ id, type, aggregateId, payload, createdAt }),
+            })),
+        });
+        const result = await tx.outboxEvent.updateMany({
+            where: { id: { in: events.map(({ id }) => id) } },
+            data: { status: "PUBLISHED", publishedAt: new Date() },
+        });
+        return result.count;
+    }, { maxWait: 5_000, timeout: 12_000 });
+}
+
+$ ["docker", "stop", "--time", "10", "task10-15min-88b6f090c5-publisher-1"]
+task10-15min-88b6f090c5-publisher-1
+EXIT 0
+$ ["docker", "cp", "<REPO>/dist/src/kafka/outbox-publisher.js", "task10-15min-88b6f090c5-publisher-1:/app/dist/src/kafka/outbox-publisher.js"]
+EXIT 0
+$ ["docker", "start", "task10-15min-88b6f090c5-publisher-1"]
+task10-15min-88b6f090c5-publisher-1
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-publisher-1", "sha256sum", "/app/dist/src/kafka/outbox-publisher.js"]
+03cabf2427f66d76dda9cdf9b35a2e3ee7880fc94ea0f6fbdfe056199fe17420  /app/dist/src/kafka/outbox-publisher.js
+EXIT 0
+2026-11-29T15:49:23.194151+00:00
+Second recovery revision: indexed next-chat lookup, replaces DISTINCT ON; tests in replay-14d-20261129T154841Z.txt passed. Still AFTER failed feed.
+source sha256 d08c02a7743a2489ab2c436a1c615f266571d3500014b719c3bbbd0ee6fbc23c
+import { Prisma } from "../../generated/prisma/client.js";
+import { messageSentTopic } from "./client.js";
+const batchSize = 25;
+export function publishOutboxBatch(db, producer, ordered = false, topic = messageSentTopic) {
+    return db.$transaction(async (tx) => {
+        // Server-side limits also release locks if the client stalls while waiting for Kafka.
+        await tx.$executeRaw `SET LOCAL idle_in_transaction_session_timeout = '15s'`;
+        await tx.$executeRaw `SET LOCAL statement_timeout = '5s'`;
+        // Reduce ordered candidates before correlated predecessor checks. Keep the
+        // locked head as the candidate: SKIP LOCKED must never select its successor.
+        const headScan = ordered
+            ? Prisma.sql `WITH RECURSIVE heads AS (
+            (SELECT id, "chatId" FROM "OutboxEvent"
+             WHERE status = 'PENDING' AND "chatId" IS NOT NULL AND "chatSequence" IS NOT NULL
+             ORDER BY "chatId", "chatSequence" LIMIT 1)
+            UNION ALL
+            SELECT next.* FROM heads previous CROSS JOIN LATERAL (
+              SELECT id, "chatId" FROM "OutboxEvent"
+              WHERE status = 'PENDING' AND "chatId" > previous."chatId" AND "chatSequence" IS NOT NULL
+              ORDER BY "chatId", "chatSequence" LIMIT 1
+            ) next
+          ), candidates AS (
+            SELECT id FROM heads
+            UNION ALL
+            (SELECT id FROM "OutboxEvent" WHERE status = 'PENDING'
+             AND "chatId" IS NULL AND "chatSequence" IS NOT NULL
+             ORDER BY "createdAt", id LIMIT ${batchSize})
+          )`
+            : Prisma.empty;
+        const heads = ordered ? Prisma.sql `JOIN candidates ON candidates.id = e.id` : Prisma.empty;
+        const events = await tx.$queryRaw `
+        ${headScan}
+        SELECT e.*
+        FROM "OutboxEvent" e
+        ${heads}
+        WHERE e.status = 'PENDING' AND e.type = ${messageSentTopic}
+          AND (
+            (e."chatSequence" IS NULL AND NOT ${ordered}) OR (
+              e."chatSequence" IS NOT NULL AND
+              ${ordered}
+              AND NOT EXISTS (
+                SELECT 1 FROM "OutboxEvent" legacy
+                WHERE legacy.status = 'PENDING' AND legacy.type = e.type
+                  AND legacy."chatSequence" IS NULL
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM "OutboxEvent" earlier
+                WHERE earlier."chatId" = e."chatId" AND earlier.status = 'PENDING'
+                  AND earlier."chatSequence" < e."chatSequence"
+              )
+            )
+          )
+        ORDER BY e."createdAt", e.id
+        LIMIT ${batchSize}
+        FOR UPDATE OF e SKIP LOCKED
+      `;
+        if (events.length === 0)
+            return 0;
+        await producer.send({
+            topic,
+            acks: -1,
+            timeout: 4_000,
+            messages: events.map(({ id, type, aggregateId, chatId, payload, createdAt }) => ({
+                key: chatId ?? aggregateId,
+                value: JSON.stringify({ id, type, aggregateId, payload, createdAt }),
+            })),
+        });
+        const result = await tx.outboxEvent.updateMany({
+            where: { id: { in: events.map(({ id }) => id) } },
+            data: { status: "PUBLISHED", publishedAt: new Date() },
+        });
+        return result.count;
+    }, { maxWait: 5_000, timeout: 12_000 });
+}
+
+$ ["docker", "stop", "--time", "10", "task10-15min-88b6f090c5-publisher-1"]
+task10-15min-88b6f090c5-publisher-1
+EXIT 0
+$ ["docker", "cp", "<REPO>/dist/src/kafka/outbox-publisher.js", "task10-15min-88b6f090c5-publisher-1:/app/dist/src/kafka/outbox-publisher.js"]
+EXIT 0
+$ ["docker", "start", "task10-15min-88b6f090c5-publisher-1"]
+task10-15min-88b6f090c5-publisher-1
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-publisher-1", "sha256sum", "/app/dist/src/kafka/outbox-publisher.js"]
+d08c02a7743a2489ab2c436a1c615f266571d3500014b719c3bbbd0ee6fbc23c  /app/dist/src/kafka/outbox-publisher.js
+EXIT 0
+2026-11-29T15:50:40.573545+00:00
+Apply pending-legacy partial index to ISOLATED PostgreSQL port15432. Source file:
+-- Ordered publication checks this global legacy barrier on every batch.
+-- Keep the lookup bounded by pending legacy rows rather than the retained archive.
+-- No transaction wrapper: PostgreSQL builds this index without blocking writes.
+CREATE INDEX CONCURRENTLY "OutboxEvent_pending_legacy_type_idx"
+ON "OutboxEvent" ("type")
+WHERE status = 'PENDING' AND "chatSequence" IS NULL;
+
+$ DATABASE_URL=postgresql://messenger:messenger@127.0.0.1:15432/messenger?schema=public ["npx", "prisma", "migrate", "deploy"]
+Datasource "db": PostgreSQL database "messenger", schema "public" at "127.0.0.1:15432"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261129155000_outbox_pending_legacy_index`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261129155000_outbox_pending_legacy_index/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+EXIT 0
+
+Observer handoff failed due concurrent Kafka metadata/admin calls; older controller performed cleanup, retained volumes. Recreate ONLY same isolated project on retained volumes with current source, four CPU pool and same memory caps. No new HTTP feed.
+$ ["docker", "compose", "--env-file", "/dev/null", "-p", "task10-15min-88b6f090c5", "-f", "<REPO>/docs/task-10-evidence/load-recovery-compose-20261129.json", "up", "-d", "--build", "--wait"]
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [migrate internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.14kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 1.8s
+
+#3 [migrate internal] load .dockerignore
+#3 transferring context: 414B done
+#3 DONE 0.0s
+
+#4 [migrate internal] load build context
+#4 transferring context: 141.84kB 0.0s done
+#4 DONE 0.0s
+
+#5 [migrate base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [migrate base 2/2] WORKDIR /app
+#6 CACHED
+
+#7 [migrate build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [migrate build-deps 2/3] COPY package.json package-lock.json ./
+#8 DONE 0.0s
+
+#9 [migrate build-deps 3/3] RUN npm ci
+#9 79.95
+#9 79.95 added 234 packages, and audited 235 packages in 1m
+#9 79.95
+#9 79.95 52 packages are looking for funding
+#9 79.95   run `npm fund` for details
+#9 80.26
+#9 80.26 20 vulnerabilities (13 moderate, 7 high)
+#9 80.26
+#9 80.26 To address all issues, run:
+#9 80.26   npm audit fix
+#9 80.26
+#9 80.26 Run `npm audit` for details.
+#9 80.27 npm notice
+#9 80.27 npm notice New major version of npm available! 10.9.4 -> 12.2.3
+#9 80.27 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 80.27 npm notice To update run: npm install -g npm@12.2.3
+#9 80.27 npm notice
+#9 DONE 80.5s
+
+#10 [migrate migrate 1/2] COPY prisma.config.ts ./
+#10 DONE 0.1s
+
+#11 [migrate migrate 2/2] COPY prisma ./prisma
+#11 DONE 0.0s
+
+#12 [migrate] exporting to image
+#12 exporting layers
+#12 exporting layers 14.6s done
+#12 exporting manifest sha256:fa61769df4521da593865256f9d89432fc101a5a2f9b61ddbd4181d03febddf4 done
+#12 exporting config sha256:d5b8a77c60087c60015ec4cdbab8e3ff6c616aa4245d5128cd4451d57cf2625e done
+#12 exporting attestation manifest sha256:524b86e0d26676234fe5ae9f5d4bcdff3705a5f2f3225066e13a408324b98f32 done
+#12 exporting manifest list sha256:31f18eeaec6b65c02617087e965cef771ae43e8bc87a0702b27ca8556bfd3fb0 done
+#12 naming to docker.io/library/task10-15min-88b6f090c5:recovery-migrate done
+#12 unpacking to docker.io/library/task10-15min-88b6f090c5:recovery-migrate
+#12 unpacking to docker.io/library/task10-15min-88b6f090c5:recovery-migrate 2.9s done
+#12 DONE 17.5s
+
+#13 [migrate] resolving provenance for metadata file
+#13 DONE 0.0s
+
+#14 [api internal] load build definition from Dockerfile
+#14 transferring dockerfile: 1.14kB done
+#14 DONE 0.0s
+
+#2 [api internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#2 DONE 1.8s
+
+#15 [api internal] load .dockerignore
+#15 transferring context: 414B done
+#15 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 71.45kB done
+#16 DONE 0.0s
+
+#5 [api base 1/2] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#5 DONE 0.0s
+
+#6 [api base 2/2] WORKDIR /app
+#6 CACHED
+
+#7 [api build-deps 1/3] RUN apt-get update && apt-get install -y --no-install-recommends openssl     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#17 [api build-deps 2/3] COPY package.json package-lock.json ./
+#17 CACHED
+
+#18 [api build-deps 3/3] RUN npm ci
+#18 CACHED
+
+#19 [api build 1/6] COPY prisma.config.ts ./
+#19 CACHED
+
+#20 [api build 2/6] COPY prisma/schema.prisma ./prisma/schema.prisma
+#20 DONE 0.3s
+
+#21 [api production-deps 1/2] COPY package.json package-lock.json ./
+#21 DONE 0.3s
+
+#22 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#22 ...
+
+#23 [api build 3/6] RUN ./node_modules/.bin/prisma generate
+#23 0.812 Loaded Prisma config from prisma.config.ts.
+#23 0.812
+#23 0.934 Prisma schema loaded from prisma/schema.prisma.
+#23 1.035
+#23 1.035 ✔ Generated Prisma Client (7.8.0) to ./generated/prisma in 62ms
+#23 1.035
+#23 DONE 1.1s
+
+#24 [api build 4/6] COPY tsconfig.json tsconfig.build.json ./
+#24 DONE 0.1s
+
+#25 [api build 5/6] COPY src ./src
+#25 DONE 0.0s
+
+#26 [api build 6/6] RUN npm run build
+#26 0.155
+#26 0.155 > messenger@1.0.0 build
+#26 0.155 > tsc -p tsconfig.build.json
+#26 0.155
+#26 ...
+
+#22 [api production-deps 2/2] RUN npm ci --omit=dev --omit=optional
+#22 2.816
+#22 2.816 added 45 packages, and audited 46 packages in 3s
+#22 2.816
+#22 2.816 2 packages are looking for funding
+#22 2.816   run `npm fund` for details
+#22 2.817
+#22 2.817 found 0 vulnerabilities
+#22 2.818 npm notice
+#22 2.818 npm notice New major version of npm available! 10.9.4 -> 12.2.3
+#22 2.818 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#22 2.818 npm notice To update run: npm install -g npm@12.2.3
+#22 2.818 npm notice
+#22 DONE 3.0s
+
+#26 [api build 6/6] RUN npm run build
+#26 DONE 4.3s
+
+#27 [api runtime 1/4] RUN install -d -o node -g node /var/lib/messenger-publisher
+#27 CACHED
+
+#28 [api runtime 2/4] COPY --from=production-deps /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [api runtime 3/4] COPY --from=build /app/dist ./dist
+#29 DONE 0.0s
+
+#30 [api runtime 4/4] COPY package.json ./
+#30 DONE 0.0s
+
+#31 [api] exporting to image
+#31 exporting layers 0.0s done
+#31 exporting manifest sha256:5a1f22450ddf1ca8bc49cc6414b3ceff0046117954c423639149a56a7f5051b0 done
+#31 exporting config sha256:5802126f204196cc687db03413bd4854ef832373838e709929ed1d4dd6f91a86 done
+#31 exporting attestation manifest sha256:f315938367e460034b6692995b0bf216756a8f11935aa56b2278581ed6836d46 done
+#31 exporting manifest list sha256:bfd18570925248fe0343b0187bbaba953abdc637ce118fa758715ec6d197b880 done
+#31 naming to docker.io/library/task10-15min-88b6f090c5:recovery-runtime done
+#31 unpacking to docker.io/library/task10-15min-88b6f090c5:recovery-runtime 0.0s done
+#31 DONE 0.1s
+
+#32 [api] resolving provenance for metadata file
+#32 DONE 0.0s
+ Service migrate  Building
+ Service migrate  Built
+ Service api  Building
+ Service api  Built
+ Network task10-15min-88b6f090c5_default  Creating
+ Network task10-15min-88b6f090c5_default  Created
+ Container task10-15min-88b6f090c5-kafka-1  Creating
+ Container task10-15min-88b6f090c5-redis-1  Creating
+ Container task10-15min-88b6f090c5-mongo-1  Creating
+ Container task10-15min-88b6f090c5-postgres-1  Creating
+ Container task10-15min-88b6f090c5-kafka-1  Created
+ Container task10-15min-88b6f090c5-mongo-1  Created
+ Container task10-15min-88b6f090c5-redis-1  Created
+ Container task10-15min-88b6f090c5-postgres-1  Created
+ Container task10-15min-88b6f090c5-migrate-1  Creating
+ Container task10-15min-88b6f090c5-migrate-1  Created
+ Container task10-15min-88b6f090c5-notifications-1  Creating
+ Container task10-15min-88b6f090c5-analytics-1  Creating
+ Container task10-15min-88b6f090c5-api-1  Creating
+ Container task10-15min-88b6f090c5-publisher-1  Creating
+ Container task10-15min-88b6f090c5-api-1  Created
+ Container task10-15min-88b6f090c5-publisher-1  Created
+ Container task10-15min-88b6f090c5-notifications-1  Created
+ Container task10-15min-88b6f090c5-analytics-1  Created
+ Container task10-15min-88b6f090c5-postgres-1  Starting
+ Container task10-15min-88b6f090c5-redis-1  Starting
+ Container task10-15min-88b6f090c5-mongo-1  Starting
+ Container task10-15min-88b6f090c5-kafka-1  Starting
+ Container task10-15min-88b6f090c5-kafka-1  Started
+ Container task10-15min-88b6f090c5-redis-1  Started
+ Container task10-15min-88b6f090c5-mongo-1  Started
+ Container task10-15min-88b6f090c5-postgres-1  Started
+ Container task10-15min-88b6f090c5-postgres-1  Waiting
+ Container task10-15min-88b6f090c5-postgres-1  Healthy
+ Container task10-15min-88b6f090c5-migrate-1  Starting
+ Container task10-15min-88b6f090c5-migrate-1  Started
+ Container task10-15min-88b6f090c5-migrate-1  Waiting
+ Container task10-15min-88b6f090c5-migrate-1  Waiting
+ Container task10-15min-88b6f090c5-redis-1  Waiting
+ Container task10-15min-88b6f090c5-migrate-1  Waiting
+ Container task10-15min-88b6f090c5-migrate-1  Waiting
+ Container task10-15min-88b6f090c5-redis-1  Healthy
+ Container task10-15min-88b6f090c5-migrate-1  Exited
+ Container task10-15min-88b6f090c5-api-1  Starting
+ Container task10-15min-88b6f090c5-migrate-1  Exited
+ Container task10-15min-88b6f090c5-notifications-1  Starting
+ Container task10-15min-88b6f090c5-migrate-1  Exited
+ Container task10-15min-88b6f090c5-analytics-1  Starting
+ Container task10-15min-88b6f090c5-migrate-1  Exited
+ Container task10-15min-88b6f090c5-publisher-1  Starting
+ Container task10-15min-88b6f090c5-notifications-1  Started
+ Container task10-15min-88b6f090c5-publisher-1  Started
+ Container task10-15min-88b6f090c5-analytics-1  Started
+ Container task10-15min-88b6f090c5-api-1  Started
+ Container task10-15min-88b6f090c5-postgres-1  Waiting
+ Container task10-15min-88b6f090c5-redis-1  Waiting
+ Container task10-15min-88b6f090c5-migrate-1  Waiting
+ Container task10-15min-88b6f090c5-kafka-1  Waiting
+ Container task10-15min-88b6f090c5-api-1  Waiting
+ Container task10-15min-88b6f090c5-mongo-1  Waiting
+ Container task10-15min-88b6f090c5-analytics-1  Waiting
+ Container task10-15min-88b6f090c5-publisher-1  Waiting
+ Container task10-15min-88b6f090c5-notifications-1  Waiting
+ Container task10-15min-88b6f090c5-notifications-1  Healthy
+ Container task10-15min-88b6f090c5-publisher-1  Healthy
+ Container task10-15min-88b6f090c5-analytics-1  Healthy
+ Container task10-15min-88b6f090c5-redis-1  Healthy
+ Container task10-15min-88b6f090c5-postgres-1  Healthy
+ Container task10-15min-88b6f090c5-migrate-1  Exited
+ Container task10-15min-88b6f090c5-mongo-1  Healthy
+ Container task10-15min-88b6f090c5-kafka-1  Healthy
+ Container task10-15min-88b6f090c5-api-1  Healthy
+EXIT 0
+2026-11-29T15:57:04.709685+00:00
+Add partial pending-heads index on same isolated database; no source/event mutation.
+-- The recursive next-chat lookup must skip the retained PUBLISHED archive.
+CREATE INDEX CONCURRENTLY "OutboxEvent_pending_chat_sequence_idx"
+ON "OutboxEvent" ("chatId", "chatSequence")
+WHERE status = 'PENDING' AND "chatSequence" IS NOT NULL;
+
+$ DATABASE_URL=...127.0.0.1:15432 ["npx", "prisma", "migrate", "deploy"]
+Datasource "db": PostgreSQL database "messenger", schema "public" at "127.0.0.1:15432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20261129155800_outbox_pending_heads_index`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261129155800_outbox_pending_heads_index/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+EXIT 0
+2026-11-29T15:58:14.292265+00:00
+Recovery only: 3 Analytics at256MiB + 3 Notifications at384MiB. Shared cpuset0-3; total running memory caps7GiB; no generator/probe, migrate exited. Not an HTTP peak result or default recommendation.
+$ ["docker", "compose", "--env-file", "/dev/null", "-p", "task10-15min-88b6f090c5", "-f", "<REPO>/docs/task-10-evidence/load-recovery-compose-20261129.json", "up", "-d", "--no-build", "--no-deps", "--scale", "analytics=3", "--scale", "notifications=3", "analytics", "notifications"]
+ Container task10-15min-88b6f090c5-notifications-1  Recreate
+ Container task10-15min-88b6f090c5-analytics-1  Recreate
+ Container task10-15min-88b6f090c5-notifications-2  Creating
+ Container task10-15min-88b6f090c5-analytics-3  Creating
+ Container task10-15min-88b6f090c5-analytics-2  Creating
+ Container task10-15min-88b6f090c5-notifications-3  Creating
+ Container task10-15min-88b6f090c5-notifications-3  Created
+ Container task10-15min-88b6f090c5-analytics-3  Created
+ Container task10-15min-88b6f090c5-analytics-2  Created
+ Container task10-15min-88b6f090c5-notifications-2  Created
+ Container task10-15min-88b6f090c5-analytics-1  Recreated
+ Container task10-15min-88b6f090c5-notifications-1  Recreated
+ Container task10-15min-88b6f090c5-notifications-2  Starting
+ Container task10-15min-88b6f090c5-analytics-1  Starting
+ Container task10-15min-88b6f090c5-notifications-2  Started
+ Container task10-15min-88b6f090c5-notifications-1  Starting
+ Container task10-15min-88b6f090c5-analytics-1  Started
+ Container task10-15min-88b6f090c5-analytics-3  Starting
+ Container task10-15min-88b6f090c5-notifications-1  Started
+ Container task10-15min-88b6f090c5-notifications-3  Starting
+ Container task10-15min-88b6f090c5-analytics-3  Started
+ Container task10-15min-88b6f090c5-analytics-2  Starting
+ Container task10-15min-88b6f090c5-notifications-3  Started
+ Container task10-15min-88b6f090c5-analytics-2  Started
+EXIT 0
+2026-11-29T16:06:52.604536+00:00
+$ docker inspect running containers filtered by isolated project label
+{
+  "containers": [
+    {
+      "name": "/task10-15min-88b6f090c5-analytics-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 268435456,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-notifications-2",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 402653184,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-analytics-3",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 268435456,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-notifications-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 402653184,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-analytics-2",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 268435456,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-notifications-3",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 402653184,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-publisher-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 268435456,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-api-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 805306368,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-postgres-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 1073741824,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-redis-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 134217728,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-mongo-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 1610612736,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/task10-15min-88b6f090c5-kafka-1",
+      "cpuset": "0-3",
+      "quota": 0,
+      "nano_cpus": 0,
+      "memory_cap": 1610612736,
+      "oom_killed": false,
+      "restarts": 0
+    }
+  ],
+  "total_memory_caps": 7516192768
+}
+PASS common four CPU pool, aggregate caps7GiB, OOM/restart fields recorded.
+
+Actual handoff commands (accepted-ID transfer source was extracted from original http-result; redundant plaintext removed after compaction):
+$ docker cp docs/task-10-evidence/load-accepted-20261129.json task10-15min-88b6f090c5-api-1:/tmp/load-accepted-ids.json
+$ python3 scripts/task-10/task10-drain-existing.py docs/task-10-evidence/load-15min-20261129T152727Z.txt 0
+Equivalent accepted-ID source now retained as load-15min-20261129T152727Z-acceptedIds.json.gz; decompress into /tmp file before docker cp.
+Final reconciliation: load-drain-20261129T155621Z.txt; observer ended0. Main container IDs/images/StartedAt/restart counts/mounts/running state still identical to preflight.
+2026-11-29T16:13:20.784879+00:00
+After verified.ok=true; runtime versions and isolated cleanup. Volumes/images retained.
+$ ["docker", "info", "--format", "{{.ServerVersion}} {{.Architecture}} CPUs={{.NCPU}} MemTotal={{.MemTotal}}"]
+27.4.0 aarch64 CPUs=10 MemTotal=8217968640
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-api-1", "node", "--version"]
+v22.22.0
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-postgres-1", "psql", "-U", "messenger", "-d", "messenger", "-Atqc", "SELECT version()"]
+PostgreSQL 16.14 (Debian 16.14-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-redis-1", "redis-server", "--version"]
+Redis server v=7.4.11 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=c8d8130a4710f7c0
+EXIT 0
+$ ["docker", "exec", "task10-15min-88b6f090c5-mongo-1", "mongosh", "--quiet", "--eval", "db.version()"]
+8.3.8
+EXIT 0
+$ ["docker", "compose", "--env-file", "/dev/null", "-p", "task10-15min-88b6f090c5", "-f", "<REPO>/docs/task-10-evidence/load-recovery-compose-20261129.json", "down", "--remove-orphans"]
+ Container task10-15min-88b6f090c5-notifications-2  Stopping
+ Container task10-15min-88b6f090c5-api-1  Stopping
+ Container task10-15min-88b6f090c5-kafka-1  Stopping
+ Container task10-15min-88b6f090c5-notifications-3  Stopping
+ Container task10-15min-88b6f090c5-notifications-1  Stopping
+ Container task10-15min-88b6f090c5-analytics-1  Stopping
+ Container task10-15min-88b6f090c5-mongo-1  Stopping
+ Container task10-15min-88b6f090c5-analytics-2  Stopping
+ Container task10-15min-88b6f090c5-analytics-3  Stopping
+ Container task10-15min-88b6f090c5-publisher-1  Stopping
+ Container task10-15min-88b6f090c5-publisher-1  Stopped
+ Container task10-15min-88b6f090c5-publisher-1  Removing
+ Container task10-15min-88b6f090c5-api-1  Stopped
+ Container task10-15min-88b6f090c5-api-1  Removing
+ Container task10-15min-88b6f090c5-notifications-2  Stopped
+ Container task10-15min-88b6f090c5-notifications-2  Removing
+ Container task10-15min-88b6f090c5-publisher-1  Removed
+ Container task10-15min-88b6f090c5-api-1  Removed
+ Container task10-15min-88b6f090c5-redis-1  Stopping
+ Container task10-15min-88b6f090c5-notifications-2  Removed
+ Container task10-15min-88b6f090c5-analytics-3  Stopped
+ Container task10-15min-88b6f090c5-analytics-3  Removing
+ Container task10-15min-88b6f090c5-analytics-1  Stopped
+ Container task10-15min-88b6f090c5-analytics-1  Removing
+ Container task10-15min-88b6f090c5-analytics-3  Removed
+ Container task10-15min-88b6f090c5-analytics-1  Removed
+ Container task10-15min-88b6f090c5-mongo-1  Stopped
+ Container task10-15min-88b6f090c5-mongo-1  Removing
+ Container task10-15min-88b6f090c5-notifications-3  Stopped
+ Container task10-15min-88b6f090c5-notifications-3  Removing
+ Container task10-15min-88b6f090c5-analytics-2  Stopped
+ Container task10-15min-88b6f090c5-analytics-2  Removing
+ Container task10-15min-88b6f090c5-mongo-1  Removed
+ Container task10-15min-88b6f090c5-notifications-1  Stopped
+ Container task10-15min-88b6f090c5-notifications-1  Removing
+ Container task10-15min-88b6f090c5-notifications-3  Removed
+ Container task10-15min-88b6f090c5-redis-1  Stopped
+ Container task10-15min-88b6f090c5-redis-1  Removing
+ Container task10-15min-88b6f090c5-analytics-2  Removed
+ Container task10-15min-88b6f090c5-notifications-1  Removed
+ Container task10-15min-88b6f090c5-migrate-1  Stopping
+ Container task10-15min-88b6f090c5-migrate-1  Stopped
+ Container task10-15min-88b6f090c5-migrate-1  Removing
+ Container task10-15min-88b6f090c5-redis-1  Removed
+ Container task10-15min-88b6f090c5-migrate-1  Removed
+ Container task10-15min-88b6f090c5-postgres-1  Stopping
+ Container task10-15min-88b6f090c5-postgres-1  Stopped
+ Container task10-15min-88b6f090c5-postgres-1  Removing
+ Container task10-15min-88b6f090c5-postgres-1  Removed
+ Container task10-15min-88b6f090c5-kafka-1  Stopped
+ Container task10-15min-88b6f090c5-kafka-1  Removing
+ Container task10-15min-88b6f090c5-kafka-1  Removed
+ Network task10-15min-88b6f090c5_default  Removing
+ Network task10-15min-88b6f090c5_default  Removed
+EXIT 0
+$ ["docker", "volume", "ls", "--filter", "label=com.docker.compose.project=task10-15min-88b6f090c5"]
+DRIVER    VOLUME NAME
+local     task10-15min-88b6f090c5_kafka_data
+local     task10-15min-88b6f090c5_mongo_data
+local     task10-15min-88b6f090c5_postgres_data
+local     task10-15min-88b6f090c5_publisher_state
+EXIT 0
+$ ["docker", "ps", "-a", "--filter", "label=com.docker.compose.project=task10-15min-88b6f090c5"]
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+EXIT 0

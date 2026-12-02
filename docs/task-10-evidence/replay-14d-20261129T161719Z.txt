@@ -1,0 +1,349 @@
+{"project": "task10-replay-760b3a8068", "config": {"services": {"postgres": {"image": "postgres:16@sha256:be01cf82fc7dbba824acf0a82e150b4b360f3ff93c6631d7844af431e841a95c", "environment": {"POSTGRES_USER": "messenger", "POSTGRES_PASSWORD": "messenger", "POSTGRES_DB": "task10_replay_boundary"}, "ports": ["127.0.0.1:25432:5432"], "volumes": ["postgres_data:/var/lib/postgresql/data"], "mem_limit": "512m", "cpuset": "0-3", "healthcheck": {"test": ["CMD", "pg_isready", "-U", "messenger", "-d", "task10_replay_boundary"], "interval": "2s", "timeout": "2s", "retries": 30}}, "mongo": {"image": "mongo:8@sha256:5211c51171f57ae60842b11664bb244628971b3d35325762a97888337b9bb0db", "ports": ["127.0.0.1:27018:27017"], "volumes": ["mongo_data:/data/db"], "mem_limit": "768m", "cpuset": "0-3", "healthcheck": {"test": ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok===1?0:1)"], "interval": "2s", "timeout": "3s", "retries": 30}}}, "volumes": {"postgres_data": {}, "mongo_data": {}}}, "environment": {"DATABASE_URL": "postgresql://messenger:messenger@127.0.0.1:25432/task10_replay_boundary?schema=public", "MONGODB_URL": "mongodb://127.0.0.1:27018", "MONGODB_DB": "task10_replay_boundary", "KAFKA_BROKERS": "127.0.0.1:1"}, "host_free": 59315843072}
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json up -d --wait
+ Network task10-replay-760b3a8068_default  Creating
+ Network task10-replay-760b3a8068_default  Created
+ Volume "task10-replay-760b3a8068_mongo_data"  Creating
+ Volume "task10-replay-760b3a8068_mongo_data"  Created
+ Volume "task10-replay-760b3a8068_postgres_data"  Creating
+ Volume "task10-replay-760b3a8068_postgres_data"  Created
+ Container task10-replay-760b3a8068-postgres-1  Creating
+ Container task10-replay-760b3a8068-mongo-1  Creating
+ Container task10-replay-760b3a8068-mongo-1  Created
+ Container task10-replay-760b3a8068-postgres-1  Created
+ Container task10-replay-760b3a8068-mongo-1  Starting
+ Container task10-replay-760b3a8068-postgres-1  Starting
+ Container task10-replay-760b3a8068-postgres-1  Started
+ Container task10-replay-760b3a8068-mongo-1  Started
+ Container task10-replay-760b3a8068-mongo-1  Waiting
+ Container task10-replay-760b3a8068-postgres-1  Waiting
+ Container task10-replay-760b3a8068-mongo-1  Healthy
+ Container task10-replay-760b3a8068-postgres-1  Healthy
+
+EXIT 0
+$ npx prisma migrate deploy
+Datasource "db": PostgreSQL database "task10_replay_boundary", schema "public" at "127.0.0.1:25432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20260710131859_init_messenger_schema`
+Applying migration `20260719115222_add_reactions_and_attachments`
+Applying migration `20260723091142_add_message_indexes`
+Applying migration `20260826122820_add_chat_member_last_read_at`
+Applying migration `20260826140000_add_message_is_read`
+Applying migration `20260826141000_task6_advanced_indexes`
+Applying migration `20260828091800_task7_transaction_fields`
+Applying migration `20261108000000_add_outbox_event`
+Applying migration `20261108010000_chat_event_order`
+Applying migration `20261124000000_outbox_replay_range`
+Applying migration `20261124010000_outbox_source_created_at`
+Applying migration `20261129155000_outbox_pending_legacy_index`
+Applying migration `20261129155800_outbox_pending_heads_index`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260710131859_init_messenger_schema/
+    └─ migration.sql
+  └─ 20260719115222_add_reactions_and_attachments/
+    └─ migration.sql
+  └─ 20260723091142_add_message_indexes/
+    └─ migration.sql
+  └─ 20260826122820_add_chat_member_last_read_at/
+    └─ migration.sql
+  └─ 20260826140000_add_message_is_read/
+    └─ migration.sql
+  └─ 20260826141000_task6_advanced_indexes/
+    └─ migration.sql
+  └─ 20260828091800_task7_transaction_fields/
+    └─ migration.sql
+  └─ 20261108000000_add_outbox_event/
+    └─ migration.sql
+  └─ 20261108010000_chat_event_order/
+    └─ migration.sql
+  └─ 20261124000000_outbox_replay_range/
+    └─ migration.sql
+  └─ 20261124010000_outbox_source_created_at/
+    └─ migration.sql
+  └─ 20261129155000_outbox_pending_legacy_index/
+    └─ migration.sql
+  └─ 20261129155800_outbox_pending_heads_index/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-indexes.ts --apply
+{
+  "database": "task10_replay_boundary",
+  "applied": true,
+  "before": [],
+  "after": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    }
+  ],
+  "missing": []
+}
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-boundary.ts
+{
+  asOf: 2026-11-29T16:17:23.754Z,
+  first: {
+    from: 2026-11-15T16:17:23.754Z,
+    to: 2026-11-15T16:17:23.755Z,
+    asOf: 2026-11-29T16:17:23.754Z
+  },
+  second: {
+    from: 2026-11-15T16:17:23.755Z,
+    to: 2026-11-15T16:17:24.754Z,
+    asOf: 2026-11-29T16:17:23.754Z
+  },
+  source: [
+    {
+      id: '09b1023f-147e-464b-8a58-179ce549a3f7',
+      type: 'message.sent',
+      aggregateId: '0545381b-512b-42a2-8028-48e898ea509e',
+      chatId: 'fd2d28f6-3eaa-4a4c-a508-ebd996582f5e',
+      chatSequence: 1n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-29T16:17:24.862Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-15T16:17:23.753Z
+    },
+    {
+      id: '0f2fe312-84dc-481e-aa96-c6125ff58dcf',
+      type: 'message.sent',
+      aggregateId: '875c5016-43c8-4631-ab19-6bcbd2617615',
+      chatId: 'fd2d28f6-3eaa-4a4c-a508-ebd996582f5e',
+      chatSequence: 2n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-29T16:17:24.867Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-15T16:17:23.754Z
+    },
+    {
+      id: '2d14f462-ce73-4a37-90df-a49cb5e14e83',
+      type: 'message.sent',
+      aggregateId: '2245b4a0-960a-4938-a8b2-aa377feee7ab',
+      chatId: 'fd2d28f6-3eaa-4a4c-a508-ebd996582f5e',
+      chatSequence: 4n,
+      payload: [Object],
+      status: 'PUBLISHED',
+      createdAt: 2026-11-29T16:17:24.876Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-15T16:17:24.754Z
+    },
+    {
+      id: 'ebc0557d-6bfa-4602-9b22-cd2f7f65c871',
+      type: 'message.sent',
+      aggregateId: '237e8431-30e2-455b-b29b-6b539217acd4',
+      chatId: 'fd2d28f6-3eaa-4a4c-a508-ebd996582f5e',
+      chatSequence: 3n,
+      payload: [Object],
+      status: 'PENDING',
+      createdAt: 2026-11-29T16:17:24.871Z,
+      publishedAt: null,
+      sourceCreatedAt: 2026-11-15T16:17:23.755Z
+    }
+  ]
+}
+
+> messenger@1.0.0 task10:replay
+> tsx scripts/task-10/task10-replay.ts 2026-11-15T16:17:23.754Z 2026-11-15T16:17:23.755Z --apply --as-of=2026-11-29T16:17:23.754Z
+
+{
+  source: 'outbox',
+  asOf: '2026-11-29T16:17:23.754Z',
+  from: '2026-11-15T16:17:23.754Z',
+  to: '2026-11-15T16:17:23.755Z',
+  records: 1,
+  skipped: 0,
+  verified: 1,
+  applied: true
+}
+
+PASS: fixed asOf: edge-1ms rejected, edge included, edge+1ms next window, upper bound excluded; PENDING included; repeat idempotent; default moving edge rejects stale start; limit fails before apply; all source columns unchanged after Message edit; staging removed; notifications/jobs untouched.
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-replay-indexes.ts
+{
+  "database": "task10_replay_boundary",
+  "applied": false,
+  "before": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "messageId": 1
+      },
+      "name": "message_sent_unique",
+      "unique": true,
+      "partialFilterExpression": {
+        "type": "message.sent"
+      }
+    }
+  ],
+  "after": [
+    {
+      "v": 2,
+      "key": {
+        "_id": 1
+      },
+      "name": "_id_"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "type": 1,
+        "messageId": 1,
+        "createdAt": 1
+      },
+      "name": "type_1_messageId_1_createdAt_1"
+    },
+    {
+      "v": 2,
+      "key": {
+        "messageId": 1
+      },
+      "name": "message_sent_unique",
+      "unique": true,
+      "partialFilterExpression": {
+        "type": "message.sent"
+      }
+    }
+  ],
+  "missing": []
+}
+
+EXIT 0
+$ node --import tsx scripts/task-10/task10-publisher-heads.ts
+PASS: 40 candidate chats split 25+15 between concurrent Publishers without overlap; schema rejects NULL-chat sequenced row; earlier other-type row still blocks successor.
+PASS: 20 chats x 3 sequences; ACK error rolls back all 60; concurrent Publisher cannot skip locked heads; each chat publishes 1,2,3; empty batch; legacy barrier and unordered path preserved.
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json exec -T postgres psql -U messenger -d task10_replay_boundary -Atqc SELECT md5(string_agg(row_to_json(o)::text, chr(10) ORDER BY id)) FROM "OutboxEvent" o;
+d2386717c27a2098f2c9aab5dab2af7c
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json restart
+ Container task10-replay-760b3a8068-mongo-1  Restarting
+ Container task10-replay-760b3a8068-postgres-1  Restarting
+ Container task10-replay-760b3a8068-mongo-1  Started
+ Container task10-replay-760b3a8068-postgres-1  Started
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json up -d --wait
+ Container task10-replay-760b3a8068-postgres-1  Running
+ Container task10-replay-760b3a8068-mongo-1  Running
+ Container task10-replay-760b3a8068-mongo-1  Waiting
+ Container task10-replay-760b3a8068-postgres-1  Waiting
+ Container task10-replay-760b3a8068-postgres-1  Healthy
+ Container task10-replay-760b3a8068-mongo-1  Healthy
+
+EXIT 0
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json exec -T postgres psql -U messenger -d task10_replay_boundary -Atqc SELECT md5(string_agg(row_to_json(o)::text, chr(10) ORDER BY id)) FROM "OutboxEvent" o;
+d2386717c27a2098f2c9aab5dab2af7c
+
+EXIT 0
+PASS all source fields hash unchanged across PostgreSQL/MongoDB restart: d2386717c27a2098f2c9aab5dab2af7c
+$ node --import tsx scripts/task-10/task10-history-audit.ts
+{
+  "result": {
+    "integrity": [
+      {
+        "asOf": "2026-11-29T16:17:30.815Z",
+        "oldestMessage": "2026-11-15T16:17:23.753Z",
+        "oldestSource": "2026-11-15T16:17:23.753Z",
+        "messages14d": "0",
+        "missingSource": "0",
+        "duplicateSource": "0",
+        "invalidEnvelopeOrMissingMetadata": "0",
+        "unselectableSource": "0",
+        "outboxBytesWithIndexes": "335872",
+        "databaseBytes": "8518679"
+      }
+    ],
+    "days": [],
+    "sizing": [
+      {
+        "sampleRows": "4",
+        "meanPayloadBytes": "334.0000000000000000"
+      }
+    ]
+  },
+  "limitation": "Checks retained Messages against retained Outbox only. Does not detect joint deletion, historical payload edits, pre-Outbox traffic or prove 14 days of real traffic/backups/disk capacity."
+}
+
+EXIT 0
+Synthetic boundary/source persistence only. No proof of real 14-day history or target VPS capacity. Volumes retained for inspection: task10-replay-760b3a8068
+$ docker compose --env-file /dev/null -p task10-replay-760b3a8068 -f <TEST_WORKDIR>/compose.json down
+ Container task10-replay-760b3a8068-postgres-1  Stopping
+ Container task10-replay-760b3a8068-mongo-1  Stopping
+ Container task10-replay-760b3a8068-postgres-1  Stopped
+ Container task10-replay-760b3a8068-postgres-1  Removing
+ Container task10-replay-760b3a8068-mongo-1  Stopped
+ Container task10-replay-760b3a8068-mongo-1  Removing
+ Container task10-replay-760b3a8068-postgres-1  Removed
+ Container task10-replay-760b3a8068-mongo-1  Removed
+ Network task10-replay-760b3a8068_default  Removing
+ Network task10-replay-760b3a8068_default  Removed
+
+EXIT 0
