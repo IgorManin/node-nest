@@ -1,0 +1,141 @@
+Проверка 14-дневного replay: 450 000 событий 132605Z
+Дата протокола UTC: 2026-12-02T17:05:06.916925+00:00
+База: d7d23e17af53014827c4fefd05bb745ff0dbd455
+ИТОГ: исходная версия не прошла большое окно из-за MongoDB timeout; после минимального исправления replay — PASS.
+Это синтетическое распределение реальных 450 000 событий по 14 дням, не доказательство хранения полного объёма непрерывной 14-дневной нагрузки.
+
+ИЗОЛЯЦИЯ И МЕСТО
+Свободно на Mac до: 116740509696 B (108.723 GiB); после: 112310902784 B (104.598 GiB).
+VM до копирования: доступно 904376716 KiB на /dev/vda1; реальный предел свободного места задаёт также диск Mac.
+Исходные тома не были смонтированы работающими контейнерами. Копирование: source:ro, target:rw, cp -a /source/. /target/.
+Размер исходных томов: PostgreSQL 2137564 KiB; MongoDB 1325296 KiB.
+Копия: task10-replay450k-0_04p468_postgres -> /var/lib/postgresql/data; task10-replay450k-0_04p468_mongo -> /data/db.
+MongoDB /data/configdb: отдельный анонимный том fd7bbd40ee3ebdabfdd7aeeafd875711413bd7c7d4514632906b3e2d8be225a6.
+Сеть Docker --internal, host ports отсутствуют. Только PostgreSQL 16 и MongoDB 8; Kafka/Redis/consumer/worker не запускались.
+PG: CPU 0-3, memory 1 GiB. MongoDB: CPU 0-3, memory 1.5 GiB, WiredTiger cache 0.5 GiB. Проверяющий контейнер: CPU 4-5, memory 1 GiB.
+Фактические Mounts проверены через docker inspect, имена копии не совпадают с исходными и основными томами.
+Контрольные суммы исходных файлов (SHA256 отсортированного манифеста sha256sum всех regular files):
+task10-15min-fa5ec7cf22_postgres_data: 3d64d15aa1adca399360719d871bc6e29cf0cd982dd34d69e40268f0981d406d; до = после = копия до запуска СУБД.
+task10-15min-fa5ec7cf22_mongo_data: 360479ea52c8afdd414536c86ec98ea38f2e364ae05477e83f7b62c38ab6e8ed; до = после = копия до запуска СУБД.
+Основные контейнеры не менялись: совпали ID, PID, StartedAt, Running и CpusetCpus. Восемь работающих node-nest: 0-9; остановленный migrate: пусто.
+Контейнеры копии штатно остановлены и удалены; сеть удалена; исходные и оба тома копии сохранены.
+
+ПОДГОТОВКА И ЭТАЛОН
+Использован git archive d7d23e17, образ Docker target build; scripts/ из того же архива смонтированы read-only.
+Источник: messenger в копиях томов 132605Z: Message/Outbox/events по 450000, notifications/jobs по 900000, plans 450000; те же ID, 20 чатов, два получателя.
+Порядок дат: row_number() OVER (ORDER BY Outbox.chatSequence, Outbox.chatId), шаг 2688 ms; первая дата 2026-11-18T00:00:00.000Z, последняя 2026-12-01T23:59:57.312Z.
+SQL подготовки в копии:
+CREATE TABLE replay_fixture_dates AS
+SELECT m.id, m."createdAt" AS old_date,
+ TIMESTAMP '2026-11-18 00:00:00' +
+ ((row_number() OVER (ORDER BY o."chatSequence",o."chatId")-1)*2688)*INTERVAL '1 millisecond' AS new_date
+FROM "Message" m JOIN "OutboxEvent" o ON o."aggregateId"=m.id WHERE o.type='message.sent';
+ALTER TABLE replay_fixture_dates ADD PRIMARY KEY(id);
+UPDATE "Message" m SET "createdAt"=f.new_date FROM replay_fixture_dates f WHERE m.id=f.id;
+UPDATE "OutboxEvent" o SET "createdAt"=f.new_date,
+ "publishedAt"=f.new_date+(o."publishedAt"-o."createdAt"),
+ payload=jsonb_set(o.payload,'{createdAt}',to_jsonb(to_char(f.new_date,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))
+FROM replay_fixture_dates f WHERE o."aggregateId"=f.id;
+UPDATE "Chat" c SET "lastMessageAt"=s.t FROM
+ (SELECT "chatId",max("createdAt") t FROM "Message" GROUP BY "chatId") s WHERE c.id=s."chatId";
+Эти SQL выполнены одной транзакцией. Generated Outbox.sourceCreatedAt обновился из payload автоматически.
+Согласованы также User.createdAt <= 2026-11-17T23:59:58Z, Chat.createdAt <= 23:59:59Z и ChatMember.joinedAt <= 23:59:59.500Z. Это дополнение метаданных выполнено после первого применения; replay эти таблицы не читает, Message/Outbox/events не менялись.
+Проверены нулевые нарушения: Message раньше User/Chat; sourceCreatedAt != Outbox.createdAt; publishedAt раньше createdAt; нестрого возрастающие даты по chatSequence.
+На каждый из 14 дней приходится 32143 события, кроме 24 ноября и 1 декабря — по 32142.
+MongoDB events.createdAt обновлён по mapping Message.id -> new_date. Перед этим все 450000 исходных проекций проверены против Message + Outbox: ID, sender/chat, исходное время, eventId, textLength (JS UTF-16), attachmentCount (null -> 0).
+Эталон зафиксирован в MongoDB messenger.task10_replay_expected: _id=messageId, исходные поля проекции + согласованная дата; он не строится вызовом replay.
+Техническая ошибка подготовительного verifier: attachments=null сначала прочитан как массив. Исправлен только временный verifier; SQL уже был завершён, MongoDB ещё не менялась. Подготовка продолжена с attachmentCount=0, как в приложении.
+Уведомления/jobs/plans и их даты при подготовке не менялись. Их реальные поздние даты остаются после перенесённых дат событий.
+Штатная подготовка индексов только в копии:
+node --import tsx scripts/task-10/task10-replay-indexes.ts --apply
+Добавлены events {type:1,createdAt:1} и {type:1,messageId:1,createdAt:1}; уникальный message_sent_unique уже существовал.
+
+ДЕФЕКТЫ ТОЛЬКО В КОПИИ
+Удалён events.messageId=dd75e616-b570-4d93-8909-fe7e7c41c1ad, дата 2026-11-18T00:00:24.192Z.
+У events.messageId=96e44487-cd8f-4d87-b846-33526a0e2e55, дата 2026-11-25T00:00:43.008Z, meta.textLength изменён 256 -> 257.
+После внесения дефектов: {"count": 449999, "sha256": "bd7ddefe744b8f5399c95fa64934238fa410d2a9922d41ef348ba38c6de89260"}
+
+ЛОКАЛИЗАЦИЯ И МИНИМАЛЬНОЕ ИСПРАВЛЕНИЕ
+Исходный dry-run первого окна: exit 1, 32.053 s, Timed out during socket read (4999ms).
+MongoDB: validateTarget / stage.$lookup(events) с проверкой записи вне окна; maxTimeMS=5000, code=50 MaxTimeMSExpired, durationMillis=5006; outer COLLSCAN docsExamined=152537, до завершения 225000 строк.
+Причина: replay наследовал consumerWrites.timeoutMS=5000 и для больших проверок, и для времени жизни курсоров. После исправления эта проверка занимала 6.057–6.471 s.
+Исправлено только src/kafka/replay-analytics.ts: отдельный replayWrites={...consumerWrites, timeoutMS:120000} для stage и events. Write concern majority+journal, проверки диапазона, лимит 250000 и настройки online consumer сохранены.
+SHA256 исправленного файла: 0f582437b6878d8206f1f10b3977b945d370a2ae7a932390771415a4f9b52b6f
+diff --git a/src/kafka/replay-analytics.ts b/src/kafka/replay-analytics.ts
+index e4117d7..8622006 100644
+--- a/src/kafka/replay-analytics.ts
++++ b/src/kafka/replay-analytics.ts
+@@ -11,6 +11,9 @@ import { parseMessageSent } from "./message-sent.ts";
+ const day = 86_400_000;
+ const pageSize = 1_000;
+ const maxReplayRecords = 250_000;
++// Replay validates whole windows and scans staging cursors; the online consumer's
++// 5-second operation/cursor deadline is too short for up to 250,000 records.
++const replayWrites = { ...consumerWrites, timeoutMS: 120_000 };
+ type Projection = ReturnType<typeof projectMessageSent>;
+ type Staged = {
+   _id: string;
+@@ -177,12 +180,12 @@ export async function replayAnalytics(range: Range, apply = false) {
+   const db = await connectMongo();
+   const stage = await db.createCollection<Staged>(
+     `analytics_replay_${randomUUID().replaceAll("-", "")}`,
+-    consumerWrites,
++    replayWrites,
+   );
+   try {
+     const stats = await readOutbox(range, stage, recordLimit);
+     const verified = stats.records;
+-    const events = db.collection<Target>("events", consumerWrites);
++    const events = db.collection<Target>("events", replayWrites);
+     await validateTarget(events, stage, range);
+     if (apply && verified) {
+       await ensureAnalyticsUniqueness();
+
+Неудачный dry-run также проверен: полный хеш events неизменен, оба дефекта остались; notifications/jobs/plans неизменны.
+
+КОМАНДЫ REPLAY И ОКНА (UTC, [from,to))
+Общий --as-of=2026-12-02T00:00:00Z; ANALYTICS_REPLAY_MAX_RECORDS не переопределён, штатный максимум 250000.
+W1: [2026-11-18T00:00:00Z, 2026-11-25T00:00:00Z), 225000.
+W2: [2026-11-25T00:00:00Z, 2026-12-02T00:00:00Z), 225000.
+Команды в контейнере исправленного build-образа, DATABASE_URL -> postgres:5432/messenger, MONGODB_URL -> mongo:27017, MONGODB_DB=messenger:
+npm run task10:replay -- 2026-11-18T00:00:00Z 2026-11-25T00:00:00Z --as-of=2026-12-02T00:00:00Z
+npm run task10:replay -- 2026-11-25T00:00:00Z 2026-12-02T00:00:00Z --as-of=2026-12-02T00:00:00Z
+После проверки dry-run обе команды выполнены с --apply, затем полная сверка. Далее обе команды с --apply повторены и сверены снова.
+Время ниже — wall clock запуска docker run + CLI (включает старт контейнера), без отдельного verifier:
+dry: W1 32.008 s, W2 44.707 s, сумма 76.716 s; records=verified=225000 в каждом окне, skipped=0, exit=0.
+apply1: W1 53.958 s, W2 62.360 s, сумма 116.318 s; records=verified=225000 в каждом окне, skipped=0, exit=0.
+apply2: W1 49.073 s, W2 56.813 s, сумма 105.886 s; records=verified=225000 в каждом окне, skipped=0, exit=0.
+dry-1: UTC start 2026-12-02T16:52:52.729612+00:00, duration 32.008 s, exit 0.
+dry-2: UTC start 2026-12-02T16:53:24.813621+00:00, duration 44.707 s, exit 0.
+dry-check: UTC start 2026-12-02T16:54:09.612529+00:00, duration 86.200 s, exit 0.
+apply1-1: UTC start 2026-12-02T16:55:35.907961+00:00, duration 53.958 s, exit 0.
+apply1-2: UTC start 2026-12-02T16:56:29.968800+00:00, duration 62.360 s, exit 0.
+apply1-check: UTC start 2026-12-02T16:57:32.389507+00:00, duration 108.472 s, exit 0.
+apply2-1: UTC start 2026-12-02T16:59:20.919741+00:00, duration 49.073 s, exit 0.
+apply2-2: UTC start 2026-12-02T17:00:10.089814+00:00, duration 56.813 s, exit 0.
+apply2-check: UTC start 2026-12-02T17:01:07.000892+00:00, duration 102.731 s, exit 0.
+
+МЕТОД И РЕЗУЛЬТАТ СВЕРКИ
+Dry-run: SHA256 всех полей всех документов events, отсортированных по _id, совпал с defective snapshot; отдельно подтверждены отсутствие удалённого ID и meta.textLength=257 у второго.
+Аналитика после каждого apply: merge двух отсортированных курсоров по messageId, сравнение каждого ключа и полей type/messageId/userId/chatId/createdAt/meta/eventId; полная meta, не только её выбранные поля.
+Служебный MongoDB _id не является бизнес-проекцией: у восстановленного документа допустим новый _id. После второго apply сравнен также хеш всех полей, включая _id; он не изменился.
+Результат apply1 = apply2: matched=450000, missing=0, extra=0, different=0, duplicates=0; оба дефекта исправлены.
+Canonical hashing: BSON EJSON relaxed:false, рекурсивно сортируются ключи объектов, порядок массивов сохраняется; по документу + newline в SHA256. Проверены counts и отсутствие дублирующихся бизнес-ключей $group по (messageId,userId), для plans по messageId.
+До/после failed dry, successful dry, apply1 и apply2:
+notifications: count=900000, SHA256=a92168a8ca2dc7e42f5f3e39f04a41ba5dbdbaced1b4ffb184c89aa2c360047a, unchanged, duplicate keys=0.
+notification_jobs: count=900000, SHA256=73429775333e3c910c4c9ec282833d0141dff8b6ce59d08f21c3f4a8c2334505, unchanged, duplicate keys=0.
+notification_plans: count=450000, SHA256=2b1cd6f821f988948d83749d8a479c50d9d961bae94cb7416e3b4efdf9fc7048, unchanged, duplicate keys=0.
+Projection SHA256: f3eba4cc08d0334eaeb04d6d6074c4072b88e509b0432de0415c9466a48766fc
+Полный events SHA256 после apply1 = apply2: 350e4f57dbafa6282365df9f1d8cc703dd09674f8235d337bce22ccd0a4659a0
+Временных analytics_replay_* коллекций после сверок: 0.
+Message и Outbox копии не менялись во время replay; count и MD5 отсортированных MD5(row_to_json(row)) до/после совпали:
+Message|450000|467b9871a22a4ad3288a53df77f5e370
+OutboxEvent|450000|36dbfc1a6746e7d9cca1e9b073306401
+
+ПРОВЕРКИ И ЗАВЕРШЕНИЕ
+PASS: npm run typecheck; npx eslint src/kafka/replay-analytics.ts; npx prettier --check src/kafka/replay-analytics.ts; git diff --check; Docker build target build (npm run build).
+PASS: существующий scripts/task-10/task10-replay-boundary.ts в отдельной БД task10_replay_boundary на томах копии после штатных 14 миграций.
+Проверены: edge-1ms rejected, edge included, соседние окна, верхняя граница excluded; PENDING included; повтор идемпотентен; неверный asOf rejected; превышение лимита до apply; Outbox неизменен после редактирования Message; staging удалён; notifications/jobs untouched.
+Код приложения не коммитился и не пушился. HEAD остаётся d7d23e17; в рабочем дереве только минимальная правка replay и этот новый протокол сверх прежних локальных файлов.
+Временные команды/выводы/верификатор сохранены локально: /var/folders/w1/g3272tws0vjcq6yljxh68d2w0000gn/T/task10-replay450k-0_04p468
+Эталон, mapping и конечное состояние доступны в сохранённых томах копии. Исходные тома 132605Z побайтово неизменны.

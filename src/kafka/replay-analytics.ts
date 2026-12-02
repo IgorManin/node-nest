@@ -11,6 +11,9 @@ import { parseMessageSent } from "./message-sent.ts";
 const day = 86_400_000;
 const pageSize = 1_000;
 const maxReplayRecords = 250_000;
+// Replay validates whole windows and scans staging cursors; the online consumer's
+// 5-second operation/cursor deadline is too short for up to 250,000 records.
+const replayWrites = { ...consumerWrites, timeoutMS: 120_000 };
 type Projection = ReturnType<typeof projectMessageSent>;
 type Staged = {
   _id: string;
@@ -177,12 +180,12 @@ export async function replayAnalytics(range: Range, apply = false) {
   const db = await connectMongo();
   const stage = await db.createCollection<Staged>(
     `analytics_replay_${randomUUID().replaceAll("-", "")}`,
-    consumerWrites,
+    replayWrites,
   );
   try {
     const stats = await readOutbox(range, stage, recordLimit);
     const verified = stats.records;
-    const events = db.collection<Target>("events", consumerWrites);
+    const events = db.collection<Target>("events", replayWrites);
     await validateTarget(events, stage, range);
     if (apply && verified) {
       await ensureAnalyticsUniqueness();
